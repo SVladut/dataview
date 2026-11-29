@@ -7,6 +7,10 @@ Site static pentru înscrierile competiției de karate, compatibil cu GitHub Pag
 - Numele sportivilor înscriși în fiecare categorie.
 - Căutare după categorie sau sportiv și filtrare după categoriile populate.
 
+Interfața include filtre combinabile pentru probă (Kata, Kumite, MM, T), categoria feminin/masculin, format individual/echipe, Open/standard, starea înscrierilor și limite minime/maxime de sportivi. Căutarea poate fi limitată la codurile categoriilor sau la numele sportivilor. Sortarea funcționează după cod sau numărul de sportivi, în ambele sensuri. Filtrele active se pot elimina individual sau reseta împreună, iar URL-ul păstrează selecțiile pentru distribuirea unei căutări. Există și comanda de deschidere/închidere a tuturor rezultatelor.
+
+Feminin/masculin și Open sunt proprietăți ale codurilor categoriilor publicate; nu necesită publicarea datelor personale suplimentare ale sportivilor. Codurile MM și T sunt păstrate ca atare, deoarece baza nu include denumirile complete ale acestor probe.
+
 ## Pornire locală
 
 Cu Python 3 și Node.js 24 instalate:

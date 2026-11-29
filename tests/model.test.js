@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildCompetition, filterCategories } from '../public/model.js';
+import { buildCompetition, categoryFacets, filterCategories, sortCategories } from '../public/model.js';
 
 function fixture() {
   return {
@@ -92,4 +92,55 @@ test('renders aggregate exports without requiring nominal athlete records', () =
   assert.equal(result.categories[0].participants.length, 0);
   assert.equal(result.detailsPublished, false);
   assert.throws(() => buildCompetition({ ...data, totals: { ...data.totals, registrationCount: 4 } }), /corespunde/);
+});
+
+function filterFixture() {
+  return buildCompetition({ ...fixture(), categories: [
+    { id: 'FKAT1', name: 'FKAT1', discipline: 'Kata' },
+    { id: 'MKATOPEN2', name: 'MKATOPEN2', discipline: 'Kata' },
+    { id: 'MKTEAM1', name: 'MKTEAM1', kind: 'team' },
+    { id: 'FKU1', name: 'FKU1', discipline: 'Kumite' },
+    { id: 'MMM1', name: 'MMM1' },
+    { id: 'FT1', name: 'FT1' },
+  ], registrations: [
+    { athleteId: '1', categoryId: 'FKAT1' }, { athleteId: '2', categoryId: 'FKAT1' },
+    { athleteId: '1', categoryId: 'MKATOPEN2' }, { athleteId: '2', categoryId: 'MKTEAM1' },
+    { athleteId: '1', categoryId: 'MMM1' },
+  ] }).categories;
+}
+
+test('derives only supported category facets from the published category codes', () => {
+  const open = categoryFacets({ id: 'FKATOPEN1', name: 'FKATOPEN1' });
+  assert.equal(open.family, 'kata'); assert.equal(open.gender, 'female'); assert.equal(open.division, 'open');
+  assert.equal(categoryFacets({ id: 'MKTEAM1', name: 'MKTEAM1' }).format, 'team');
+  assert.equal(categoryFacets({ id: 'FT1', name: 'FT1' }).family, 't');
+  assert.equal(categoryFacets({ id: 'MMM1', name: 'MMM1' }).family, 'mm');
+});
+
+test('combines discipline, category gender, format and Open filters', () => {
+  const categories = filterFixture();
+  assert.deepEqual(filterCategories(categories, '', { family: 'kata', gender: 'male', format: 'individual', division: 'open' }).map(category => category.id), ['MKATOPEN2']);
+  assert.deepEqual(filterCategories(categories, '', { family: 'kata', format: 'team' }).map(category => category.id), ['MKTEAM1']);
+  assert.equal(filterCategories(categories, '', { family: 'kumite', gender: 'male' }).length, 0);
+});
+
+test('filters empty, populated, single-participant and contested categories with numeric bounds', () => {
+  const categories = filterFixture();
+  assert.equal(filterCategories(categories, '', { status: 'empty' }).length, 2);
+  assert.equal(filterCategories(categories, '', { status: 'populated' }).length, 4);
+  assert.equal(filterCategories(categories, '', { status: 'single' }).length, 3);
+  assert.equal(filterCategories(categories, '', { status: 'contested', minAthletes: '2', maxAthletes: '2' }).length, 1);
+  assert.equal(filterCategories(categories, '', { minAthletes: '5', maxAthletes: '1' }).length, 0);
+  assert.equal(filterCategories(categories, '', { maxAthletes: '0' }).length, 2);
+});
+
+test('limits search to categories or individual athletes and sorts by participation with stable ties', () => {
+  const categories = filterFixture();
+  assert.equal(filterCategories(categories, 'stefan', { scope: 'category' }).length, 0);
+  assert.equal(filterCategories(categories, 'stefan', { scope: 'athlete' }).length, 3);
+  assert.equal(filterCategories(categories, 'stefan ana', { scope: 'athlete' }).length, 0);
+  assert.equal(filterCategories(categories, 'feminin', { scope: 'category' }).length, 3);
+  assert.equal(sortCategories(categories, 'count-desc')[0].id, 'FKAT1');
+  assert.equal(sortCategories(categories, 'count-asc')[0].athleteCount, 0);
+  assert.equal(sortCategories(categories, 'name-desc')[0].id, 'MMM1');
 });

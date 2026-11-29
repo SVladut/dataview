@@ -3,32 +3,35 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#a81f35">
+    <meta name="theme-color" content="#17202d">
     <meta name="description" content="Înscrierile la VictoryCup, ediția de iarnă. Vezi sportivii înscriși și toate categoriile competiției de karate.">
     <title>Înscrieri · VictoryCup — Ediția de iarnă</title>
     <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="./styles.css?v=3">
-    <script src="./app.js?v=3" type="module"></script>
+    <link rel="stylesheet" href="./styles.css?v=4">
+    <script src="./app.js?v=4" type="module"></script>
   </head>
   <body>
     <a class="skip-link" href="#categories">Mergi la categorii</a>
     <header class="site-header">
       <div class="container header-inner">
         <a class="brand" href="./" aria-label="VictoryCup, pagina principală">
-          <span class="brand-mark" aria-hidden="true">V<span></span></span>
+          <span class="brand-mark" aria-hidden="true">V</span>
           <span>Victory<span class="brand-light">Cup</span></span>
         </a>
-        <span class="header-label">Înscrieri competiție</span>
+        <nav class="header-nav" aria-label="Navigare principală"><a href="#categories" class="nav-current">Înscrieri</a><span class="header-label">Ediția de iarnă</span></nav>
       </div>
     </header>
 
-    <main class="container">
-      <section class="intro" aria-labelledby="page-title">
-        <p class="eyebrow"><span aria-hidden="true"></span> COMPETIȚIE DE KARATE</p>
-        <h1 id="page-title">VictoryCup<span>Ediția de iarnă</span></h1>
-        <p class="intro-copy">Toate înscrierile, într-un singur loc.</p>
-      </section>
+    <main>
+      <section class="hero" aria-labelledby="page-title"><div class="container hero-inner">
+        <div class="intro"><p class="eyebrow">KARATE <span aria-hidden="true">/</span> EDIȚIA DE IARNĂ</p>
+        <h1 id="page-title">VictoryCup<span>Fiecare sportiv contează.</span></h1>
+        <p class="intro-copy">Descoperă categoriile competiției și sportivii înscriși.</p>
+        <div class="hero-meta"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg><span id="updated-short">Se încarcă datele competiției…</span></div></div>
+        <div class="hero-emblem" aria-hidden="true"><div class="emblem-ring"></div><span>V</span><small>VICTORY CUP</small></div>
+      </div></section>
 
+      <div class="container main-content">
       <section class="stats" aria-label="Statistici înscrieri" aria-live="polite" aria-busy="true" id="stats">
         <div class="stat-card">
           <div class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="9" cy="7" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M16 4a3 3 0 0 1 0 6M21 21v-3a6 6 0 0 0-3-5.2"/></svg></div>
@@ -39,24 +42,45 @@
           <div><span class="stat-value" id="category-count">—</span><h2>Categorii cu sportivi</h2><p>Cu cel puțin un sportiv înscris</p></div>
         </div>
         <div class="stat-card">
-          <div><span class="stat-value" id="registration-count">—</span><h2>Înscrieri în categorii</h2><p>Un sportiv poate avea mai multe înscrieri</p></div>
+          <div class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6v4H9zM9 12h6M9 16h4"/></svg></div>
+          <div><span class="stat-value" id="registration-count">—</span><h2>Înscrieri în categorii</h2><p>Participări la probele competiției</p></div>
         </div>
       </section>
 
       <section class="categories-section" id="categories" aria-labelledby="categories-title">
-        <div class="section-heading"><div><h2 id="categories-title">Categorii <span class="total-badge" id="total-categories">—</span></h2><p id="categories-description">Alege o categorie pentru a vedea sportivii înscriși.</p></div></div>
+        <div class="section-heading"><div><p class="section-kicker">EXPLORĂ COMPETIȚIA</p><h2 id="categories-title">Găsește categoria ta <span class="total-badge" id="total-categories">—</span></h2><p id="categories-description">Alege o categorie pentru a vedea sportivii înscriși.</p></div></div>
         <div class="categories-panel">
-          <form class="toolbar" role="search" onsubmit="return false">
-            <label class="search-box"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span class="sr-only" id="search-label">Caută o categorie, un sportiv sau un club</span><input type="search" id="search" placeholder="Caută categorie, sportiv sau club…" autocomplete="off"></label>
+          <form id="filters-form" role="search">
+          <div class="toolbar">
+            <label class="search-box"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span class="sr-only" id="search-label">Caută o categorie sau un sportiv</span><input type="search" id="search" placeholder="Caută o categorie sau un sportiv…" autocomplete="off"></label>
+            <label class="scope-field"><span class="sr-only">Unde cauți</span><select id="search-scope"><option value="all">Caută peste tot</option><option value="category">În categorii</option><option value="athlete">În numele sportivilor</option></select></label>
             <label class="populated-filter"><input type="checkbox" id="populated-only"><span>Doar cu sportivi</span></label>
+          </div>
+          <details class="advanced-filters" id="filter-panel" open>
+            <summary><span class="filter-title"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3"/><circle cx="16" cy="17" r="3"/></svg>Filtrează categoriile <span id="filter-count" class="filter-count" hidden>0</span></span><span class="filter-hint">Rafinează rezultatele</span></summary>
+            <div class="filter-grid">
+              <label class="filter-field"><span>Probă</span><select id="family"><option value="">Toate probele</option><option value="kata">Kata</option><option value="kumite">Kumite</option><option value="mm">Proba MM</option><option value="t">Proba T</option><option value="other">Alte probe</option></select></label>
+              <label class="filter-field"><span>Categorie</span><select id="gender"><option value="">Feminin și masculin</option><option value="female">Feminin</option><option value="male">Masculin</option></select></label>
+              <label class="filter-field"><span>Format</span><select id="format"><option value="">Individual și echipe</option><option value="individual">Individual</option><option value="team">Pe echipe</option></select></label>
+              <label class="filter-field"><span>Tip categorie</span><select id="division"><option value="">Standard și Open</option><option value="standard">Standard</option><option value="open">Open</option></select></label>
+              <label class="filter-field"><span>Înscrieri</span><select id="entry-status"><option value="">Orice categorie</option><option value="populated">Cu sportivi înscriși</option><option value="empty">Fără înscrieri</option><option value="single">Un singur sportiv</option><option value="contested">Cel puțin 2 sportivi</option></select></label>
+              <label class="filter-field"><span>Minimum de sportivi</span><input id="min-athletes" type="number" min="0" step="1" inputmode="numeric" placeholder="Fără limită"></label>
+              <label class="filter-field"><span>Maximum de sportivi</span><input id="max-athletes" type="number" min="0" step="1" inputmode="numeric" placeholder="Fără limită"></label>
+              <div class="filter-help"><span class="help-icon" aria-hidden="true">i</span><p>Combină filtrele pentru a găsi exact categoria dorită.</p></div>
+            </div>
+          </details>
+          <p class="filter-error" id="filter-error" role="alert" hidden></p>
+          <div class="active-filters" id="active-filters" aria-label="Filtre active" hidden></div>
           </form>
+          <div class="results-toolbar"><div><strong id="visible-results">Se încarcă…</strong><span id="filtered-athletes" class="results-subtitle"></span></div><div class="results-actions"><button type="button" class="quiet-button" id="expand-all">Deschide toate</button><label class="sort-field"><span>Sortează</span><select id="sort-order"><option value="name-asc">Cod categorie (A–Z)</option><option value="name-desc">Cod categorie (Z–A)</option><option value="count-desc">Cei mai mulți sportivi</option><option value="count-asc">Cei mai puțini sportivi</option></select></label></div></div>
           <div class="list-heading" aria-hidden="true"><span>Categorie</span><span>Sportivi</span></div>
           <div id="category-list" aria-busy="true"><p class="empty-message" role="status">Se încarcă înscrierile…</p></div>
           <div class="panel-footer"><span id="results-count" role="status" aria-live="polite"></span><button type="button" class="text-button" id="reset-filters" hidden>Resetează filtrele</button></div>
         </div>
-        <p class="data-note" id="data-note" role="status"></p>
+        <p class="data-note" id="data-note" role="status"></p><p class="filter-footnote">Filtrele Feminin/Masculin și Open folosesc codurile categoriilor din competiție.</p>
         <noscript><p>Pentru a vedea înscrierile, activează JavaScript în browser.</p></noscript>
       </section>
+      </div>
     </main>
     <footer class="site-footer container"><span class="footer-brand">VictoryCup <span>· Ediția de iarnă</span></span><span>Karate. Respect. Competiție.</span></footer>
   </body>

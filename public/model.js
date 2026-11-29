@@ -2,6 +2,22 @@ export function searchKey(value) {
   return String(value ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('ro').trim();
 }
 
+export const FAMILY_LABELS = { kata: 'Kata', kumite: 'Kumite', mm: 'Proba MM', t: 'Proba T', other: 'Alte probe' };
+
+export function categoryFacets(category) {
+  const code = category.id.toUpperCase();
+  const title = searchKey(`${category.discipline ?? ''} ${category.name}`);
+  const family = /KAT|KTEAM/.test(code) || title.includes('kata') ? 'kata'
+    : /KU/.test(code) || title.includes('kumite') ? 'kumite'
+      : /^[MF]MM\d+$/.test(code) ? 'mm' : /^[MF]T\d+$/.test(code) ? 't' : 'other';
+  const gender = /^[MF](KAT|KTEAM|KU|MM|T)/.test(code) ? (code[0] === 'F' ? 'female' : 'male') : 'unknown';
+  const format = category.kind === 'team' || code.includes('KTEAM') ? 'team' : 'individual';
+  const division = code.includes('OPEN') ? 'open' : 'standard';
+  const labels = [FAMILY_LABELS[family], gender === 'female' ? 'Feminin' : gender === 'male' ? 'Masculin' : '',
+    format === 'team' ? 'Pe echipe' : 'Individual', division === 'open' ? 'Open' : 'Standard'].filter(Boolean);
+  return { family, gender, format, division, labels };
+}
+
 function recordsById(records, label) {
   if (!Array.isArray(records)) throw new Error(`Lista ${label} lipsește.`);
   const result = new Map();
@@ -31,11 +47,13 @@ export function buildCompetition(data) {
     if (athletes.size || data.registrations.length) throw new Error('Exportul statistic conține date nominale.');
     const collator = new Intl.Collator('ro', { numeric: true, sensitivity: 'base' });
     const rows = [...categories.values()].map(category => {
+      const facets = categoryFacets(category);
       const description = [category.discipline, category.ageGroup, category.gender, category.weight].filter(Boolean).join(' · ');
-      return { ...category, description, participants: [],
+      const categorySearch = searchKey([category.name, description, ...facets.labels].join(' '));
+      return { ...category, description, facets, categorySearch, athleteSearch: [], participants: [],
         athleteCount: count(category.athleteCount), registrationCount: count(category.registrationCount),
         teamCount: count(category.teamCount), detailsPublished: false,
-        search: searchKey([category.name, description].join(' ')),
+        search: categorySearch,
       };
     }).sort((a, b) => collator.compare(a.name, b.name));
     const registrationCount = count(data.totals?.registrationCount);
@@ -59,14 +77,18 @@ export function buildCompetition(data) {
   }
   const collator = new Intl.Collator('ro', { numeric: true, sensitivity: 'base' });
   const rows = [...categories.values()].map(category => {
+    const facets = categoryFacets(category);
     const participants = [...members.get(category.id).values()].sort((a, b) => (a.team ?? 0) - (b.team ?? 0) || collator.compare(a.name, b.name));
     const description = [category.discipline, category.ageGroup, category.gender, category.weight].filter(Boolean).join(' · ');
+    const categorySearch = searchKey([category.name, description, ...facets.labels].join(' '));
+    const athleteSearch = participants.map(athlete => searchKey([athlete.name, athlete.club].join(' ')));
     return {
       ...category,
       description,
+      facets, categorySearch, athleteSearch,
       participants,
       athleteCount: new Set(participants.map(athlete => athlete.id)).size,
-      search: searchKey([category.name, description, ...participants.flatMap(athlete => [athlete.name, athlete.club])].join(' ')),
+      search: [categorySearch, ...athleteSearch].join(' '),
     };
   }).sort((a, b) => collator.compare(a.name, b.name));
   return {
@@ -79,7 +101,30 @@ export function buildCompetition(data) {
   };
 }
 
-export function filterCategories(categories, query, populatedOnly) {
+export function filterCategories(categories, query, options = false) {
+  const filters = typeof options === 'boolean' ? { populatedOnly: options } : options;
   const terms = searchKey(query).split(/\s+/).filter(Boolean);
-  return categories.filter(category => (!populatedOnly || category.athleteCount > 0) && terms.every(term => category.search.includes(term)));
+  const minimum = filters.minAthletes === '' || filters.minAthletes == null ? 0 : Number(filters.minAthletes);
+  const maximum = filters.maxAthletes === '' || filters.maxAthletes == null ? Infinity : Number(filters.maxAthletes);
+  return categories.filter(category => {
+    const count = category.athleteCount;
+    if (filters.populatedOnly && !count) return false;
+    if (filters.family && category.facets.family !== filters.family) return false;
+    if (filters.gender && category.facets.gender !== filters.gender) return false;
+    if (filters.format && category.facets.format !== filters.format) return false;
+    if (filters.division && category.facets.division !== filters.division) return false;
+    if (filters.status === 'populated' && !count || filters.status === 'empty' && count || filters.status === 'single' && count !== 1 || filters.status === 'contested' && count < 2) return false;
+    if (count < minimum || count > maximum || Number.isNaN(minimum) || Number.isNaN(maximum)) return false;
+    if (filters.scope === 'category') return terms.every(term => category.categorySearch.includes(term));
+    if (filters.scope === 'athlete') return !terms.length || category.athleteSearch.some(value => terms.every(term => value.includes(term)));
+    return terms.every(term => category.search.includes(term));
+  });
+}
+
+export function sortCategories(categories, order = 'name-asc') {
+  const collator = new Intl.Collator('ro', { numeric: true, sensitivity: 'base' });
+  const compareName = (a, b) => collator.compare(a.name, b.name);
+  return [...categories].sort((a, b) => order === 'count-desc' ? b.athleteCount - a.athleteCount || compareName(a, b)
+    : order === 'count-asc' ? a.athleteCount - b.athleteCount || compareName(a, b)
+      : order === 'name-desc' ? compareName(b, a) : compareName(a, b));
 }
