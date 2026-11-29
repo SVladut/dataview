@@ -24,7 +24,7 @@ function emptyMessage(title, description) {
 function participantTable(category) {
   if (category.detailsPublished === false && category.athleteCount > 0) {
     const content = element('div', 'category-summary');
-    content.append(element('p', '', `${number.format(category.athleteCount)} sportivi · ${number.format(category.registrationCount)} înscrieri${category.teamCount ? ` · ${number.format(category.teamCount)} echipe` : ''}`));
+    content.append(element('p', '', `${number.format(category.athleteCount)} ${category.athleteCount === 1 ? 'sportiv' : 'sportivi'} · ${number.format(category.registrationCount)} ${category.registrationCount === 1 ? 'înscriere' : 'înscrieri'}${category.teamCount ? ` · ${number.format(category.teamCount)} ${category.teamCount === 1 ? 'echipă' : 'echipe'}` : ''}`));
     content.append(element('p', 'category-meta', 'Lista nominală a sportivilor nu este încă publicată.'));
     return content;
   }
