@@ -20,6 +20,8 @@ button { color: inherit; }
 .brand > span { color: var(--muted); }
 .brand > i { font-style: normal; color: var(--female); margin-left: 1px; }
 .header-nav { display: flex; align-items: center; gap: 25px; margin-left: auto; font-size: .875rem; }
+.header-nav > a { color: var(--muted); text-decoration: none; }
+.header-nav > a[aria-current=page] { color: var(--ink); font-weight: 700; }
 .nav-current { text-decoration: none; font-weight: 700; color: var(--ink); }
 .nav-current:hover { color: var(--female); }
 .edition-label { color: var(--muted); padding-left: 25px; border-left: 1px solid var(--line); }
@@ -176,6 +178,51 @@ tbody tr:last-child td { border-bottom: 0; }
 .category-content .empty-message { padding: 21px 0; text-align: left; }
 .category-summary { padding-block: 9px; }
 .category-summary p { margin-block: 8px; }
+.team-groups { display: grid; gap: 13px; padding-top: 13px; }
+.team-card { border: 1px solid var(--line); border-radius: 7px; background: var(--surface); padding: 13px 16px 5px; }
+.team-heading { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.team-heading h3 { font-size: .9375rem; margin: 0; font-weight: 700; }
+.team-heading > span { color: var(--muted); font-size: .8125rem; }
+.team-card caption { padding-top: 8px; }
+.team-card td:last-child { max-width: 210px; }
+.statistics-main { padding-top: 38px; }
+.statistics-intro { margin-bottom: 28px; }
+.statistics-title { font-size: clamp(2.75rem, 5vw, 4rem); white-space: normal; }
+.statistics-title > span { color: var(--female); -webkit-text-stroke: 0; }
+.statistics-intro > p:last-child { font-size: .9375rem; color: var(--muted); margin: 14px 0 0; }
+.club-overview { border-top: 1px solid var(--line); margin-bottom: 40px; }
+.club-overview .stat-card { flex-direction: row; justify-content: flex-start; }
+.club-overview .stat-card:last-child > div { display: block; }
+.club-overview .stat-card:last-child .stat-value { font-size: 2.5rem; }
+.club-overview .stat-card:last-child h2 { margin-top: 5px; }
+.club-toolbar { margin-bottom: 17px; }
+.club-sort select { font-size: .875rem; min-height: 53px; max-width: 245px; }
+.billing-note { color: var(--muted); font-size: .8125rem; line-height: 1.8; margin: 12px 0 17px; }
+.club-results-count { color: var(--muted); font-size: .8125rem; margin: 15px 0; }
+.club-list { display: grid; gap: 13px; }
+.club-card { border: 1px solid var(--line); background: var(--surface); border-radius: 9px; overflow: hidden; }
+.club-card > summary { display: flex; align-items: center; gap: 24px; padding: 21px 24px; list-style: none; cursor: pointer; }
+.club-card > summary:hover, .club-card[open] > summary { background: var(--surface-hover); }
+.club-card > summary::after { content: ''; flex: 0 0 7px; width: 7px; height: 7px; border-bottom: 1.5px solid var(--muted); border-right: 1.5px solid var(--muted); transform: rotate(45deg); }
+.club-card[open] > summary::after { transform: rotate(225deg); }
+.club-name { flex: 1; min-width: 0; }
+.club-name > strong { display: block; font-size: 1rem; font-weight: 700; overflow-wrap: anywhere; }
+.club-name > span { display: block; color: var(--muted); font-size: .8125rem; margin-top: 5px; }
+.club-amount { font-family: 'Barlow Condensed', sans-serif; font-size: 1.75rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.club-content { padding: 19px 24px; border-top: 1px solid var(--line); background: var(--bg); }
+.club-bill { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; margin-bottom: 15px; }
+.club-bill > div { border: 1px solid var(--line); background: var(--surface); border-radius: 7px; padding: 11px 14px; }
+.club-bill span { display: block; color: var(--muted); font-size: .75rem; }
+.club-bill strong { display: block; font-size: 1rem; font-weight: 650; margin-top: 5px; }
+.club-athlete-table { min-width: 0; }
+.club-athlete-table th:nth-child(3) { width: 125px; }
+.club-athlete-name { min-width: 180px; }
+.entry-number { font-variant-numeric: tabular-nums; font-weight: 700; text-align: center; }
+.athlete-categories { display: flex; flex-wrap: wrap; gap: 6px; }
+.category-link { font-size: .75rem; display: inline-block; padding: 3px 7px; background: var(--surface-2); color: var(--muted); border: 1px solid var(--line); border-radius: 4px; text-decoration: none; }
+.category-link[data-gender=female] { color: var(--female); }
+.category-link[data-gender=male] { color: var(--male); }
+.category-link:hover { background: var(--surface-hover); }
 .panel-footer { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-block: 18px; color: var(--muted); font-size: .75rem; }
 .text-button { border: 0; background: none; color: var(--muted); font-size: .8125rem; padding: 0; text-decoration: underline; text-underline-offset: 4px; }
 .text-button:hover { color: var(--ink); }
@@ -280,4 +327,33 @@ tbody tr:last-child td { border-bottom: 0; }
   .footer-brand { font-size: 1.5rem; }
 }
 @media (min-width: 681px) and (max-width: 1100px) { h1 { font-size: clamp(3.5rem, 8.4vw, 6rem); } }
+@media (max-width: 1000px) {
+  .club-overview { grid-template-columns: 1fr 1fr; }
+  .club-overview .stat-card:nth-child(2) { border-right: 0; }
+  .club-overview .stat-card:last-child { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-left: 0; }
+  .club-overview .stat-card:last-child > div { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 16px; }
+  .club-overview .stat-card:last-child .stat-value { font-size: 2.1rem; }
+  .club-overview .stat-card:last-child h2 { margin: 0; font-size: .875rem; }
+}
+@media (max-width: 680px) {
+  .header-inner { gap: 12px; }
+  .brand { font-size: 1.55rem; }
+  .header-nav { gap: 13px; }
+  .header-nav > a { font-size: .8125rem; }
+  .statistics-title { font-size: 2.75rem; }
+  .statistics-main { padding-top: 28px; }
+  .club-sort { flex: 1; min-width: 0; }
+  .club-sort select { width: 100%; min-height: 42px; font-size: .875rem; }
+  .club-card > summary { gap: 12px; padding: 17px 14px; flex-wrap: wrap; }
+  .club-name { flex-basis: calc(100% - 24px); order: 0; }
+  .club-card > summary::after { order: 1; }
+  .club-amount { order: 2; font-size: 1.6rem; }
+  .club-content { padding: 14px; }
+  .club-bill { gap: 7px; }
+  .club-bill > div { padding: 9px; }
+  .club-bill strong { font-size: .8125rem; }
+  .club-athlete-table { min-width: 580px; }
+  .team-card { padding-inline: 10px; }
+}
+@media (max-width: 360px) { .header-inner { gap: 8px; } .brand { font-size: 1.4rem; } .header-nav { gap: 9px; } .theme-toggle { width: 34px; flex-basis: 34px; } }
 @media (prefers-reduced-motion: no-preference) { button, input, select, .category summary { transition: background-color .16s ease, border-color .16s ease, color .16s ease; } .primary-link { transition: opacity .16s ease; } }

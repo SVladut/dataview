@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildCompetition, categoryFacets, filterCategories, sortCategories } from '../public/model.js';
+import { buildCompetition, categoryFacets, categoryTabCounts, filterCategories, sortCategories } from '../public/model.js';
 
 function fixture() {
   return {
@@ -143,4 +143,23 @@ test('limits search to categories or individual athletes and sorts by participat
   assert.equal(sortCategories(categories, 'count-desc')[0].id, 'FKAT1');
   assert.equal(sortCategories(categories, 'count-asc')[0].athleteCount, 0);
   assert.equal(sortCategories(categories, 'name-desc')[0].id, 'MMM1');
+});
+
+test('gender tab counts respect every other active filter and do not depend on the selected gender', () => {
+  const categories = filterFixture();
+  assert.deepEqual(categoryTabCounts(categories, '', { populatedOnly: true, gender: 'female' }), { all: 4, female: 1, male: 3 });
+  assert.deepEqual(categoryTabCounts(categories, '', { family: 'kata', division: 'open', gender: 'male' }), { all: 1, female: 0, male: 1 });
+  assert.deepEqual(categoryTabCounts(categories, 'nu există', {}), { all: 0, female: 0, male: 0 });
+});
+
+test('uses descriptive discipline names while preserving category codes and actual team groups', () => {
+  const categories = filterFixture();
+  assert.equal(categories.find(category => category.id === 'MMM1').facets.labels[0], 'Makiwara');
+  assert.equal(categories.find(category => category.id === 'FT1').facets.labels[0], 'Traseu');
+  assert.equal(filterCategories(categories, 'makiwara').length, 1);
+  const data = fixture(); data.categories[1].kind = 'team';
+  data.registrations = [{ athleteId: '1', categoryId: 'b', team: 1 }, { athleteId: '2', categoryId: 'b', team: 1 }, { athleteId: '1', categoryId: 'b', team: 2 }];
+  const category = buildCompetition(data).categories.find(category => category.id === 'b');
+  assert.deepEqual(category.participants.map(athlete => athlete.team), [1, 1, 2]);
+  assert.equal(category.athleteCount, 2);
 });

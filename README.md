@@ -6,10 +6,13 @@ Site static pentru înscrierile competiției de karate, compatibil cu GitHub Pag
 - Toate categoriile, inclusiv cele goale. Click pe categorie pentru înscrieri.
 - Numele sportivilor înscriși în fiecare categorie.
 - Căutare după categorie sau sportiv și filtrare după categoriile populate.
+- [Statistici pe cluburi](https://svladut.github.io/dataview/statistici.html): sportivi, probele fiecăruia și totaluri de plată în RON.
 
-Interfața include filtre combinabile pentru probă (Kata, Kumite, MM, T), categoria feminin/masculin, format individual/echipe, Open/standard, starea înscrierilor și limite minime/maxime de sportivi. Căutarea poate fi limitată la codurile categoriilor sau la numele sportivilor. Sortarea funcționează după cod sau numărul de sportivi, în ambele sensuri. Filtrele active se pot elimina individual sau reseta împreună, iar URL-ul păstrează selecțiile pentru distribuirea unei căutări. Există și comanda de deschidere/închidere a tuturor rezultatelor.
+Interfața include filtre combinabile pentru probă (Kata, Kumite, Makiwara, Traseu), categoria feminin/masculin, format individual/echipe, Open/standard, starea înscrierilor și limite minime/maxime de sportivi. Căutarea poate fi limitată la codurile categoriilor sau la numele sportivilor. Sortarea funcționează după cod sau numărul de sportivi, în ambele sensuri. Filtrele active se pot elimina individual sau reseta împreună, iar URL-ul păstrează selecțiile pentru distribuirea unei căutări. Există și comanda de deschidere/închidere a tuturor rezultatelor. Numerele din taburile Toate/Feminin/Masculin respectă toate celelalte filtre și căutarea; fiecare tab arată câte rezultate ar avea dacă ar fi selectat.
 
-Feminin/masculin și Open sunt proprietăți ale codurilor categoriilor publicate; nu necesită publicarea datelor personale suplimentare ale sportivilor. Codurile MM și T sunt păstrate ca atare, deoarece baza nu include denumirile complete ale acestor probe.
+Feminin/masculin și Open sunt proprietăți ale codurilor categoriilor publicate. Descrierile afișează „Makiwara” pentru MM și „Traseu” pentru T; codurile categoriilor rămân neschimbate.
+
+La MKTEAM și FKTEAM, membrii sunt grupați după echipa stocată în baza de date, cu numele clubului pentru fiecare grup. Un sportiv căutat într-o categorie pe echipe este afișat împreună cu membrii echipei lui.
 
 Categoriile feminine sunt marcate cu roșu, iar cele masculine cu albastru. Codurile, indicatorii și contoarele folosesc aceste culori; etichetele text Feminin/Masculin rămân vizibile.
 
@@ -37,11 +40,15 @@ Site-ul funcționează integral pe **GitHub Pages**, fără un server API separa
 
 Conexiunea este configurată în secretul repository-ului **`VICTORYCUP_DB_CONFIG`**, un obiect JSON cu `host`, `port`, `user`, `password`, `database` și `ssl_ca_pem` (conținutul certificatului). Secretul este disponibil doar pasului de export; nu este inclus în fișierele publicate. Conexiunea folosește TLS și tranzacții read-only.
 
-Workflow-ul folosește `--athlete-names-only`: publică statisticile și **numele sportivilor înscriși în fiecare categorie**. Listele se deschid prin click pe categorie, iar căutarea funcționează după categorie sau numele sportivului. Nu publică cluburi, vârste, greutăți, grade, sex sau gruparea sportivilor în echipe. Datele publicate sunt accesibile tuturor vizitatorilor site-ului.
+Workflow-ul folosește `--athlete-names-only --club-statistics`: publică numele, cluburile, înscrierile în categorii, gruparea pe echipe și totalurile agregate de plată pe club. Nu publică vârste, greutăți, grade, sex, contacte, sume individuale sau starea achitării fiecărui sportiv. Datele publicate sunt accesibile tuturor vizitatorilor site-ului.
+
+Totalul fiecărui club este suma `suma` din `plati` plus `suma` din `plati_echipe`, în RON. Acesta include sumele achitate și nu reprezintă soldul neachitat. Sumele sunt păstrate ca numere întregi de bani pentru a evita erorile de virgulă mobilă. Cluburile sunt normalizate după spații, majuscule și diacritice; lipsa sumelor este afișată distinct de o sumă efectivă de zero. Cluburile cu taxe înregistrate, dar fără sportivi în export, rămân vizibile.
+
+În statistici, numărul probelor unui sportiv reprezintă numărul categoriilor distincte în care este înscris, inclusiv cele pe echipe. Probele sunt afișate și prin codurile lor, cu linkuri către pagina de categorii.
 
 Opțiunea `--summary-only` rămâne disponibilă pentru un export care conține exclusiv statistici.
 
-Exportul folosește doar tabelele de categorii din `v_iarna` (`MKAT`, `FKAT`, `MKU`, `FKU`, variantele `OPEN`, `MMM`, `FMM`, `MT`, `FT`, `MKTEAM`, `FKTEAM`). Tabelele cu plăți și contacte nu sunt exportate. Numele categoriilor sunt codurile exacte din bază; aceasta nu conține un nomenclator cu descrierile lor complete.
+Exportul citește tabelele de categorii din `v_iarna` (`MKAT`, `FKAT`, `MKU`, `FKU`, variantele `OPEN`, `MMM`, `FMM`, `MT`, `FT`, `MKTEAM`, `FKTEAM`) și totalurile pe club din `plati`/`plati_echipe`. Tabelul contactelor nu este citit. Numele categoriilor sunt codurile exacte din bază.
 
 Fiecare tabel are ID-uri locale. Un sportiv este identificat între categorii prin **nume + club + vârstă + sex**, normalizate pentru diacritice, majuscule și spații. Doi sportivi cu aceleași patru valori vor fi considerați o singură persoană; diferențele de scriere care nu sunt eliminate de normalizare pot produce persoane distincte. Membrii echipelor sunt incluși în total. Greutatea și gradul aparțin înscrierii și nu schimbă identitatea sportivului.
 
@@ -59,7 +66,7 @@ $env:DB_PORT = 'portul-mysql'
 $env:DB_USER = 'utilizatorul-mysql'
 $env:DB_NAME = 'v_iarna'
 $env:DB_SSL_CA = (Resolve-Path ./ca.pem).Path
-python scripts/export_data.py --athlete-names-only
+python scripts/export_data.py --athlete-names-only --club-statistics
 npm run check
 ```
 

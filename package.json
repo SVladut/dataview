@@ -4,6 +4,6 @@
   "type": "module",
   "scripts": {
     "start": "python -m http.server 4173 --bind 127.0.0.1 --directory public",
-    "check": "node --check public/app.js && node --test --test-isolation=none tests/model.test.js && node scripts/validate-data.js"
+    "check": "node --check public/app.js && node --check public/theme.js && node --check public/statistics.js && node --test --test-isolation=none tests/model.test.js tests/statistics.test.js && node scripts/validate-data.js"
   }
 }

@@ -37,7 +37,7 @@ jobs:
       - name: Citește sportivii și înscrierile actuale din MySQL
         env:
           VICTORYCUP_DB_CONFIG: ${{ secrets.VICTORYCUP_DB_CONFIG }}
-        run: python scripts/export_data.py --athlete-names-only
+        run: python scripts/export_data.py --athlete-names-only --club-statistics
       - name: Verifică aplicația și datele
         run: npm run check
       - name: Verifică exportul cu date fictive

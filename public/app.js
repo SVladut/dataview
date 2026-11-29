@@ -1,4 +1,5 @@
-import { buildCompetition, filterCategories, searchKey, sortCategories } from './model.js?v=4';
+import { buildCompetition, categoryTabCounts, filterCategories, searchKey, sortCategories } from './model.js?v=8';
+import './theme.js?v=8';
 
 const list = document.querySelector('#category-list');
 const search = document.querySelector('#search');
@@ -19,25 +20,9 @@ const controls = [
   { id: 'sort-order', key: 'sort', label: 'Sortare', initial: 'name-asc' },
 ].map(control => ({ ...control, node: document.getElementById(control.id) }));
 const expandAll = document.querySelector('#expand-all');
-const themeToggle = document.querySelector('#theme-toggle');
 let competition;
 let visibleCategories = [];
 
-function updateThemeButton() {
-  const dark = document.documentElement.dataset.theme !== 'light';
-  const label = dark ? 'Activează tema deschisă' : 'Activează tema întunecată';
-  themeToggle.setAttribute('aria-label', label);
-  themeToggle.title = label;
-  document.querySelector('#theme-label').textContent = dark ? 'Temă deschisă' : 'Temă întunecată';
-  document.querySelector('meta[name=theme-color]').content = dark ? '#0b0e14' : '#f6f7f9';
-}
-themeToggle.addEventListener('click', () => {
-  const theme = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
-  document.documentElement.dataset.theme = theme;
-  try { localStorage.setItem('victorycup-theme', theme); } catch {}
-  updateThemeButton();
-});
-updateThemeButton();
 
 function currentFilters() {
   return { populatedOnly: populatedOnly.checked,
@@ -145,7 +130,27 @@ function participantTable(category) {
     return content;
   }
   if (!category.participants.length) return element('p', 'empty-message', 'Nu există sportivi înscriși în această categorie.');
-  const participants = document.querySelector('#search-scope').value === 'athlete' && search.value.trim()
+  if (category.facets.format === 'team' && !category.teamGroup && category.participants.some(athlete => athlete.team != null)) {
+    const groups = new Map();
+    for (const athlete of category.participants) {
+      const key = athlete.team ?? 'neprecizată';
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(athlete);
+    }
+    const wrapper = element('div', 'team-groups');
+    for (const [team, members] of groups) {
+      if (document.querySelector('#search-scope').value === 'athlete' && search.value.trim() && !members.some(nameMatches)) continue;
+      const group = element('section', 'team-card');
+      const header = element('div', 'team-heading');
+      header.append(element('h3', '', `Echipa ${team}`));
+      const clubs = [...new Set(members.map(athlete => athlete.club).filter(Boolean))];
+      header.append(element('span', '', clubs.join(' · ')));
+      group.append(header, participantTable({ ...category, participants: members, teamGroup: true }));
+      wrapper.append(group);
+    }
+    return wrapper;
+  }
+  const participants = !category.teamGroup && document.querySelector('#search-scope').value === 'athlete' && search.value.trim()
     ? category.participants.filter(nameMatches) : category.participants;
   const wrapper = element('div', 'table-scroll');
   const table = element('table');
@@ -157,7 +162,7 @@ function participantTable(category) {
   const has = field => category.participants.some(athlete => athlete[field] !== undefined && athlete[field] !== null && athlete[field] !== '');
   const columns = [
     { label: 'Nr.', value: (_, index) => number.format(index + 1) },
-    ...(has('team') ? [{ label: 'Echipa', value: athlete => athlete.team ?? '—' }] : []),
+    ...(has('team') && !category.teamGroup ? [{ label: 'Echipa', value: athlete => athlete.team ?? '—' }] : []),
     { label: 'Sportiv', field: 'name', value: athlete => athlete.name },
     ...(has('club') ? [{ label: 'Club', value: athlete => athlete.club || '—' }] : []),
     ...(has('age') ? [{ label: 'Vârstă', value: athlete => athlete.age ? `${athlete.age} ani` : '—' }] : []),
@@ -165,7 +170,7 @@ function participantTable(category) {
     ...(has('rank') ? [{ label: 'Grad', value: athlete => athlete.rank || '—' }] : []),
     ...(has('gender') ? [{ label: 'Sex', value: athlete => athlete.gender || '—' }] : []),
   ];
-  if (columns.length === 2) table.classList.add('names-table');
+  if (columns.length <= 3) table.classList.add('names-table');
   for (const column of columns) {
     const cell = element('th', '', column.label);
     cell.scope = 'col';
@@ -243,6 +248,10 @@ function render() {
   for (const input of [minimum, maximum]) input.setAttribute('aria-invalid', String(invalidRange || !input.validity.valid));
   const categories = invalidNumber || invalidRange ? [] : sortCategories(filterCategories(competition.categories, search.value, filters), document.querySelector('#sort-order').value);
   visibleCategories = categories;
+  const tabCounts = invalidNumber || invalidRange ? { all: 0, female: 0, male: 0 } : categoryTabCounts(competition.categories, search.value, filters);
+  document.querySelector('#gender-all-count').textContent = number.format(tabCounts.all);
+  document.querySelector('#gender-female-count').textContent = number.format(tabCounts.female);
+  document.querySelector('#gender-male-count').textContent = number.format(tabCounts.male);
   renderActiveFilters();
   for (const button of document.querySelectorAll('[data-gender-filter]')) {
     button.setAttribute('aria-pressed', String(button.dataset.genderFilter === filters.gender));
@@ -276,9 +285,6 @@ async function load() {
     document.querySelector('#category-count').textContent = competition.updatedAt ? number.format(competition.populatedCategoryCount) : '—';
     document.querySelector('#registration-count').textContent = competition.updatedAt ? number.format(competition.registrationCount) : '—';
     document.querySelector('#total-categories').textContent = competition.updatedAt ? number.format(competition.categories.length) : '—';
-    document.querySelector('#gender-all-count').textContent = number.format(competition.categories.length);
-    document.querySelector('#gender-female-count').textContent = number.format(competition.categories.filter(category => category.facets.gender === 'female').length);
-    document.querySelector('#gender-male-count').textContent = number.format(competition.categories.filter(category => category.facets.gender === 'male').length);
     const families = new Set(competition.categories.map(category => category.facets.family));
     for (const option of document.querySelector('#family').options) option.hidden = Boolean(option.value && !families.has(option.value));
     search.placeholder = competition.detailsPublished ? 'Caută o categorie sau un sportiv…' : 'Caută o categorie…';

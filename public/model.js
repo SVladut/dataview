@@ -2,7 +2,7 @@ export function searchKey(value) {
   return String(value ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('ro').trim();
 }
 
-export const FAMILY_LABELS = { kata: 'Kata', kumite: 'Kumite', mm: 'Proba MM', t: 'Proba T', other: 'Alte probe' };
+export const FAMILY_LABELS = { kata: 'Kata', kumite: 'Kumite', mm: 'Makiwara', t: 'Traseu', other: 'Alte probe' };
 
 export function categoryFacets(category) {
   const code = category.id.toUpperCase();
@@ -127,4 +127,10 @@ export function sortCategories(categories, order = 'name-asc') {
   return [...categories].sort((a, b) => order === 'count-desc' ? b.athleteCount - a.athleteCount || compareName(a, b)
     : order === 'count-asc' ? a.athleteCount - b.athleteCount || compareName(a, b)
       : order === 'name-desc' ? compareName(b, a) : compareName(a, b));
+}
+
+export function categoryTabCounts(categories, query, filters = {}) {
+  const eligible = filterCategories(categories, query, { ...filters, gender: '' });
+  return { all: eligible.length, female: eligible.filter(category => category.facets.gender === 'female').length,
+    male: eligible.filter(category => category.facets.gender === 'male').length };
 }

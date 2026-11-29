@@ -10,15 +10,15 @@
     <link rel="icon" href="./favicon.svg" type="image/svg+xml">
     <link rel="preload" href="./fonts/Manrope.ttf" as="font" type="font/ttf" crossorigin>
     <link rel="preload" href="./fonts/BarlowCondensed-Bold.ttf" as="font" type="font/ttf" crossorigin>
-    <link rel="stylesheet" href="./styles.css?v=7">
-    <script src="./app.js?v=6" type="module"></script>
+    <link rel="stylesheet" href="./styles.css?v=8">
+    <script src="./app.js?v=8" type="module"></script>
   </head>
   <body>
     <a class="skip-link" href="#categories">Mergi la categorii</a>
     <header class="site-header">
       <div class="container header-inner">
         <a class="brand" href="./" aria-label="VictoryCup, pagina principală">VICTORY<span>CUP</span><i aria-hidden="true">.</i></a>
-        <nav class="header-nav" aria-label="Navigare principală"><a href="#categories" class="nav-current">Înscrieri</a><span class="edition-label">Ediția de iarnă</span></nav>
+        <nav class="header-nav" aria-label="Navigare principală"><a href="#categories" class="nav-current" aria-current="page">Înscrieri</a><a href="./statistici.html">Statistici</a><span class="edition-label">Ediția de iarnă</span></nav>
         <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Activează tema deschisă" title="Activează tema deschisă"><svg class="sun-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg><svg class="moon-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20.5 14a8.5 8.5 0 0 1-10.5-10.5A8.5 8.5 0 1 0 20.5 14Z"/></svg><span id="theme-label">Temă deschisă</span></button>
       </div>
     </header>
@@ -67,7 +67,7 @@
                 <aside class="filter-sidebar" aria-label="Filtre categorii">
                   <details class="advanced-filters" id="filter-panel" open><summary><span class="filter-title"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3"/><circle cx="16" cy="17" r="3"/></svg>Filtre <span id="filter-count" class="filter-count" hidden>0</span></span><span class="filter-hint">Rafinează</span></summary>
                     <div class="filter-grid">
-                      <label class="filter-field"><span>Probă</span><select id="family"><option value="">Toate probele</option><option value="kata">Kata</option><option value="kumite">Kumite</option><option value="mm">Proba MM</option><option value="t">Proba T</option><option value="other">Alte probe</option></select></label>
+                      <label class="filter-field"><span>Probă</span><select id="family"><option value="">Toate probele</option><option value="kata">Kata</option><option value="kumite">Kumite</option><option value="mm">Makiwara</option><option value="t">Traseu</option><option value="other">Alte probe</option></select></label>
                       <label class="filter-field"><span>Categorie</span><select id="gender"><option value="">Feminin și masculin</option><option value="female">Feminin</option><option value="male">Masculin</option></select></label>
                       <label class="filter-field"><span>Format</span><select id="format"><option value="">Individual și echipe</option><option value="individual">Individual</option><option value="team">Pe echipe</option></select></label>
                       <label class="filter-field"><span>Tip categorie</span><select id="division"><option value="">Standard și Open</option><option value="standard">Standard</option><option value="open">Open</option></select></label>
@@ -93,6 +93,6 @@
         </section>
       </div>
     </main>
-    <footer class="site-footer container"><a class="footer-brand" href="./">VICTORY<span>CUP</span>.</a><span>Ediția de iarnă <span class="footer-separator">/</span> Karate. Respect. Competiție.</span><a href="#categories">Categorii și înscrieri</a></footer>
+    <footer class="site-footer container"><a class="footer-brand" href="./">VICTORY<span>CUP</span>.</a></footer>
   </body>
 </html>

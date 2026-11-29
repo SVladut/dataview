@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ro" data-theme="dark">
+  <head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0b0e14">
+    <meta name="description" content="Statisticile VictoryCup: sportivi, probe și totaluri de plată pentru fiecare club.">
+    <title>Statistici pe cluburi · VictoryCup</title>
+    <script>try{document.documentElement.dataset.theme=localStorage.getItem('victorycup-theme')==='light'?'light':'dark'}catch{}</script>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml"><link rel="preload" href="./fonts/Manrope.ttf" as="font" type="font/ttf" crossorigin><link rel="preload" href="./fonts/BarlowCondensed-Bold.ttf" as="font" type="font/ttf" crossorigin>
+    <link rel="stylesheet" href="./styles.css?v=8"><script src="./statistics.js?v=8" type="module"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#club-list">Mergi la cluburi</a>
+    <header class="site-header"><div class="container header-inner">
+      <a class="brand" href="./" aria-label="VictoryCup, pagina principală">VICTORY<span>CUP</span><i aria-hidden="true">.</i></a>
+      <nav class="header-nav" aria-label="Navigare principală"><a href="./#categories">Înscrieri</a><a href="./statistici.html" class="nav-current" aria-current="page">Statistici</a><span class="edition-label">Ediția de iarnă</span></nav>
+      <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Activează tema deschisă" title="Activează tema deschisă"><svg class="sun-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg><svg class="moon-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20.5 14a8.5 8.5 0 0 1-10.5-10.5A8.5 8.5 0 1 0 20.5 14Z"/></svg><span id="theme-label">Temă deschisă</span></button>
+    </div></header>
+    <main class="container statistics-main">
+      <section class="statistics-intro" aria-labelledby="page-title"><p class="section-kicker">VICTORYCUP / EDIȚIA DE IARNĂ</p><h1 class="statistics-title" id="page-title">Statistici pe cluburi<span>.</span></h1><p>Sportivii fiecărui club, probele înscrise și totalurile de plată.</p></section>
+      <section class="stats club-overview" aria-label="Totaluri competiție" aria-live="polite" id="club-overview" aria-busy="true">
+        <div class="stat-card"><div><span class="stat-value" id="club-count">—</span><h2>Cluburi participante</h2><p>Cluburi cu sportivi sau taxe înregistrate</p></div></div>
+        <div class="stat-card"><div><span class="stat-value" id="club-athlete-count">—</span><h2>Sportivi înscriși</h2><p id="club-registration-count">Se încarcă probele…</p></div></div>
+        <div class="stat-card"><div><span class="stat-value" id="club-payment-total">—</span><h2>Total de plată</h2><p>Taxe sportivi și echipe</p></div></div>
+      </section>
+      <section aria-labelledby="clubs-title"><div class="section-heading"><div><p class="section-kicker">CLUBURI ȘI PARTICIPĂRI</p><h2 id="clubs-title">Situația fiecărui club<span class="title-period">.</span></h2><p>Deschide un club pentru a vedea sportivii și probele lor.</p></div></div>
+        <form class="toolbar club-toolbar" id="club-search-form" role="search"><label class="search-box"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span class="sr-only">Caută un club sau un sportiv</span><input type="search" id="club-search" placeholder="Caută un club sau un sportiv…" autocomplete="off"></label><label class="club-sort"><span class="sr-only">Sortează cluburile</span><select id="club-sort"><option value="athletes-desc">Cei mai mulți sportivi</option><option value="entries-desc">Cele mai multe înscrieri</option><option value="amount-desc">Cel mai mare total de plată</option><option value="name">Club (A–Z)</option></select></label><button type="button" class="quiet-button" id="expand-clubs">Deschide toate</button></form>
+        <p class="billing-note" id="billing-note">Totalurile includ taxele sportivilor și taxele de echipă înregistrate în baza de date. Sumele achitate sunt incluse.</p>
+        <p class="club-results-count" id="club-results-count" role="status" aria-live="polite"></p>
+        <div id="club-list" class="club-list" aria-busy="true"><p class="empty-message" role="status">Se încarcă statisticile…</p></div>
+        <noscript><p>Pentru a vedea statisticile, activează JavaScript în browser.</p></noscript>
+      </section>
+    </main>
+    <footer class="site-footer container"><a class="footer-brand" href="./">VICTORY<span>CUP</span>.</a></footer>
+  </body>
+</html>

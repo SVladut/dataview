@@ -5,7 +5,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
-from export_data import athlete_id, athlete_names_data, export, summary_data
+from export_data import athlete_id, athlete_names_data, club_payments, export, summary_data
 
 
 class Cursor:
@@ -106,6 +106,28 @@ class ExportTests(unittest.TestCase):
             self.assertEqual(set(entry), {'athleteId', 'categoryId'})
             self.assertEqual(entry['athleteId'], public['athletes'][0]['id'])
         self.assertNotEqual(public['athletes'][0]['id'], data['athletes'][0]['id'])
+
+    def test_club_statistics_exports_clubs_and_preserves_team_membership_without_demographics(self):
+        cursor = Cursor({'MKAT1': INDIVIDUAL, 'MKTEAM1': TEAM}, [row(), row('MKTEAM1', team_member=1)])
+        data, _ = export(Connection(cursor))
+        public = athlete_names_data(data, include_clubs=True, include_teams=True)
+        self.assertEqual(set(public['athletes'][0]), {'id', 'name', 'club'})
+        team_entry = next(entry for entry in public['registrations'] if entry['categoryId'] == 'MKTEAM1')
+        self.assertEqual(set(team_entry), {'athleteId', 'categoryId', 'team'})
+        self.assertEqual(team_entry['team'], 1)
+        self.assertEqual(public['athletes'][0]['club'], 'Club Test')
+
+    def test_payment_aggregation_uses_minor_units_and_merges_club_spelling_variants(self):
+        class PaymentCursor(Cursor):
+            def fetchall(self):
+                return self.rows
+        cursor = PaymentCursor({}, [dict(nume_club='Club Brașov', amount='100.25', entries=1, kind='individual'),
+                                    dict(nume_club='CLUB BRASOV', amount='50', entries=1, kind='team')])
+        billing = club_payments(Connection(cursor))
+        self.assertEqual(billing['currency'], 'RON')
+        self.assertEqual(len(billing['clubs']), 1)
+        self.assertEqual(billing['clubs'][0]['totalMinor'], 15025)
+        self.assertEqual(set(billing['clubs'][0]), {'name', 'individualMinor', 'teamMinor', 'totalMinor'})
 
 
 if __name__ == '__main__':

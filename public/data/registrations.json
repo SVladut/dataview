@@ -1,503 +1,952 @@
 {
   "competition": "VictoryCup — Ediția de iarnă",
-  "updatedAt": "2026-11-29T14:25:14+00:00",
+  "updatedAt": "2026-11-29T22:05:24+00:00",
   "detailsPublished": true,
   "athletes": [
     {
       "id": "sportiv-1",
-      "name": "STOICAN ALEXANDRA MARIA"
+      "name": "STOICAN ALEXANDRA MARIA",
+      "club": "C.S. Chimia Victoria"
     },
     {
       "id": "sportiv-2",
-      "name": "BUDINA EVA"
+      "name": "DUMBRAVĂ INES",
+      "club": "ACS Masaki Făgăraș"
     },
     {
       "id": "sportiv-3",
-      "name": "Haba Tamara"
+      "name": "BUDINA EVA",
+      "club": "C.S. Chimia Victoria"
     },
     {
       "id": "sportiv-4",
-      "name": "CHIRIL ALEXANDRA"
+      "name": "Haba Tamara",
+      "club": "Saikou Brașov"
     },
     {
       "id": "sportiv-5",
-      "name": "BALAS EVA MARIA"
+      "name": "CHIRIL ALEXANDRA",
+      "club": "C.S. Chimia Victoria"
     },
     {
       "id": "sportiv-6",
-      "name": "NAGHI ANNE MARIE"
+      "name": "BALAS EVA MARIA",
+      "club": "C.S. Chimia Victoria"
     },
     {
       "id": "sportiv-7",
-      "name": "STRAOANU ALESSIA"
+      "name": "NAGHI ANNE MARIE",
+      "club": "C.S. Chimia Victoria"
     },
     {
       "id": "sportiv-8",
-      "name": "BRETOTEAN SONIA"
+      "name": "STRAOANU ALESSIA",
+      "club": "C.S. Chimia Victoria"
     },
     {
       "id": "sportiv-9",
-      "name": "BRETOTEAN SOFIA"
+      "name": "BRETOTEAN SONIA",
+      "club": "ACS Masaki Făgăraș"
     },
     {
       "id": "sportiv-10",
-      "name": "LUP ANDREEA"
+      "name": "BRETOTEAN SOFIA",
+      "club": "ACS Masaki Făgăraș"
     },
     {
       "id": "sportiv-11",
-      "name": "URDA EVELIN"
+      "name": "NEAMȚU ALESSIA",
+      "club": "ACS Masaki Făgăraș"
     },
     {
       "id": "sportiv-12",
-      "name": "ANDREI ALEXANDRA"
+      "name": "FUCIU ANDREEA",
+      "club": "ACS Masaki Făgăraș"
     },
     {
       "id": "sportiv-13",
-      "name": "Anghel Irina"
+      "name": "FLOREA EVELIN",
+      "club": "ACS Masaki Făgăraș"
     },
     {
       "id": "sportiv-14",
-      "name": "Amza Medeea"
+      "name": "GREAVU NATALIA",
+      "club": "ACS Masaki Făgăraș"
     },
     {
       "id": "sportiv-15",
-      "name": "OLARU DARIA GABRIELA"
+      "name": "DAN MAYA",
+      "club": "ACS Masaki Făgăraș"
     },
     {
       "id": "sportiv-16",
-      "name": "COMAN MADALINA"
+      "name": "BERCU DARIA",
+      "club": "ACS Masaki Făgăraș"
     },
     {
       "id": "sportiv-17",
-      "name": "MIKLOS SOFIA"
+      "name": "LUP ANDREEA",
+      "club": "C.S. Chimia Victoria"
     },
     {
       "id": "sportiv-18",
-      "name": "RADU CARLA"
+      "name": "MANDAN ALESSIA",
+      "club": "C.S. Chimia Victoria"
     },
     {
       "id": "sportiv-19",
-      "name": "Oancea Alexandra"
+      "name": "URDA EVELIN",
+      "club": "C.S. Chimia Victoria"
     },
     {
       "id": "sportiv-20",
-      "name": "FORTUNA TEREZA"
+      "name": "ANDREI ALEXANDRA",
+      "club": "C.S. Chimia Victoria"
     },
     {
       "id": "sportiv-21",
-      "name": "ZAMFIR ANAMARIA CLAUDIA"
+      "name": "CAIA SOFIA",
+      "club": "ACS Masaki Făgăraș"
     },
     {
       "id": "sportiv-22",
-      "name": "Danciu Iasmina"
+      "name": "MORUZ ANA",
+      "club": "ACS Masaki Făgăraș"
     },
     {
       "id": "sportiv-23",
-      "name": "Crismariu Madalina"
+      "name": "ILIE DIANA",
+      "club": "ACS Masaki Făgăraș"
     },
     {
       "id": "sportiv-24",
-      "name": "Valeanu Ioana Sonja"
+      "name": "CHIȚU DARIA",
+      "club": "ACS Masaki Făgăraș"
     },
     {
       "id": "sportiv-25",
-      "name": "IOSIPESCU MIA-SOFIA"
+      "name": "MIRON EVELINE",
+      "club": "ACS Masaki Făgăraș"
     },
     {
       "id": "sportiv-26",
-      "name": "STRAOANU SONIA-ELENA"
+      "name": "POTINTEU ANASTASIA",
+      "club": "ACS Masaki Făgăraș"
     },
     {
       "id": "sportiv-27",
-      "name": "Manica Denisa Mariana Gabriela"
+      "name": "Anghel Irina",
+      "club": "C.S. Karate Club Giroc"
     },
     {
       "id": "sportiv-28",
-      "name": "VLAD ANA"
+      "name": "Amza Medeea",
+      "club": "C.S. Karate Club Giroc"
     },
     {
       "id": "sportiv-29",
-      "name": "ORBU ELISABETA"
+      "name": "OLARU DARIA GABRIELA",
+      "club": "C.S. Chimia Victoria"
     },
     {
       "id": "sportiv-30",
-      "name": "Vornicesei Ilinca Maria"
+      "name": "COMAN MADALINA",
+      "club": "C.S. Chimia Victoria"
     },
     {
       "id": "sportiv-31",
-      "name": "BECKER MARIA"
+      "name": "MIKLOS SOFIA",
+      "club": "C.S. Chimia Victoria"
     },
     {
       "id": "sportiv-32",
-      "name": "MIKLOS EMMA"
+      "name": "RADU CARLA",
+      "club": "ACS Masaki Făgăraș"
     },
     {
       "id": "sportiv-33",
-      "name": "IOSIPESCU MIA SOFIA"
+      "name": "RÎBIȚĂ DARIA",
+      "club": "ACS Masaki Făgăraș"
     },
     {
       "id": "sportiv-34",
-      "name": "NAGHY ANNE MARIE"
+      "name": "MOLDOVAN ANIA",
+      "club": "ACS Masaki Făgăraș"
     },
     {
       "id": "sportiv-35",
-      "name": "Andrioaia Ana Maria"
+      "name": "DRAGOTĂ TEODORA",
+      "club": "ACS Masaki Făgăraș"
     },
     {
       "id": "sportiv-36",
-      "name": "Chetrinescu Sorana"
+      "name": "Oancea Alexandra",
+      "club": "C.S. Karate Club Giroc"
     },
     {
       "id": "sportiv-37",
-      "name": "Boicu Andreea"
+      "name": "RĂDUCANU IASMIN",
+      "club": "ACS Masaki Făgăraș"
     },
     {
       "id": "sportiv-38",
-      "name": "JENEA ILARIA"
+      "name": "PAVĂL REBECA",
+      "club": "ACS Masaki Făgăraș"
     },
     {
       "id": "sportiv-39",
-      "name": "CHIRIL NICOLETA"
+      "name": "FORTUNA TEREZA",
+      "club": "ACS Nera Bozovici"
     },
     {
       "id": "sportiv-40",
-      "name": "PITIC RAISA"
+      "name": "LUNGU ILARIA",
+      "club": "ACS Masaki Făgăraș"
     },
     {
       "id": "sportiv-41",
-      "name": "ANDREI DARIA"
+      "name": "MOTOC ADINA",
+      "club": "ACS Masaki Făgăraș"
     },
     {
       "id": "sportiv-42",
-      "name": "LOLEA LUANA"
+      "name": "LUPU ANASTASIA",
+      "club": "ACS Masaki Făgăraș"
     },
     {
       "id": "sportiv-43",
-      "name": "BOLVANESCU ROXANA"
+      "name": "CLOCA EVELINA",
+      "club": "ACS Masaki Făgăraș"
     },
     {
       "id": "sportiv-44",
-      "name": "Andreoiu Leea"
+      "name": "ZAMFIR ANAMARIA CLAUDIA",
+      "club": "C.S. Chimia Victoria"
     },
     {
       "id": "sportiv-45",
-      "name": "ENEA-HERAC EVA"
+      "name": "BRUDA ANA",
+      "club": "ACS Masaki Făgăraș"
     },
     {
       "id": "sportiv-46",
-      "name": "SUBTIREL ALESSIA MARIA"
+      "name": "PĂTRUȚ DIANA",
+      "club": "ACS Masaki Făgăraș"
     },
     {
       "id": "sportiv-47",
-      "name": "NICA ADELA MARIA"
+      "name": "MOTOC ALEXANDRA",
+      "club": "ACS Masaki Făgăraș"
     },
     {
       "id": "sportiv-48",
-      "name": "GOGAN CARLA IOANA"
+      "name": "Danciu Iasmina",
+      "club": "C.S. Karate Club Giroc"
     },
     {
       "id": "sportiv-49",
-      "name": "TEST"
+      "name": "FINTOIU VALENTINA",
+      "club": "ACS Masaki Făgăraș"
     },
     {
       "id": "sportiv-50",
-      "name": "NICAPOPI ANDREI"
+      "name": "Crismariu Madalina",
+      "club": "C.S. Sho-Dan"
     },
     {
       "id": "sportiv-51",
-      "name": "Bercea Radu Stefan"
+      "name": "Valeanu Ioana Sonja",
+      "club": "Saikou Brașov"
     },
     {
       "id": "sportiv-52",
-      "name": "Stan Rareș Ioan"
+      "name": "IOSIPESCU MIA-SOFIA",
+      "club": "C.S. Chimia Victoria"
     },
     {
       "id": "sportiv-53",
-      "name": "Padurariu Răzvan Mihai"
+      "name": "STRAOANU SONIA-ELENA",
+      "club": "C.S. Chimia Victoria"
     },
     {
       "id": "sportiv-54",
-      "name": "Răduță Gib Vlad Alexandru"
+      "name": "BĂDILĂ NADIA",
+      "club": "ACS Masaki Făgăraș"
     },
     {
       "id": "sportiv-55",
-      "name": "Tala Lucas"
+      "name": "GREAVU OLIVIA",
+      "club": "ACS Masaki Făgăraș"
     },
     {
       "id": "sportiv-56",
-      "name": "Haba Arthur"
+      "name": "Manica Denisa Mariana Gabriela",
+      "club": "Saikou Brașov"
     },
     {
       "id": "sportiv-57",
-      "name": "Popescu Busan Albert"
+      "name": "VLAD ANA",
+      "club": "C.S. Chimia Victoria"
     },
     {
       "id": "sportiv-58",
-      "name": "Gavrila Alexandru"
+      "name": "ORBU ELISABETA",
+      "club": "C.S. Chimia Victoria"
     },
     {
       "id": "sportiv-59",
-      "name": "Patrascu Sebastian"
+      "name": "Vornicesei Ilinca Maria",
+      "club": "Saikou Brașov"
     },
     {
       "id": "sportiv-60",
-      "name": "Oancea Sebastian"
+      "name": "BECKER MARIA",
+      "club": "ACS Nera Bozovici"
     },
     {
       "id": "sportiv-61",
-      "name": "NASTAC EDUARD"
+      "name": "MIKLOS EMMA",
+      "club": "C.S. Chimia Victoria"
     },
     {
       "id": "sportiv-62",
-      "name": "Crismariu Cristian"
+      "name": "STANCIU SARA",
+      "club": "ACS Masaki Făgăraș"
     },
     {
       "id": "sportiv-63",
-      "name": "NIAROS ALEXANDRU"
+      "name": "IOSIPESCU MIA SOFIA",
+      "club": "C.S. Chimia Victoria"
     },
     {
       "id": "sportiv-64",
-      "name": "STANCIU MATTIA"
+      "name": "NAGHY ANNE MARIE",
+      "club": "C.S. Chimia Victoria"
     },
     {
       "id": "sportiv-65",
-      "name": "Vișan Darius Cristian"
+      "name": "BRUDA ANA MARIA",
+      "club": "ACS Masaki Făgăraș"
     },
     {
       "id": "sportiv-66",
-      "name": "BALAS LUCA ANDREI"
+      "name": "Andrioaia Ana Maria",
+      "club": "C.S. Sho-Dan"
     },
     {
       "id": "sportiv-67",
-      "name": "Stanculescu Eduard"
+      "name": "Chetrinescu Sorana",
+      "club": "C.S. Karate Club Giroc"
     },
     {
       "id": "sportiv-68",
-      "name": "Murgan David"
+      "name": "Boicu Andreea",
+      "club": "C.S. Sho-Dan"
     },
     {
       "id": "sportiv-69",
-      "name": "RADULEA ANFREI"
+      "name": "JENEA ILARIA",
+      "club": "C.S. Chimia Victoria"
     },
     {
       "id": "sportiv-70",
-      "name": "Lapadat Bogdan"
+      "name": "CHIRIL NICOLETA",
+      "club": "C.S. Chimia Victoria"
     },
     {
       "id": "sportiv-71",
-      "name": "BLENDEA PAUL"
+      "name": "PITIC RAISA",
+      "club": "ACS Nera Bozovici"
     },
     {
       "id": "sportiv-72",
-      "name": "BUGLEA MIHAI"
+      "name": "ANDREI DARIA",
+      "club": "C.S. Chimia Victoria"
     },
     {
       "id": "sportiv-73",
-      "name": "BENȚIA VLAD"
+      "name": "LOLEA LUANA",
+      "club": "ACS Nera Bozovici"
     },
     {
       "id": "sportiv-74",
-      "name": "RUSU RĂZVAN"
+      "name": "BOLVANESCU ROXANA",
+      "club": "ACS Nera Bozovici"
     },
     {
       "id": "sportiv-75",
-      "name": "IOSIPESCU MIHNEA-STEFAN"
+      "name": "Andreoiu Leea",
+      "club": "Saikou Brașov"
     },
     {
       "id": "sportiv-76",
-      "name": "Sarsama Vladut"
+      "name": "ENEA-HERAC EVA",
+      "club": "ACS Nera Bozovici"
     },
     {
       "id": "sportiv-77",
-      "name": "Popescu Busan Raul"
+      "name": "SUBTIREL ALESSIA MARIA",
+      "club": "C.S. Chimia Victoria"
     },
     {
       "id": "sportiv-78",
-      "name": "Danciu Bogdan"
+      "name": "NICA ADELA MARIA",
+      "club": "Kanazawa Ryu Ploiesti"
     },
     {
       "id": "sportiv-79",
-      "name": "Iatin Dragan"
+      "name": "GOGAN CARLA IOANA",
+      "club": "Kanazawa Ryu Ploiesti"
     },
     {
       "id": "sportiv-80",
-      "name": "ZAMFIR ALEXANDRU IOAN"
+      "name": "TEST",
+      "club": "Victoria"
     },
     {
       "id": "sportiv-81",
-      "name": "Mureșan Darius Iacov"
+      "name": "NICAPOPI ANDREI",
+      "club": "C.S. Chimia Victoria"
     },
     {
       "id": "sportiv-82",
-      "name": "IVAN TOMA"
+      "name": "Bercea Radu Stefan",
+      "club": "Saikou Brașov"
     },
     {
       "id": "sportiv-83",
-      "name": "TOBIAS TUDOR CASIAN"
+      "name": "Stan Rareș Ioan",
+      "club": "Saikou Brașov"
     },
     {
       "id": "sportiv-84",
-      "name": "SMADU ANDREI"
+      "name": "Padurariu Răzvan Mihai",
+      "club": "Saikou Brașov"
     },
     {
       "id": "sportiv-85",
-      "name": "LUPSOR VLAD"
+      "name": "Răduță Gib Vlad Alexandru",
+      "club": "Saikou Brașov"
     },
     {
       "id": "sportiv-86",
-      "name": "Aldea Dominic"
+      "name": "Tala Lucas",
+      "club": "Saikou Brașov"
     },
     {
       "id": "sportiv-87",
-      "name": "COSTEA TEODOR"
+      "name": "Haba Arthur",
+      "club": "Saikou Brașov"
     },
     {
       "id": "sportiv-88",
-      "name": "ANGHEL MATEO"
+      "name": "Popescu Busan Albert",
+      "club": "C.S. Sho-Dan"
     },
     {
       "id": "sportiv-89",
-      "name": "ROȘCA EDUARD"
+      "name": "STĂNEASA ALEXANDRU",
+      "club": "ACS Masaki Făgăraș"
     },
     {
       "id": "sportiv-90",
-      "name": "Odagiu Matei Stefan"
+      "name": "PETRIȘOR CEZAR",
+      "club": "ACS Masaki Făgăraș"
     },
     {
       "id": "sportiv-91",
-      "name": "SARSAMA OCTAVIAN"
+      "name": "GREAVU LUCA",
+      "club": "ACS Masaki Făgăraș"
     },
     {
       "id": "sportiv-92",
-      "name": "Taposu Matei Mihai"
+      "name": "LUPU LAURENȚIU",
+      "club": "ACS Masaki Făgăraș"
     },
     {
       "id": "sportiv-93",
-      "name": "Golita David"
+      "name": "RĂDULESCU MATEI",
+      "club": "ACS Masaki Făgăraș"
     },
     {
       "id": "sportiv-94",
-      "name": "Buzea Ioan Alexandru"
+      "name": "Gavrila Alexandru",
+      "club": "C.S. Karate Club Giroc"
     },
     {
       "id": "sportiv-95",
-      "name": "COSTEA CODIN"
+      "name": "Patrascu Sebastian",
+      "club": "C.S. Karate Club Giroc"
     },
     {
       "id": "sportiv-96",
-      "name": "NANAȘI ARIAN"
+      "name": "Oancea Sebastian",
+      "club": "C.S. Sho-Dan"
     },
     {
       "id": "sportiv-97",
-      "name": "TOBIAS TUDOR"
+      "name": "NASTAC EDUARD",
+      "club": "ACS Nera Bozovici"
     },
     {
       "id": "sportiv-98",
-      "name": "Berceanu Radu Stefan"
+      "name": "Crismariu Cristian",
+      "club": "C.S. Sho-Dan"
     },
     {
       "id": "sportiv-99",
-      "name": "IOSIPESCU MIHNEA STEFAN"
+      "name": "NIAROS ALEXANDRU",
+      "club": "C.S. Chimia Victoria"
     },
     {
       "id": "sportiv-100",
-      "name": "BLENDEA PAUL IOAN"
+      "name": "STANCIU MATTIA",
+      "club": "C.S. Chimia Victoria"
     },
     {
       "id": "sportiv-101",
-      "name": "OLARU DARIA GABRIELA"
+      "name": "Vișan Darius Cristian",
+      "club": "Saikou Brașov"
     },
     {
       "id": "sportiv-102",
-      "name": "TEST1"
+      "name": "BALAS LUCA ANDREI",
+      "club": "C.S. Chimia Victoria"
     },
     {
       "id": "sportiv-103",
-      "name": "TEST2"
+      "name": "GAVRILĂ DAVID",
+      "club": "ACS Masaki Făgăraș"
     },
     {
       "id": "sportiv-104",
-      "name": "TEST3"
+      "name": "TEODORESCU ȘTEFAN",
+      "club": "ACS Masaki Făgăraș"
     },
     {
       "id": "sportiv-105",
-      "name": "BORS CEZAR"
+      "name": "Stanculescu Eduard",
+      "club": "C.S. Karate Club Giroc"
     },
     {
       "id": "sportiv-106",
-      "name": "Olariu Rares"
+      "name": "Murgan David",
+      "club": "C.S. Karate Club Giroc"
     },
     {
       "id": "sportiv-107",
-      "name": "Vasilescu Ionut"
+      "name": "RADULEA ANFREI",
+      "club": "ACS Nera Bozovici"
     },
     {
       "id": "sportiv-108",
-      "name": "Vasilescu Ionut"
+      "name": "Lapadat Bogdan",
+      "club": "C.S. Karate Club Giroc"
     },
     {
       "id": "sportiv-109",
-      "name": "VOIN EDUARD"
+      "name": "BLENDEA PAUL",
+      "club": "C.S. Chimia Victoria"
     },
     {
       "id": "sportiv-110",
-      "name": "DRAGAN LEONARDO"
+      "name": "BUGLEA MIHAI",
+      "club": "ACS Masaki Făgăraș"
     },
     {
       "id": "sportiv-111",
-      "name": "SUVETI GRATIAN"
+      "name": "BENȚIA VLAD",
+      "club": "ACS Masaki Făgăraș"
     },
     {
       "id": "sportiv-112",
-      "name": "CRAIA RAUL"
+      "name": "RUSU RĂZVAN",
+      "club": "ACS Masaki Făgăraș"
     },
     {
       "id": "sportiv-113",
-      "name": "Popa Voicu Razvan"
+      "name": "ȘINCANU DAVID",
+      "club": "ACS Masaki Făgăraș"
     },
     {
       "id": "sportiv-114",
-      "name": "Petrea Denis"
+      "name": "BĂRBAT ANDREI",
+      "club": "ACS Masaki Făgăraș"
     },
     {
       "id": "sportiv-115",
-      "name": "Albu Matei"
+      "name": "IOSIPESCU MIHNEA-STEFAN",
+      "club": "C.S. Chimia Victoria"
     },
     {
       "id": "sportiv-116",
-      "name": "Murgan Matei"
+      "name": "ȘOVĂILĂ LEONARDO",
+      "club": "ACS Masaki Făgăraș"
     },
     {
       "id": "sportiv-117",
-      "name": "Grămadă Rareș Andrei"
+      "name": "Sarsama Vladut",
+      "club": "Victoria"
     },
     {
       "id": "sportiv-118",
-      "name": "Șerban Pavel Daniel"
+      "name": "Popescu Busan Raul",
+      "club": "C.S. Sho-Dan"
     },
     {
       "id": "sportiv-119",
-      "name": "Fuciu Tudor Stefan"
+      "name": "MOTOC LUCA",
+      "club": "ACS Masaki Făgăraș"
     },
     {
       "id": "sportiv-120",
-      "name": "STEFAN IOVAN"
+      "name": "PUȘCĂ FILIP",
+      "club": "ACS Masaki Făgăraș"
     },
     {
       "id": "sportiv-121",
-      "name": "JENEA HORIA"
+      "name": "BOSANCU RAUL",
+      "club": "ACS Masaki Făgăraș"
     },
     {
       "id": "sportiv-122",
-      "name": "LOLEA RAUL"
+      "name": "Danciu Bogdan",
+      "club": "C.S. Karate Club Giroc"
     },
     {
       "id": "sportiv-123",
-      "name": "NICA VLAD ANDREI"
+      "name": "RADU LEONARDO",
+      "club": "ACS Masaki Făgăraș"
     },
     {
       "id": "sportiv-124",
-      "name": "BURLACU VLADIMIR"
+      "name": "Iatin Dragan",
+      "club": "C.S. Sho-Dan"
+    },
+    {
+      "id": "sportiv-125",
+      "name": "ZAMFIR ALEXANDRU IOAN",
+      "club": "C.S. Chimia Victoria"
+    },
+    {
+      "id": "sportiv-126",
+      "name": "PUȘCĂ TEODOR",
+      "club": "ACS Masaki Făgăraș"
+    },
+    {
+      "id": "sportiv-127",
+      "name": "Mureșan Darius Iacov",
+      "club": "Saikou Brașov"
+    },
+    {
+      "id": "sportiv-128",
+      "name": "IVAN TOMA",
+      "club": "C.S. Chimia Victoria"
+    },
+    {
+      "id": "sportiv-129",
+      "name": "TOBIAS TUDOR CASIAN",
+      "club": "C.S. Chimia Victoria"
+    },
+    {
+      "id": "sportiv-130",
+      "name": "SMADU ANDREI",
+      "club": "C.S. Chimia Victoria"
+    },
+    {
+      "id": "sportiv-131",
+      "name": "LUPSOR VLAD",
+      "club": "C.S. Chimia Victoria"
+    },
+    {
+      "id": "sportiv-132",
+      "name": "Aldea Dominic",
+      "club": "C.S. Chimia Victoria"
+    },
+    {
+      "id": "sportiv-133",
+      "name": "COSTEA TEODOR",
+      "club": "C.S. Chimia Victoria"
+    },
+    {
+      "id": "sportiv-134",
+      "name": "ANGHEL MATEO",
+      "club": "ACS Masaki Făgăraș"
+    },
+    {
+      "id": "sportiv-135",
+      "name": "ROȘCA EDUARD",
+      "club": "ACS Masaki Făgăraș"
+    },
+    {
+      "id": "sportiv-136",
+      "name": "COMAROMI ANDREI",
+      "club": "ACS Masaki Făgăraș"
+    },
+    {
+      "id": "sportiv-137",
+      "name": "VULCAN EDUARD",
+      "club": "ACS Masaki Făgăraș"
+    },
+    {
+      "id": "sportiv-138",
+      "name": "FLOREA RĂZVAN",
+      "club": "ACS Masaki Făgăraș"
+    },
+    {
+      "id": "sportiv-139",
+      "name": "GUȘEILĂ MARIAN",
+      "club": "ACS Masaki Făgăraș"
+    },
+    {
+      "id": "sportiv-140",
+      "name": "Odagiu Matei Stefan",
+      "club": "Saikou Brașov"
+    },
+    {
+      "id": "sportiv-141",
+      "name": "MOLDOVAN SEBASTIAN",
+      "club": "ACS Masaki Făgăraș"
+    },
+    {
+      "id": "sportiv-142",
+      "name": "BORZEA CASIAN",
+      "club": "ACS Masaki Făgăraș"
+    },
+    {
+      "id": "sportiv-143",
+      "name": "SARSAMA OCTAVIAN",
+      "club": "C.S. Chimia Victoria"
+    },
+    {
+      "id": "sportiv-144",
+      "name": "BOZDOG VLADIMIR",
+      "club": "ACS Masaki Făgăraș"
+    },
+    {
+      "id": "sportiv-145",
+      "name": "DUȘA VLADIMIR",
+      "club": "ACS Masaki Făgăraș"
+    },
+    {
+      "id": "sportiv-146",
+      "name": "GUȘEILĂ EDUARD",
+      "club": "ACS Masaki Făgăraș"
+    },
+    {
+      "id": "sportiv-147",
+      "name": "Taposu Matei Mihai",
+      "club": "Saikou Brașov"
+    },
+    {
+      "id": "sportiv-148",
+      "name": "Golita David",
+      "club": "Saikou Brașov"
+    },
+    {
+      "id": "sportiv-149",
+      "name": "Buzea Ioan Alexandru",
+      "club": "Saikou Brașov"
+    },
+    {
+      "id": "sportiv-150",
+      "name": "COSTEA CODIN",
+      "club": "C.S. Chimia Victoria"
+    },
+    {
+      "id": "sportiv-151",
+      "name": "NANAȘI ARIAN",
+      "club": "ACS Masaki Făgăraș"
+    },
+    {
+      "id": "sportiv-152",
+      "name": "ILIE PAUL",
+      "club": "ACS Masaki Făgăraș"
+    },
+    {
+      "id": "sportiv-153",
+      "name": "SURDU GEORGE",
+      "club": "ACS Masaki Făgăraș"
+    },
+    {
+      "id": "sportiv-154",
+      "name": "PĂTRUȚ DAVID",
+      "club": "ACS Masaki Făgăraș"
+    },
+    {
+      "id": "sportiv-155",
+      "name": "TOBIAS TUDOR",
+      "club": "C.S. Chimia Victoria"
+    },
+    {
+      "id": "sportiv-156",
+      "name": "Berceanu Radu Stefan",
+      "club": "Saikou Brașov"
+    },
+    {
+      "id": "sportiv-157",
+      "name": "IOSIPESCU MIHNEA STEFAN",
+      "club": "C.S. Chimia Victoria"
+    },
+    {
+      "id": "sportiv-158",
+      "name": "BLENDEA PAUL IOAN",
+      "club": "C.S. Chimia Victoria"
+    },
+    {
+      "id": "sportiv-159",
+      "name": "OLARU DARIA GABRIELA",
+      "club": "C.S. Chimia Victoria"
+    },
+    {
+      "id": "sportiv-160",
+      "name": "ROMCEA AUREL",
+      "club": "ACS Masaki Făgăraș"
+    },
+    {
+      "id": "sportiv-161",
+      "name": "TEST1",
+      "club": "Victoria"
+    },
+    {
+      "id": "sportiv-162",
+      "name": "TEST2",
+      "club": "Victoria"
+    },
+    {
+      "id": "sportiv-163",
+      "name": "TEST3",
+      "club": "Victoria"
+    },
+    {
+      "id": "sportiv-164",
+      "name": "BORS CEZAR",
+      "club": "ACS Nera Bozovici"
+    },
+    {
+      "id": "sportiv-165",
+      "name": "Olariu Rares",
+      "club": "C.S. Sho-Dan"
+    },
+    {
+      "id": "sportiv-166",
+      "name": "Vasilescu Ionut",
+      "club": "C.S. Sho-Dan"
+    },
+    {
+      "id": "sportiv-167",
+      "name": "Vasilescu Ionut",
+      "club": "C.S. Karate Club Giroc"
+    },
+    {
+      "id": "sportiv-168",
+      "name": "VOIN EDUARD",
+      "club": "ACS Nera Bozovici"
+    },
+    {
+      "id": "sportiv-169",
+      "name": "DRAGAN LEONARDO",
+      "club": "ACS Nera Bozovici"
+    },
+    {
+      "id": "sportiv-170",
+      "name": "SUVETI GRATIAN",
+      "club": "ACS Nera Bozovici"
+    },
+    {
+      "id": "sportiv-171",
+      "name": "CRAIA RAUL",
+      "club": "ACS Nera Bozovici"
+    },
+    {
+      "id": "sportiv-172",
+      "name": "Popa Voicu Razvan",
+      "club": "C.S. Karate Club Giroc"
+    },
+    {
+      "id": "sportiv-173",
+      "name": "Petrea Denis",
+      "club": "C.S. Sho-Dan"
+    },
+    {
+      "id": "sportiv-174",
+      "name": "Albu Matei",
+      "club": "C.S. Karate Club Giroc"
+    },
+    {
+      "id": "sportiv-175",
+      "name": "Murgan Matei",
+      "club": "C.S. Karate Club Giroc"
+    },
+    {
+      "id": "sportiv-176",
+      "name": "Grămadă Rareș Andrei",
+      "club": "Saikou Brașov"
+    },
+    {
+      "id": "sportiv-177",
+      "name": "Șerban Pavel Daniel",
+      "club": "Saikou Brașov"
+    },
+    {
+      "id": "sportiv-178",
+      "name": "Fuciu Tudor Stefan",
+      "club": "Saikou Brașov"
+    },
+    {
+      "id": "sportiv-179",
+      "name": "STEFAN IOVAN",
+      "club": "ACS Nera Bozovici"
+    },
+    {
+      "id": "sportiv-180",
+      "name": "JENEA HORIA",
+      "club": "C.S. Chimia Victoria"
+    },
+    {
+      "id": "sportiv-181",
+      "name": "LOLEA RAUL",
+      "club": "ACS Nera Bozovici"
+    },
+    {
+      "id": "sportiv-182",
+      "name": "NICA VLAD ANDREI",
+      "club": "Kanazawa Ryu Ploiesti"
+    },
+    {
+      "id": "sportiv-183",
+      "name": "TATOMIR MATEI",
+      "club": "ACS Masaki Făgăraș"
+    },
+    {
+      "id": "sportiv-184",
+      "name": "STOICA ANDREI",
+      "club": "ACS Masaki Făgăraș"
+    },
+    {
+      "id": "sportiv-185",
+      "name": "STANCIU DENIS",
+      "club": "ACS Masaki Făgăraș"
+    },
+    {
+      "id": "sportiv-186",
+      "name": "UNGUR VLAD",
+      "club": "ACS Masaki Făgăraș"
+    },
+    {
+      "id": "sportiv-187",
+      "name": "ȘINCANU ALEXANDRU",
+      "club": "ACS Masaki Făgăraș"
+    },
+    {
+      "id": "sportiv-188",
+      "name": "PAVĂL RAREȘ",
+      "club": "ACS Masaki Făgăraș"
+    },
+    {
+      "id": "sportiv-189",
+      "name": "BURLACU VLADIMIR",
+      "club": "Kanazawa Ryu Ploiesti"
     }
   ],
   "categories": [
@@ -1424,1115 +1873,1833 @@
   ],
   "registrations": [
     {
-      "athleteId": "sportiv-39",
+      "athleteId": "sportiv-70",
       "categoryId": "FMM1"
     },
     {
-      "athleteId": "sportiv-39",
+      "athleteId": "sportiv-70",
       "categoryId": "FT1"
     },
     {
-      "athleteId": "sportiv-118",
+      "athleteId": "sportiv-177",
       "categoryId": "MMM3"
     },
     {
-      "athleteId": "sportiv-118",
+      "athleteId": "sportiv-177",
       "categoryId": "MT3"
     },
     {
-      "athleteId": "sportiv-91",
+      "athleteId": "sportiv-143",
       "categoryId": "MKAT6"
     },
     {
-      "athleteId": "sportiv-91",
-      "categoryId": "MKTEAM2"
+      "athleteId": "sportiv-143",
+      "categoryId": "MKTEAM2",
+      "team": 1
     },
     {
-      "athleteId": "sportiv-91",
+      "athleteId": "sportiv-143",
       "categoryId": "MMM5"
     },
     {
-      "athleteId": "sportiv-91",
+      "athleteId": "sportiv-143",
       "categoryId": "MT5"
     },
     {
-      "athleteId": "sportiv-3",
+      "athleteId": "sportiv-4",
       "categoryId": "FKAT11"
     },
     {
-      "athleteId": "sportiv-3",
+      "athleteId": "sportiv-4",
       "categoryId": "FKU4"
     },
     {
-      "athleteId": "sportiv-3",
+      "athleteId": "sportiv-4",
       "categoryId": "FMM8"
     },
     {
-      "athleteId": "sportiv-3",
+      "athleteId": "sportiv-4",
       "categoryId": "FT8"
     },
     {
-      "athleteId": "sportiv-21",
+      "athleteId": "sportiv-44",
       "categoryId": "FKAT19"
     },
     {
-      "athleteId": "sportiv-21",
+      "athleteId": "sportiv-44",
       "categoryId": "FKATOPEN2"
     },
     {
-      "athleteId": "sportiv-21",
+      "athleteId": "sportiv-44",
       "categoryId": "FKU12"
     },
     {
-      "athleteId": "sportiv-21",
+      "athleteId": "sportiv-44",
       "categoryId": "FKUOPEN1"
     },
     {
-      "athleteId": "sportiv-95",
+      "athleteId": "sportiv-150",
       "categoryId": "MKAT7"
     },
     {
-      "athleteId": "sportiv-95",
-      "categoryId": "MKTEAM2"
+      "athleteId": "sportiv-150",
+      "categoryId": "MKTEAM2",
+      "team": 1
     },
     {
-      "athleteId": "sportiv-95",
+      "athleteId": "sportiv-150",
       "categoryId": "MKU1"
     },
     {
-      "athleteId": "sportiv-95",
+      "athleteId": "sportiv-150",
       "categoryId": "MMM6"
     },
     {
-      "athleteId": "sportiv-95",
+      "athleteId": "sportiv-150",
       "categoryId": "MT6"
     },
     {
-      "athleteId": "sportiv-70",
+      "athleteId": "sportiv-108",
       "categoryId": "MKAT16"
     },
     {
-      "athleteId": "sportiv-70",
+      "athleteId": "sportiv-108",
       "categoryId": "MKU8"
-    },
-    {
-      "athleteId": "sportiv-65",
-      "categoryId": "MKAT15"
-    },
-    {
-      "athleteId": "sportiv-65",
-      "categoryId": "MKU7"
-    },
-    {
-      "athleteId": "sportiv-9",
-      "categoryId": "FKAT11"
-    },
-    {
-      "athleteId": "sportiv-9",
-      "categoryId": "FKU4"
-    },
-    {
-      "athleteId": "sportiv-12",
-      "categoryId": "FKAT15"
-    },
-    {
-      "athleteId": "sportiv-12",
-      "categoryId": "FKU7"
-    },
-    {
-      "athleteId": "sportiv-12",
-      "categoryId": "FMM10"
-    },
-    {
-      "athleteId": "sportiv-12",
-      "categoryId": "FT10"
-    },
-    {
-      "athleteId": "sportiv-50",
-      "categoryId": "MKAT10"
-    },
-    {
-      "athleteId": "sportiv-50",
-      "categoryId": "MMM7"
-    },
-    {
-      "athleteId": "sportiv-50",
-      "categoryId": "MT7"
-    },
-    {
-      "athleteId": "sportiv-97",
-      "categoryId": "MKTEAM1"
-    },
-    {
-      "athleteId": "sportiv-26",
-      "categoryId": "FKAT4"
-    },
-    {
-      "athleteId": "sportiv-26",
-      "categoryId": "FMM4"
-    },
-    {
-      "athleteId": "sportiv-26",
-      "categoryId": "FT4"
-    },
-    {
-      "athleteId": "sportiv-5",
-      "categoryId": "FKAT11"
-    },
-    {
-      "athleteId": "sportiv-5",
-      "categoryId": "FKU4"
-    },
-    {
-      "athleteId": "sportiv-5",
-      "categoryId": "FMM8"
-    },
-    {
-      "athleteId": "sportiv-94",
-      "categoryId": "MKAT7"
-    },
-    {
-      "athleteId": "sportiv-94",
-      "categoryId": "MKTEAM3"
-    },
-    {
-      "athleteId": "sportiv-94",
-      "categoryId": "MKU1"
-    },
-    {
-      "athleteId": "sportiv-76",
-      "categoryId": "MKAT18"
-    },
-    {
-      "athleteId": "sportiv-76",
-      "categoryId": "MKATOPEN2"
-    },
-    {
-      "athleteId": "sportiv-76",
-      "categoryId": "MKU10"
-    },
-    {
-      "athleteId": "sportiv-76",
-      "categoryId": "MKUOPEN1"
-    },
-    {
-      "athleteId": "sportiv-84",
-      "categoryId": "MKAT3"
-    },
-    {
-      "athleteId": "sportiv-84",
-      "categoryId": "MMM3"
-    },
-    {
-      "athleteId": "sportiv-84",
-      "categoryId": "MT3"
-    },
-    {
-      "athleteId": "sportiv-119",
-      "categoryId": "MMM3"
-    },
-    {
-      "athleteId": "sportiv-119",
-      "categoryId": "MT3"
-    },
-    {
-      "athleteId": "sportiv-15",
-      "categoryId": "FKAT16"
-    },
-    {
-      "athleteId": "sportiv-15",
-      "categoryId": "FKTEAM4"
-    },
-    {
-      "athleteId": "sportiv-15",
-      "categoryId": "FKU8"
-    },
-    {
-      "athleteId": "sportiv-59",
-      "categoryId": "MKAT12"
-    },
-    {
-      "athleteId": "sportiv-59",
-      "categoryId": "MKU5"
-    },
-    {
-      "athleteId": "sportiv-45",
-      "categoryId": "FMM6"
-    },
-    {
-      "athleteId": "sportiv-45",
-      "categoryId": "FT6"
     },
     {
       "athleteId": "sportiv-101",
-      "categoryId": "MKTEAM4"
-    },
-    {
-      "athleteId": "sportiv-47",
-      "categoryId": "FT3"
-    },
-    {
-      "athleteId": "sportiv-14",
-      "categoryId": "FKAT16"
-    },
-    {
-      "athleteId": "sportiv-14",
-      "categoryId": "FKATOPEN1"
-    },
-    {
-      "athleteId": "sportiv-14",
-      "categoryId": "FKTEAM4"
-    },
-    {
-      "athleteId": "sportiv-67",
-      "categoryId": "MKAT16"
-    },
-    {
-      "athleteId": "sportiv-67",
-      "categoryId": "MKU8"
-    },
-    {
-      "athleteId": "sportiv-11",
-      "categoryId": "FKAT15"
-    },
-    {
-      "athleteId": "sportiv-11",
-      "categoryId": "FKU7"
-    },
-    {
-      "athleteId": "sportiv-11",
-      "categoryId": "FMM10"
-    },
-    {
-      "athleteId": "sportiv-11",
-      "categoryId": "FT10"
-    },
-    {
-      "athleteId": "sportiv-107",
-      "categoryId": "MKU12"
-    },
-    {
-      "athleteId": "sportiv-107",
-      "categoryId": "MKUOPEN1"
-    },
-    {
-      "athleteId": "sportiv-43",
-      "categoryId": "FMM4"
-    },
-    {
-      "athleteId": "sportiv-43",
-      "categoryId": "FT4"
-    },
-    {
-      "athleteId": "sportiv-46",
-      "categoryId": "FMM7"
-    },
-    {
-      "athleteId": "sportiv-46",
-      "categoryId": "FT7"
-    },
-    {
-      "athleteId": "sportiv-100",
-      "categoryId": "MKTEAM4"
-    },
-    {
-      "athleteId": "sportiv-42",
-      "categoryId": "FMM4"
-    },
-    {
-      "athleteId": "sportiv-42",
-      "categoryId": "FT4"
-    },
-    {
-      "athleteId": "sportiv-105",
-      "categoryId": "MKU1"
-    },
-    {
-      "athleteId": "sportiv-105",
-      "categoryId": "MMM6"
-    },
-    {
-      "athleteId": "sportiv-105",
-      "categoryId": "MT6"
-    },
-    {
-      "athleteId": "sportiv-104",
-      "categoryId": "MKTEAM7"
-    },
-    {
-      "athleteId": "sportiv-35",
-      "categoryId": "FKU4"
-    },
-    {
-      "athleteId": "sportiv-35",
-      "categoryId": "FMM8"
-    },
-    {
-      "athleteId": "sportiv-56",
-      "categoryId": "MKAT11"
-    },
-    {
-      "athleteId": "sportiv-56",
-      "categoryId": "MKTEAM3"
-    },
-    {
-      "athleteId": "sportiv-56",
-      "categoryId": "MKU4"
-    },
-    {
-      "athleteId": "sportiv-66",
       "categoryId": "MKAT15"
     },
     {
-      "athleteId": "sportiv-66",
+      "athleteId": "sportiv-101",
       "categoryId": "MKU7"
     },
     {
-      "athleteId": "sportiv-22",
-      "categoryId": "FKAT21"
+      "athleteId": "sportiv-10",
+      "categoryId": "FKAT11"
     },
     {
-      "athleteId": "sportiv-22",
-      "categoryId": "FKATOPEN3"
+      "athleteId": "sportiv-10",
+      "categoryId": "FKTEAM3",
+      "team": 3
     },
     {
-      "athleteId": "sportiv-27",
-      "categoryId": "FKAT6"
+      "athleteId": "sportiv-10",
+      "categoryId": "FKU4"
     },
     {
-      "athleteId": "sportiv-27",
-      "categoryId": "FMM5"
+      "athleteId": "sportiv-20",
+      "categoryId": "FKAT15"
     },
     {
-      "athleteId": "sportiv-27",
-      "categoryId": "FT5"
+      "athleteId": "sportiv-20",
+      "categoryId": "FKU7"
     },
     {
-      "athleteId": "sportiv-73",
-      "categoryId": "MKAT16"
+      "athleteId": "sportiv-20",
+      "categoryId": "FMM10"
     },
     {
-      "athleteId": "sportiv-73",
-      "categoryId": "MKATOPEN1"
+      "athleteId": "sportiv-20",
+      "categoryId": "FT10"
     },
     {
-      "athleteId": "sportiv-73",
-      "categoryId": "MKU8"
-    },
-    {
-      "athleteId": "sportiv-103",
-      "categoryId": "MKTEAM7"
-    },
-    {
-      "athleteId": "sportiv-23",
-      "categoryId": "FKAT3"
-    },
-    {
-      "athleteId": "sportiv-23",
-      "categoryId": "FMM3"
-    },
-    {
-      "athleteId": "sportiv-23",
-      "categoryId": "FT3"
-    },
-    {
-      "athleteId": "sportiv-90",
-      "categoryId": "MKAT4"
-    },
-    {
-      "athleteId": "sportiv-90",
-      "categoryId": "MMM4"
-    },
-    {
-      "athleteId": "sportiv-90",
-      "categoryId": "MT4"
-    },
-    {
-      "athleteId": "sportiv-63",
-      "categoryId": "MKAT14"
-    },
-    {
-      "athleteId": "sportiv-63",
-      "categoryId": "MMM9"
-    },
-    {
-      "athleteId": "sportiv-63",
-      "categoryId": "MT9"
-    },
-    {
-      "athleteId": "sportiv-55",
-      "categoryId": "MKAT11"
-    },
-    {
-      "athleteId": "sportiv-55",
-      "categoryId": "MKTEAM3"
-    },
-    {
-      "athleteId": "sportiv-55",
-      "categoryId": "MKU4"
-    },
-    {
-      "athleteId": "sportiv-49",
+      "athleteId": "sportiv-81",
       "categoryId": "MKAT10"
     },
     {
-      "athleteId": "sportiv-49",
+      "athleteId": "sportiv-81",
       "categoryId": "MMM7"
     },
     {
-      "athleteId": "sportiv-49",
+      "athleteId": "sportiv-81",
       "categoryId": "MT7"
     },
     {
-      "athleteId": "sportiv-98",
-      "categoryId": "MKTEAM3"
+      "athleteId": "sportiv-155",
+      "categoryId": "MKTEAM1",
+      "team": 1
     },
     {
-      "athleteId": "sportiv-33",
-      "categoryId": "FKTEAM3"
-    },
-    {
-      "athleteId": "sportiv-16",
-      "categoryId": "FKAT16"
-    },
-    {
-      "athleteId": "sportiv-16",
-      "categoryId": "FKTEAM4"
-    },
-    {
-      "athleteId": "sportiv-16",
-      "categoryId": "FKU8"
-    },
-    {
-      "athleteId": "sportiv-122",
-      "categoryId": "MMM6"
-    },
-    {
-      "athleteId": "sportiv-122",
-      "categoryId": "MT6"
-    },
-    {
-      "athleteId": "sportiv-79",
-      "categoryId": "MKAT21"
-    },
-    {
-      "athleteId": "sportiv-79",
-      "categoryId": "MKATOPEN3"
-    },
-    {
-      "athleteId": "sportiv-69",
-      "categoryId": "MKAT16"
-    },
-    {
-      "athleteId": "sportiv-69",
-      "categoryId": "MKU8"
-    },
-    {
-      "athleteId": "sportiv-74",
-      "categoryId": "MKAT16"
-    },
-    {
-      "athleteId": "sportiv-74",
-      "categoryId": "MKATOPEN1"
-    },
-    {
-      "athleteId": "sportiv-74",
-      "categoryId": "MKU8"
-    },
-    {
-      "athleteId": "sportiv-34",
-      "categoryId": "FKTEAM3"
-    },
-    {
-      "athleteId": "sportiv-25",
+      "athleteId": "sportiv-53",
       "categoryId": "FKAT4"
     },
     {
-      "athleteId": "sportiv-25",
+      "athleteId": "sportiv-53",
       "categoryId": "FMM4"
     },
     {
-      "athleteId": "sportiv-25",
+      "athleteId": "sportiv-53",
       "categoryId": "FT4"
     },
     {
-      "athleteId": "sportiv-83",
-      "categoryId": "MKAT3"
+      "athleteId": "sportiv-33",
+      "categoryId": "FKAT16"
     },
     {
-      "athleteId": "sportiv-83",
-      "categoryId": "MMM3"
+      "athleteId": "sportiv-33",
+      "categoryId": "FKATOPEN1"
     },
     {
-      "athleteId": "sportiv-83",
-      "categoryId": "MT3"
+      "athleteId": "sportiv-33",
+      "categoryId": "FKTEAM5",
+      "team": 1
     },
     {
-      "athleteId": "sportiv-57",
-      "categoryId": "MKAT11"
+      "athleteId": "sportiv-33",
+      "categoryId": "FKU8"
     },
     {
-      "athleteId": "sportiv-54",
-      "categoryId": "MKAT11"
+      "athleteId": "sportiv-6",
+      "categoryId": "FKAT11"
     },
     {
-      "athleteId": "sportiv-54",
-      "categoryId": "MKTEAM3"
+      "athleteId": "sportiv-6",
+      "categoryId": "FKU4"
     },
     {
-      "athleteId": "sportiv-54",
-      "categoryId": "MKU4"
+      "athleteId": "sportiv-6",
+      "categoryId": "FMM8"
     },
     {
-      "athleteId": "sportiv-41",
-      "categoryId": "FMM3"
-    },
-    {
-      "athleteId": "sportiv-41",
-      "categoryId": "FT3"
-    },
-    {
-      "athleteId": "sportiv-53",
-      "categoryId": "MKAT11"
-    },
-    {
-      "athleteId": "sportiv-53",
-      "categoryId": "MKTEAM3"
-    },
-    {
-      "athleteId": "sportiv-53",
-      "categoryId": "MKU4"
-    },
-    {
-      "athleteId": "sportiv-86",
-      "categoryId": "MKAT3"
-    },
-    {
-      "athleteId": "sportiv-86",
-      "categoryId": "MKTEAM2"
-    },
-    {
-      "athleteId": "sportiv-86",
-      "categoryId": "MMM3"
-    },
-    {
-      "athleteId": "sportiv-86",
-      "categoryId": "MT3"
-    },
-    {
-      "athleteId": "sportiv-38",
-      "categoryId": "FMM1"
-    },
-    {
-      "athleteId": "sportiv-38",
-      "categoryId": "FT1"
-    },
-    {
-      "athleteId": "sportiv-28",
-      "categoryId": "FKAT6"
-    },
-    {
-      "athleteId": "sportiv-28",
-      "categoryId": "FKTEAM3"
-    },
-    {
-      "athleteId": "sportiv-28",
-      "categoryId": "FMM5"
-    },
-    {
-      "athleteId": "sportiv-28",
-      "categoryId": "FT5"
-    },
-    {
-      "athleteId": "sportiv-2",
-      "categoryId": "FKAT10"
-    },
-    {
-      "athleteId": "sportiv-2",
-      "categoryId": "FKTEAM3"
-    },
-    {
-      "athleteId": "sportiv-2",
-      "categoryId": "FMM7"
-    },
-    {
-      "athleteId": "sportiv-2",
-      "categoryId": "FT7"
-    },
-    {
-      "athleteId": "sportiv-61",
-      "categoryId": "MKAT12"
-    },
-    {
-      "athleteId": "sportiv-61",
-      "categoryId": "MKU5"
-    },
-    {
-      "athleteId": "sportiv-93",
+      "athleteId": "sportiv-149",
       "categoryId": "MKAT7"
     },
     {
-      "athleteId": "sportiv-93",
-      "categoryId": "MKTEAM3"
+      "athleteId": "sportiv-149",
+      "categoryId": "MKTEAM3",
+      "team": 3
     },
     {
-      "athleteId": "sportiv-93",
+      "athleteId": "sportiv-149",
       "categoryId": "MKU1"
+    },
+    {
+      "athleteId": "sportiv-117",
+      "categoryId": "MKAT18"
+    },
+    {
+      "athleteId": "sportiv-117",
+      "categoryId": "MKATOPEN2"
+    },
+    {
+      "athleteId": "sportiv-117",
+      "categoryId": "MKU10"
+    },
+    {
+      "athleteId": "sportiv-117",
+      "categoryId": "MKUOPEN1"
+    },
+    {
+      "athleteId": "sportiv-130",
+      "categoryId": "MKAT3"
+    },
+    {
+      "athleteId": "sportiv-130",
+      "categoryId": "MMM3"
+    },
+    {
+      "athleteId": "sportiv-130",
+      "categoryId": "MT3"
+    },
+    {
+      "athleteId": "sportiv-178",
+      "categoryId": "MMM3"
+    },
+    {
+      "athleteId": "sportiv-178",
+      "categoryId": "MT3"
+    },
+    {
+      "athleteId": "sportiv-114",
+      "categoryId": "MKAT16"
+    },
+    {
+      "athleteId": "sportiv-114",
+      "categoryId": "MKATOPEN1"
+    },
+    {
+      "athleteId": "sportiv-114",
+      "categoryId": "MKTEAM4",
+      "team": 2
     },
     {
       "athleteId": "sportiv-114",
       "categoryId": "MKU8"
     },
     {
-      "athleteId": "sportiv-40",
-      "categoryId": "FMM3"
-    },
-    {
-      "athleteId": "sportiv-40",
-      "categoryId": "FT3"
-    },
-    {
-      "athleteId": "sportiv-121",
-      "categoryId": "MMM5"
-    },
-    {
-      "athleteId": "sportiv-121",
-      "categoryId": "MT5"
-    },
-    {
-      "athleteId": "sportiv-17",
+      "athleteId": "sportiv-29",
       "categoryId": "FKAT16"
     },
     {
-      "athleteId": "sportiv-17",
+      "athleteId": "sportiv-29",
+      "categoryId": "FKTEAM4",
+      "team": 2
+    },
+    {
+      "athleteId": "sportiv-29",
       "categoryId": "FKU8"
     },
     {
-      "athleteId": "sportiv-112",
-      "categoryId": "MKU16"
-    },
-    {
-      "athleteId": "sportiv-112",
-      "categoryId": "MKUOPEN2"
-    },
-    {
-      "athleteId": "sportiv-110",
-      "categoryId": "MKU16"
-    },
-    {
-      "athleteId": "sportiv-110",
-      "categoryId": "MKUOPEN2"
-    },
-    {
-      "athleteId": "sportiv-113",
-      "categoryId": "MKU8"
-    },
-    {
-      "athleteId": "sportiv-120",
-      "categoryId": "MMM4"
-    },
-    {
-      "athleteId": "sportiv-120",
-      "categoryId": "MT4"
-    },
-    {
-      "athleteId": "sportiv-117",
-      "categoryId": "MMM3"
-    },
-    {
-      "athleteId": "sportiv-117",
-      "categoryId": "MT3"
-    },
-    {
-      "athleteId": "sportiv-13",
-      "categoryId": "FKAT16"
-    },
-    {
-      "athleteId": "sportiv-13",
-      "categoryId": "FKATOPEN1"
-    },
-    {
-      "athleteId": "sportiv-13",
-      "categoryId": "FKTEAM4"
-    },
-    {
-      "athleteId": "sportiv-108",
-      "categoryId": "MKU12"
-    },
-    {
-      "athleteId": "sportiv-108",
-      "categoryId": "MKUOPEN1"
-    },
-    {
-      "athleteId": "sportiv-60",
+      "athleteId": "sportiv-95",
       "categoryId": "MKAT12"
     },
     {
-      "athleteId": "sportiv-58",
-      "categoryId": "MKAT12"
+      "athleteId": "sportiv-95",
+      "categoryId": "MKU5"
     },
     {
-      "athleteId": "sportiv-116",
-      "categoryId": "MMM3"
-    },
-    {
-      "athleteId": "sportiv-116",
-      "categoryId": "MT3"
-    },
-    {
-      "athleteId": "sportiv-87",
-      "categoryId": "MKAT3"
-    },
-    {
-      "athleteId": "sportiv-87",
-      "categoryId": "MKTEAM1"
-    },
-    {
-      "athleteId": "sportiv-87",
-      "categoryId": "MMM3"
-    },
-    {
-      "athleteId": "sportiv-87",
-      "categoryId": "MT3"
-    },
-    {
-      "athleteId": "sportiv-102",
-      "categoryId": "MKTEAM7"
-    },
-    {
-      "athleteId": "sportiv-71",
-      "categoryId": "MKAT16"
-    },
-    {
-      "athleteId": "sportiv-71",
-      "categoryId": "MKU8"
-    },
-    {
-      "athleteId": "sportiv-51",
-      "categoryId": "MKAT11"
-    },
-    {
-      "athleteId": "sportiv-51",
-      "categoryId": "MKU4"
-    },
-    {
-      "athleteId": "sportiv-62",
-      "categoryId": "MKAT14"
-    },
-    {
-      "athleteId": "sportiv-62",
-      "categoryId": "MT9"
-    },
-    {
-      "athleteId": "sportiv-20",
-      "categoryId": "FKAT18"
-    },
-    {
-      "athleteId": "sportiv-20",
-      "categoryId": "FKU10"
-    },
-    {
-      "athleteId": "sportiv-82",
-      "categoryId": "MKAT3"
-    },
-    {
-      "athleteId": "sportiv-82",
-      "categoryId": "MKTEAM1"
-    },
-    {
-      "athleteId": "sportiv-82",
-      "categoryId": "MMM3"
-    },
-    {
-      "athleteId": "sportiv-82",
-      "categoryId": "MT3"
-    },
-    {
-      "athleteId": "sportiv-64",
-      "categoryId": "MKAT14"
-    },
-    {
-      "athleteId": "sportiv-64",
-      "categoryId": "MMM9"
-    },
-    {
-      "athleteId": "sportiv-64",
-      "categoryId": "MT9"
-    },
-    {
-      "athleteId": "sportiv-19",
-      "categoryId": "FKAT17"
-    },
-    {
-      "athleteId": "sportiv-19",
-      "categoryId": "FKATOPEN1"
-    },
-    {
-      "athleteId": "sportiv-19",
-      "categoryId": "FKTEAM4"
-    },
-    {
-      "athleteId": "sportiv-37",
-      "categoryId": "FKU8"
-    },
-    {
-      "athleteId": "sportiv-106",
-      "categoryId": "MKU11"
-    },
-    {
-      "athleteId": "sportiv-106",
-      "categoryId": "MKUOPEN1"
-    },
-    {
-      "athleteId": "sportiv-31",
-      "categoryId": "FKAT7"
-    },
-    {
-      "athleteId": "sportiv-31",
+      "athleteId": "sportiv-76",
       "categoryId": "FMM6"
     },
     {
-      "athleteId": "sportiv-48",
-      "categoryId": "FT7"
+      "athleteId": "sportiv-76",
+      "categoryId": "FT6"
     },
     {
-      "athleteId": "sportiv-115",
-      "categoryId": "MKU8"
+      "athleteId": "sportiv-159",
+      "categoryId": "MKTEAM4",
+      "team": 1
     },
     {
-      "athleteId": "sportiv-29",
-      "categoryId": "FKAT6"
+      "athleteId": "sportiv-144",
+      "categoryId": "MKAT6"
     },
     {
-      "athleteId": "sportiv-29",
-      "categoryId": "FMM5"
+      "athleteId": "sportiv-144",
+      "categoryId": "MMM5"
     },
     {
-      "athleteId": "sportiv-29",
-      "categoryId": "FT5"
-    },
-    {
-      "athleteId": "sportiv-109",
-      "categoryId": "MKU16"
-    },
-    {
-      "athleteId": "sportiv-109",
-      "categoryId": "MKUOPEN2"
-    },
-    {
-      "athleteId": "sportiv-78",
-      "categoryId": "MKAT19"
-    },
-    {
-      "athleteId": "sportiv-78",
-      "categoryId": "MKATOPEN2"
-    },
-    {
-      "athleteId": "sportiv-92",
-      "categoryId": "MKAT7"
-    },
-    {
-      "athleteId": "sportiv-92",
-      "categoryId": "MKTEAM3"
-    },
-    {
-      "athleteId": "sportiv-92",
-      "categoryId": "MKU1"
-    },
-    {
-      "athleteId": "sportiv-44",
-      "categoryId": "FMM5"
-    },
-    {
-      "athleteId": "sportiv-44",
-      "categoryId": "FT5"
-    },
-    {
-      "athleteId": "sportiv-52",
-      "categoryId": "MKAT11"
-    },
-    {
-      "athleteId": "sportiv-52",
-      "categoryId": "MKTEAM3"
-    },
-    {
-      "athleteId": "sportiv-52",
-      "categoryId": "MKU4"
-    },
-    {
-      "athleteId": "sportiv-52",
-      "categoryId": "MMM8"
-    },
-    {
-      "athleteId": "sportiv-52",
-      "categoryId": "MT8"
-    },
-    {
-      "athleteId": "sportiv-75",
-      "categoryId": "MKAT17"
-    },
-    {
-      "athleteId": "sportiv-75",
-      "categoryId": "MKATOPEN1"
-    },
-    {
-      "athleteId": "sportiv-75",
-      "categoryId": "MKU9"
-    },
-    {
-      "athleteId": "sportiv-85",
-      "categoryId": "MKAT3"
-    },
-    {
-      "athleteId": "sportiv-85",
-      "categoryId": "MMM3"
-    },
-    {
-      "athleteId": "sportiv-85",
-      "categoryId": "MT3"
-    },
-    {
-      "athleteId": "sportiv-111",
-      "categoryId": "MKU16"
-    },
-    {
-      "athleteId": "sportiv-111",
-      "categoryId": "MKUOPEN2"
-    },
-    {
-      "athleteId": "sportiv-80",
-      "categoryId": "MKAT22"
-    },
-    {
-      "athleteId": "sportiv-80",
-      "categoryId": "MKU17"
-    },
-    {
-      "athleteId": "sportiv-80",
-      "categoryId": "MKUOPEN2"
-    },
-    {
-      "athleteId": "sportiv-30",
-      "categoryId": "FKAT7"
-    },
-    {
-      "athleteId": "sportiv-30",
-      "categoryId": "FKU1"
-    },
-    {
-      "athleteId": "sportiv-123",
-      "categoryId": "MT1"
-    },
-    {
-      "athleteId": "sportiv-10",
-      "categoryId": "FKAT14"
-    },
-    {
-      "athleteId": "sportiv-10",
-      "categoryId": "FKTEAM4"
-    },
-    {
-      "athleteId": "sportiv-10",
-      "categoryId": "FMM9"
-    },
-    {
-      "athleteId": "sportiv-10",
-      "categoryId": "FT9"
-    },
-    {
-      "athleteId": "sportiv-4",
-      "categoryId": "FKAT11"
-    },
-    {
-      "athleteId": "sportiv-4",
-      "categoryId": "FKTEAM3"
-    },
-    {
-      "athleteId": "sportiv-4",
-      "categoryId": "FKU4"
-    },
-    {
-      "athleteId": "sportiv-18",
-      "categoryId": "FKAT16"
-    },
-    {
-      "athleteId": "sportiv-18",
-      "categoryId": "FKATOPEN1"
-    },
-    {
-      "athleteId": "sportiv-18",
-      "categoryId": "FKU8"
-    },
-    {
-      "athleteId": "sportiv-124",
+      "athleteId": "sportiv-144",
       "categoryId": "MT5"
     },
     {
-      "athleteId": "sportiv-68",
-      "categoryId": "MKAT16"
+      "athleteId": "sportiv-141",
+      "categoryId": "MKAT4"
     },
     {
-      "athleteId": "sportiv-68",
-      "categoryId": "MKATOPEN1"
+      "athleteId": "sportiv-141",
+      "categoryId": "MMM4"
     },
     {
-      "athleteId": "sportiv-68",
-      "categoryId": "MKU8"
+      "athleteId": "sportiv-78",
+      "categoryId": "FT3"
     },
     {
-      "athleteId": "sportiv-36",
-      "categoryId": "FKU8"
+      "athleteId": "sportiv-28",
+      "categoryId": "FKAT16"
     },
     {
-      "athleteId": "sportiv-77",
-      "categoryId": "MKAT18"
+      "athleteId": "sportiv-28",
+      "categoryId": "FKATOPEN1"
     },
     {
-      "athleteId": "sportiv-77",
-      "categoryId": "MKATOPEN2"
+      "athleteId": "sportiv-28",
+      "categoryId": "FKTEAM4",
+      "team": 1
     },
     {
-      "athleteId": "sportiv-88",
+      "athleteId": "sportiv-138",
       "categoryId": "MKAT3"
     },
     {
-      "athleteId": "sportiv-88",
+      "athleteId": "sportiv-138",
+      "categoryId": "MKTEAM1",
+      "team": 2
+    },
+    {
+      "athleteId": "sportiv-138",
       "categoryId": "MMM3"
     },
     {
-      "athleteId": "sportiv-88",
+      "athleteId": "sportiv-138",
       "categoryId": "MT3"
     },
     {
-      "athleteId": "sportiv-99",
-      "categoryId": "MKTEAM4"
+      "athleteId": "sportiv-186",
+      "categoryId": "MT3"
     },
     {
-      "athleteId": "sportiv-24",
-      "categoryId": "FKAT4"
+      "athleteId": "sportiv-105",
+      "categoryId": "MKAT16"
     },
     {
-      "athleteId": "sportiv-24",
+      "athleteId": "sportiv-105",
+      "categoryId": "MKU8"
+    },
+    {
+      "athleteId": "sportiv-19",
+      "categoryId": "FKAT15"
+    },
+    {
+      "athleteId": "sportiv-19",
+      "categoryId": "FKU7"
+    },
+    {
+      "athleteId": "sportiv-19",
+      "categoryId": "FMM10"
+    },
+    {
+      "athleteId": "sportiv-19",
+      "categoryId": "FT10"
+    },
+    {
+      "athleteId": "sportiv-37",
+      "categoryId": "FKAT17"
+    },
+    {
+      "athleteId": "sportiv-37",
+      "categoryId": "FKATOPEN1"
+    },
+    {
+      "athleteId": "sportiv-37",
+      "categoryId": "FKTEAM4",
+      "team": 4
+    },
+    {
+      "athleteId": "sportiv-37",
+      "categoryId": "FKU9"
+    },
+    {
+      "athleteId": "sportiv-42",
+      "categoryId": "FKAT18"
+    },
+    {
+      "athleteId": "sportiv-166",
+      "categoryId": "MKU12"
+    },
+    {
+      "athleteId": "sportiv-166",
+      "categoryId": "MKUOPEN1"
+    },
+    {
+      "athleteId": "sportiv-74",
       "categoryId": "FMM4"
     },
     {
-      "athleteId": "sportiv-24",
+      "athleteId": "sportiv-74",
       "categoryId": "FT4"
     },
     {
-      "athleteId": "sportiv-7",
-      "categoryId": "FKAT11"
+      "athleteId": "sportiv-77",
+      "categoryId": "FMM7"
     },
     {
-      "athleteId": "sportiv-7",
+      "athleteId": "sportiv-77",
+      "categoryId": "FT7"
+    },
+    {
+      "athleteId": "sportiv-158",
+      "categoryId": "MKTEAM4",
+      "team": 1
+    },
+    {
+      "athleteId": "sportiv-73",
+      "categoryId": "FMM4"
+    },
+    {
+      "athleteId": "sportiv-73",
+      "categoryId": "FT4"
+    },
+    {
+      "athleteId": "sportiv-164",
+      "categoryId": "MKU1"
+    },
+    {
+      "athleteId": "sportiv-164",
+      "categoryId": "MMM6"
+    },
+    {
+      "athleteId": "sportiv-164",
+      "categoryId": "MT6"
+    },
+    {
+      "athleteId": "sportiv-163",
+      "categoryId": "MKTEAM7",
+      "team": 1
+    },
+    {
+      "athleteId": "sportiv-91",
+      "categoryId": "MKAT11"
+    },
+    {
+      "athleteId": "sportiv-91",
+      "categoryId": "MKTEAM3",
+      "team": 5
+    },
+    {
+      "athleteId": "sportiv-91",
+      "categoryId": "MKU4"
+    },
+    {
+      "athleteId": "sportiv-66",
       "categoryId": "FKU4"
     },
     {
-      "athleteId": "sportiv-7",
+      "athleteId": "sportiv-66",
       "categoryId": "FMM8"
     },
     {
-      "athleteId": "sportiv-7",
+      "athleteId": "sportiv-45",
+      "categoryId": "FKAT19"
+    },
+    {
+      "athleteId": "sportiv-45",
+      "categoryId": "FKATOPEN2"
+    },
+    {
+      "athleteId": "sportiv-45",
+      "categoryId": "FKU12"
+    },
+    {
+      "athleteId": "sportiv-87",
+      "categoryId": "MKAT11"
+    },
+    {
+      "athleteId": "sportiv-87",
+      "categoryId": "MKTEAM3",
+      "team": 2
+    },
+    {
+      "athleteId": "sportiv-87",
+      "categoryId": "MKU4"
+    },
+    {
+      "athleteId": "sportiv-102",
+      "categoryId": "MKAT15"
+    },
+    {
+      "athleteId": "sportiv-102",
+      "categoryId": "MKU7"
+    },
+    {
+      "athleteId": "sportiv-48",
+      "categoryId": "FKAT21"
+    },
+    {
+      "athleteId": "sportiv-48",
+      "categoryId": "FKATOPEN3"
+    },
+    {
+      "athleteId": "sportiv-56",
+      "categoryId": "FKAT6"
+    },
+    {
+      "athleteId": "sportiv-56",
+      "categoryId": "FMM5"
+    },
+    {
+      "athleteId": "sportiv-56",
+      "categoryId": "FT5"
+    },
+    {
+      "athleteId": "sportiv-184",
+      "categoryId": "MT1"
+    },
+    {
+      "athleteId": "sportiv-111",
+      "categoryId": "MKAT16"
+    },
+    {
+      "athleteId": "sportiv-111",
+      "categoryId": "MKATOPEN1"
+    },
+    {
+      "athleteId": "sportiv-111",
+      "categoryId": "MKTEAM4",
+      "team": 2
+    },
+    {
+      "athleteId": "sportiv-111",
+      "categoryId": "MKU8"
+    },
+    {
+      "athleteId": "sportiv-121",
+      "categoryId": "MKAT18"
+    },
+    {
+      "athleteId": "sportiv-121",
+      "categoryId": "MKU10"
+    },
+    {
+      "athleteId": "sportiv-103",
+      "categoryId": "MKAT15"
+    },
+    {
+      "athleteId": "sportiv-24",
+      "categoryId": "FKAT15"
+    },
+    {
+      "athleteId": "sportiv-24",
+      "categoryId": "FKTEAM4",
+      "team": 6
+    },
+    {
+      "athleteId": "sportiv-24",
+      "categoryId": "FKU7"
+    },
+    {
+      "athleteId": "sportiv-162",
+      "categoryId": "MKTEAM7",
+      "team": 1
+    },
+    {
+      "athleteId": "sportiv-50",
+      "categoryId": "FKAT3"
+    },
+    {
+      "athleteId": "sportiv-50",
+      "categoryId": "FMM3"
+    },
+    {
+      "athleteId": "sportiv-50",
+      "categoryId": "FT3"
+    },
+    {
+      "athleteId": "sportiv-62",
+      "categoryId": "FKAT7"
+    },
+    {
+      "athleteId": "sportiv-62",
+      "categoryId": "FKTEAM2",
+      "team": 1
+    },
+    {
+      "athleteId": "sportiv-62",
+      "categoryId": "FMM6"
+    },
+    {
+      "athleteId": "sportiv-140",
+      "categoryId": "MKAT4"
+    },
+    {
+      "athleteId": "sportiv-140",
+      "categoryId": "MMM4"
+    },
+    {
+      "athleteId": "sportiv-140",
+      "categoryId": "MT4"
+    },
+    {
+      "athleteId": "sportiv-99",
+      "categoryId": "MKAT14"
+    },
+    {
+      "athleteId": "sportiv-99",
+      "categoryId": "MMM9"
+    },
+    {
+      "athleteId": "sportiv-99",
+      "categoryId": "MT9"
+    },
+    {
+      "athleteId": "sportiv-86",
+      "categoryId": "MKAT11"
+    },
+    {
+      "athleteId": "sportiv-86",
+      "categoryId": "MKTEAM3",
+      "team": 2
+    },
+    {
+      "athleteId": "sportiv-86",
+      "categoryId": "MKU4"
+    },
+    {
+      "athleteId": "sportiv-80",
+      "categoryId": "MKAT10"
+    },
+    {
+      "athleteId": "sportiv-80",
+      "categoryId": "MMM7"
+    },
+    {
+      "athleteId": "sportiv-80",
+      "categoryId": "MT7"
+    },
+    {
+      "athleteId": "sportiv-156",
+      "categoryId": "MKTEAM3",
+      "team": 1
+    },
+    {
+      "athleteId": "sportiv-63",
+      "categoryId": "FKTEAM3",
+      "team": 2
+    },
+    {
+      "athleteId": "sportiv-30",
+      "categoryId": "FKAT16"
+    },
+    {
+      "athleteId": "sportiv-30",
+      "categoryId": "FKTEAM4",
+      "team": 2
+    },
+    {
+      "athleteId": "sportiv-30",
+      "categoryId": "FKU8"
+    },
+    {
+      "athleteId": "sportiv-181",
+      "categoryId": "MMM6"
+    },
+    {
+      "athleteId": "sportiv-181",
+      "categoryId": "MT6"
+    },
+    {
+      "athleteId": "sportiv-142",
+      "categoryId": "MKAT4"
+    },
+    {
+      "athleteId": "sportiv-142",
+      "categoryId": "MKTEAM3",
+      "team": 6
+    },
+    {
+      "athleteId": "sportiv-142",
+      "categoryId": "MMM4"
+    },
+    {
+      "athleteId": "sportiv-2",
+      "categoryId": "FKAT1"
+    },
+    {
+      "athleteId": "sportiv-2",
+      "categoryId": "FMM1"
+    },
+    {
+      "athleteId": "sportiv-2",
+      "categoryId": "FT1"
+    },
+    {
+      "athleteId": "sportiv-124",
+      "categoryId": "MKAT21"
+    },
+    {
+      "athleteId": "sportiv-124",
+      "categoryId": "MKATOPEN3"
+    },
+    {
+      "athleteId": "sportiv-104",
+      "categoryId": "MKAT15"
+    },
+    {
+      "athleteId": "sportiv-107",
+      "categoryId": "MKAT16"
+    },
+    {
+      "athleteId": "sportiv-107",
+      "categoryId": "MKU8"
+    },
+    {
+      "athleteId": "sportiv-55",
+      "categoryId": "FKAT4"
+    },
+    {
+      "athleteId": "sportiv-55",
+      "categoryId": "FKTEAM2",
+      "team": 1
+    },
+    {
+      "athleteId": "sportiv-55",
+      "categoryId": "FMM4"
+    },
+    {
+      "athleteId": "sportiv-112",
+      "categoryId": "MKAT16"
+    },
+    {
+      "athleteId": "sportiv-112",
+      "categoryId": "MKATOPEN1"
+    },
+    {
+      "athleteId": "sportiv-112",
+      "categoryId": "MKU8"
+    },
+    {
+      "athleteId": "sportiv-64",
+      "categoryId": "FKTEAM3",
+      "team": 1
+    },
+    {
+      "athleteId": "sportiv-187",
+      "categoryId": "MT3"
+    },
+    {
+      "athleteId": "sportiv-52",
+      "categoryId": "FKAT4"
+    },
+    {
+      "athleteId": "sportiv-52",
+      "categoryId": "FMM4"
+    },
+    {
+      "athleteId": "sportiv-52",
+      "categoryId": "FT4"
+    },
+    {
+      "athleteId": "sportiv-129",
+      "categoryId": "MKAT3"
+    },
+    {
+      "athleteId": "sportiv-129",
+      "categoryId": "MMM3"
+    },
+    {
+      "athleteId": "sportiv-129",
+      "categoryId": "MT3"
+    },
+    {
+      "athleteId": "sportiv-14",
+      "categoryId": "FKAT12"
+    },
+    {
+      "athleteId": "sportiv-14",
+      "categoryId": "FKTEAM4",
+      "team": 3
+    },
+    {
+      "athleteId": "sportiv-14",
+      "categoryId": "FKU5"
+    },
+    {
+      "athleteId": "sportiv-88",
+      "categoryId": "MKAT11"
+    },
+    {
+      "athleteId": "sportiv-85",
+      "categoryId": "MKAT11"
+    },
+    {
+      "athleteId": "sportiv-85",
+      "categoryId": "MKTEAM3",
+      "team": 1
+    },
+    {
+      "athleteId": "sportiv-85",
+      "categoryId": "MKU4"
+    },
+    {
+      "athleteId": "sportiv-72",
+      "categoryId": "FMM3"
+    },
+    {
+      "athleteId": "sportiv-72",
+      "categoryId": "FT3"
+    },
+    {
+      "athleteId": "sportiv-84",
+      "categoryId": "MKAT11"
+    },
+    {
+      "athleteId": "sportiv-84",
+      "categoryId": "MKTEAM3",
+      "team": 2
+    },
+    {
+      "athleteId": "sportiv-84",
+      "categoryId": "MKU4"
+    },
+    {
+      "athleteId": "sportiv-132",
+      "categoryId": "MKAT3"
+    },
+    {
+      "athleteId": "sportiv-132",
+      "categoryId": "MKTEAM2",
+      "team": 1
+    },
+    {
+      "athleteId": "sportiv-132",
+      "categoryId": "MMM3"
+    },
+    {
+      "athleteId": "sportiv-132",
+      "categoryId": "MT3"
+    },
+    {
+      "athleteId": "sportiv-69",
+      "categoryId": "FMM1"
+    },
+    {
+      "athleteId": "sportiv-69",
+      "categoryId": "FT1"
+    },
+    {
+      "athleteId": "sportiv-57",
+      "categoryId": "FKAT6"
+    },
+    {
+      "athleteId": "sportiv-57",
+      "categoryId": "FKTEAM3",
+      "team": 1
+    },
+    {
+      "athleteId": "sportiv-57",
+      "categoryId": "FMM5"
+    },
+    {
+      "athleteId": "sportiv-57",
+      "categoryId": "FT5"
+    },
+    {
+      "athleteId": "sportiv-12",
+      "categoryId": "FKAT11"
+    },
+    {
+      "athleteId": "sportiv-12",
+      "categoryId": "FMM8"
+    },
+    {
+      "athleteId": "sportiv-3",
+      "categoryId": "FKAT10"
+    },
+    {
+      "athleteId": "sportiv-3",
+      "categoryId": "FKTEAM3",
+      "team": 2
+    },
+    {
+      "athleteId": "sportiv-3",
+      "categoryId": "FMM7"
+    },
+    {
+      "athleteId": "sportiv-3",
+      "categoryId": "FT7"
+    },
+    {
+      "athleteId": "sportiv-97",
+      "categoryId": "MKAT12"
+    },
+    {
+      "athleteId": "sportiv-97",
+      "categoryId": "MKU5"
+    },
+    {
+      "athleteId": "sportiv-148",
+      "categoryId": "MKAT7"
+    },
+    {
+      "athleteId": "sportiv-148",
+      "categoryId": "MKTEAM3",
+      "team": 3
+    },
+    {
+      "athleteId": "sportiv-148",
+      "categoryId": "MKU1"
+    },
+    {
+      "athleteId": "sportiv-188",
+      "categoryId": "MT3"
+    },
+    {
+      "athleteId": "sportiv-153",
+      "categoryId": "MKAT7"
+    },
+    {
+      "athleteId": "sportiv-153",
+      "categoryId": "MKTEAM3",
+      "team": 4
+    },
+    {
+      "athleteId": "sportiv-153",
+      "categoryId": "MKU1"
+    },
+    {
+      "athleteId": "sportiv-173",
+      "categoryId": "MKU8"
+    },
+    {
+      "athleteId": "sportiv-116",
+      "categoryId": "MKAT17"
+    },
+    {
+      "athleteId": "sportiv-116",
+      "categoryId": "MKATOPEN1"
+    },
+    {
+      "athleteId": "sportiv-116",
+      "categoryId": "MKTEAM5",
+      "team": 1
+    },
+    {
+      "athleteId": "sportiv-116",
+      "categoryId": "MKU9"
+    },
+    {
+      "athleteId": "sportiv-23",
+      "categoryId": "FKAT15"
+    },
+    {
+      "athleteId": "sportiv-23",
+      "categoryId": "FKTEAM4",
+      "team": 5
+    },
+    {
+      "athleteId": "sportiv-23",
+      "categoryId": "FKU7"
+    },
+    {
+      "athleteId": "sportiv-71",
+      "categoryId": "FMM3"
+    },
+    {
+      "athleteId": "sportiv-71",
+      "categoryId": "FT3"
+    },
+    {
+      "athleteId": "sportiv-152",
+      "categoryId": "MKAT7"
+    },
+    {
+      "athleteId": "sportiv-152",
+      "categoryId": "MKTEAM3",
+      "team": 5
+    },
+    {
+      "athleteId": "sportiv-152",
+      "categoryId": "MKU1"
+    },
+    {
+      "athleteId": "sportiv-43",
+      "categoryId": "FKAT18"
+    },
+    {
+      "athleteId": "sportiv-43",
+      "categoryId": "FKU11"
+    },
+    {
+      "athleteId": "sportiv-180",
+      "categoryId": "MMM5"
+    },
+    {
+      "athleteId": "sportiv-180",
+      "categoryId": "MT5"
+    },
+    {
+      "athleteId": "sportiv-31",
+      "categoryId": "FKAT16"
+    },
+    {
+      "athleteId": "sportiv-31",
+      "categoryId": "FKU8"
+    },
+    {
+      "athleteId": "sportiv-25",
+      "categoryId": "FKAT15"
+    },
+    {
+      "athleteId": "sportiv-16",
+      "categoryId": "FKAT12"
+    },
+    {
+      "athleteId": "sportiv-16",
+      "categoryId": "FKTEAM4",
+      "team": 4
+    },
+    {
+      "athleteId": "sportiv-16",
+      "categoryId": "FKU5"
+    },
+    {
+      "athleteId": "sportiv-171",
+      "categoryId": "MKU16"
+    },
+    {
+      "athleteId": "sportiv-171",
+      "categoryId": "MKUOPEN2"
+    },
+    {
+      "athleteId": "sportiv-169",
+      "categoryId": "MKU16"
+    },
+    {
+      "athleteId": "sportiv-169",
+      "categoryId": "MKUOPEN2"
+    },
+    {
+      "athleteId": "sportiv-172",
+      "categoryId": "MKU8"
+    },
+    {
+      "athleteId": "sportiv-21",
+      "categoryId": "FKAT15"
+    },
+    {
+      "athleteId": "sportiv-21",
+      "categoryId": "FKTEAM4",
+      "team": 5
+    },
+    {
+      "athleteId": "sportiv-21",
+      "categoryId": "FKU7"
+    },
+    {
+      "athleteId": "sportiv-179",
+      "categoryId": "MMM4"
+    },
+    {
+      "athleteId": "sportiv-179",
+      "categoryId": "MT4"
+    },
+    {
+      "athleteId": "sportiv-176",
+      "categoryId": "MMM3"
+    },
+    {
+      "athleteId": "sportiv-176",
+      "categoryId": "MT3"
+    },
+    {
+      "athleteId": "sportiv-27",
+      "categoryId": "FKAT16"
+    },
+    {
+      "athleteId": "sportiv-27",
+      "categoryId": "FKATOPEN1"
+    },
+    {
+      "athleteId": "sportiv-27",
+      "categoryId": "FKTEAM4",
+      "team": 1
+    },
+    {
+      "athleteId": "sportiv-167",
+      "categoryId": "MKU12"
+    },
+    {
+      "athleteId": "sportiv-167",
+      "categoryId": "MKUOPEN1"
+    },
+    {
+      "athleteId": "sportiv-89",
+      "categoryId": "MKAT11"
+    },
+    {
+      "athleteId": "sportiv-89",
+      "categoryId": "MKTEAM3",
+      "team": 5
+    },
+    {
+      "athleteId": "sportiv-89",
+      "categoryId": "MKU4"
+    },
+    {
+      "athleteId": "sportiv-139",
+      "categoryId": "MKAT3"
+    },
+    {
+      "athleteId": "sportiv-139",
+      "categoryId": "MMM3"
+    },
+    {
+      "athleteId": "sportiv-139",
+      "categoryId": "MT3"
+    },
+    {
+      "athleteId": "sportiv-154",
+      "categoryId": "MKAT7"
+    },
+    {
+      "athleteId": "sportiv-154",
+      "categoryId": "MKTEAM3",
+      "team": 6
+    },
+    {
+      "athleteId": "sportiv-154",
+      "categoryId": "MKU1"
+    },
+    {
+      "athleteId": "sportiv-96",
+      "categoryId": "MKAT12"
+    },
+    {
+      "athleteId": "sportiv-94",
+      "categoryId": "MKAT12"
+    },
+    {
+      "athleteId": "sportiv-65",
+      "categoryId": "FKTEAM5",
+      "team": 2
+    },
+    {
+      "athleteId": "sportiv-175",
+      "categoryId": "MMM3"
+    },
+    {
+      "athleteId": "sportiv-175",
+      "categoryId": "MT3"
+    },
+    {
+      "athleteId": "sportiv-133",
+      "categoryId": "MKAT3"
+    },
+    {
+      "athleteId": "sportiv-133",
+      "categoryId": "MKTEAM1",
+      "team": 1
+    },
+    {
+      "athleteId": "sportiv-133",
+      "categoryId": "MMM3"
+    },
+    {
+      "athleteId": "sportiv-133",
+      "categoryId": "MT3"
+    },
+    {
+      "athleteId": "sportiv-161",
+      "categoryId": "MKTEAM7",
+      "team": 1
+    },
+    {
+      "athleteId": "sportiv-47",
+      "categoryId": "FKAT20"
+    },
+    {
+      "athleteId": "sportiv-47",
+      "categoryId": "FKU15"
+    },
+    {
+      "athleteId": "sportiv-11",
+      "categoryId": "FKAT11"
+    },
+    {
+      "athleteId": "sportiv-11",
+      "categoryId": "FKTEAM3",
+      "team": 3
+    },
+    {
+      "athleteId": "sportiv-11",
+      "categoryId": "FKU4"
+    },
+    {
+      "athleteId": "sportiv-109",
+      "categoryId": "MKAT16"
+    },
+    {
+      "athleteId": "sportiv-109",
+      "categoryId": "MKU8"
+    },
+    {
+      "athleteId": "sportiv-18",
+      "categoryId": "FKAT14"
+    },
+    {
+      "athleteId": "sportiv-18",
+      "categoryId": "FMM9"
+    },
+    {
+      "athleteId": "sportiv-82",
+      "categoryId": "MKAT11"
+    },
+    {
+      "athleteId": "sportiv-82",
+      "categoryId": "MKU4"
+    },
+    {
+      "athleteId": "sportiv-90",
+      "categoryId": "MKAT11"
+    },
+    {
+      "athleteId": "sportiv-90",
+      "categoryId": "MKTEAM3",
+      "team": 6
+    },
+    {
+      "athleteId": "sportiv-90",
+      "categoryId": "MKU4"
+    },
+    {
+      "athleteId": "sportiv-98",
+      "categoryId": "MKAT14"
+    },
+    {
+      "athleteId": "sportiv-98",
+      "categoryId": "MT9"
+    },
+    {
+      "athleteId": "sportiv-136",
+      "categoryId": "MKAT3"
+    },
+    {
+      "athleteId": "sportiv-136",
+      "categoryId": "MKTEAM1",
+      "team": 2
+    },
+    {
+      "athleteId": "sportiv-136",
+      "categoryId": "MMM3"
+    },
+    {
+      "athleteId": "sportiv-136",
+      "categoryId": "MT3"
+    },
+    {
+      "athleteId": "sportiv-160",
+      "categoryId": "MKTEAM6",
+      "team": 1
+    },
+    {
+      "athleteId": "sportiv-160",
+      "categoryId": "MKU14"
+    },
+    {
+      "athleteId": "sportiv-39",
+      "categoryId": "FKAT18"
+    },
+    {
+      "athleteId": "sportiv-39",
+      "categoryId": "FKU10"
+    },
+    {
+      "athleteId": "sportiv-13",
+      "categoryId": "FKAT11"
+    },
+    {
+      "athleteId": "sportiv-13",
+      "categoryId": "FKTEAM4",
+      "team": 6
+    },
+    {
+      "athleteId": "sportiv-13",
+      "categoryId": "FKU4"
+    },
+    {
+      "athleteId": "sportiv-128",
+      "categoryId": "MKAT3"
+    },
+    {
+      "athleteId": "sportiv-128",
+      "categoryId": "MKTEAM1",
+      "team": 1
+    },
+    {
+      "athleteId": "sportiv-128",
+      "categoryId": "MMM3"
+    },
+    {
+      "athleteId": "sportiv-128",
+      "categoryId": "MT3"
+    },
+    {
+      "athleteId": "sportiv-26",
+      "categoryId": "FKAT15"
+    },
+    {
+      "athleteId": "sportiv-26",
+      "categoryId": "FKTEAM4",
+      "team": 5
+    },
+    {
+      "athleteId": "sportiv-26",
+      "categoryId": "FKU7"
+    },
+    {
+      "athleteId": "sportiv-41",
+      "categoryId": "FKAT18"
+    },
+    {
+      "athleteId": "sportiv-100",
+      "categoryId": "MKAT14"
+    },
+    {
+      "athleteId": "sportiv-100",
+      "categoryId": "MMM9"
+    },
+    {
+      "athleteId": "sportiv-100",
+      "categoryId": "MT9"
+    },
+    {
+      "athleteId": "sportiv-36",
+      "categoryId": "FKAT17"
+    },
+    {
+      "athleteId": "sportiv-36",
+      "categoryId": "FKATOPEN1"
+    },
+    {
+      "athleteId": "sportiv-36",
+      "categoryId": "FKTEAM4",
+      "team": 1
+    },
+    {
+      "athleteId": "sportiv-68",
+      "categoryId": "FKU8"
+    },
+    {
+      "athleteId": "sportiv-165",
+      "categoryId": "MKU11"
+    },
+    {
+      "athleteId": "sportiv-165",
+      "categoryId": "MKUOPEN1"
+    },
+    {
+      "athleteId": "sportiv-46",
+      "categoryId": "FKAT19"
+    },
+    {
+      "athleteId": "sportiv-46",
+      "categoryId": "FKATOPEN2"
+    },
+    {
+      "athleteId": "sportiv-46",
+      "categoryId": "FKTEAM5",
+      "team": 2
+    },
+    {
+      "athleteId": "sportiv-46",
+      "categoryId": "FKU12"
+    },
+    {
+      "athleteId": "sportiv-38",
+      "categoryId": "FKAT17"
+    },
+    {
+      "athleteId": "sportiv-38",
+      "categoryId": "FKATOPEN1"
+    },
+    {
+      "athleteId": "sportiv-38",
+      "categoryId": "FKTEAM5",
+      "team": 2
+    },
+    {
+      "athleteId": "sportiv-38",
+      "categoryId": "FKU9"
+    },
+    {
+      "athleteId": "sportiv-60",
+      "categoryId": "FKAT7"
+    },
+    {
+      "athleteId": "sportiv-60",
+      "categoryId": "FMM6"
+    },
+    {
+      "athleteId": "sportiv-93",
+      "categoryId": "MKAT11"
+    },
+    {
+      "athleteId": "sportiv-93",
+      "categoryId": "MKTEAM3",
+      "team": 4
+    },
+    {
+      "athleteId": "sportiv-93",
+      "categoryId": "MKU4"
+    },
+    {
+      "athleteId": "sportiv-79",
+      "categoryId": "FT7"
+    },
+    {
+      "athleteId": "sportiv-174",
+      "categoryId": "MKU8"
+    },
+    {
+      "athleteId": "sportiv-58",
+      "categoryId": "FKAT6"
+    },
+    {
+      "athleteId": "sportiv-58",
+      "categoryId": "FMM5"
+    },
+    {
+      "athleteId": "sportiv-58",
+      "categoryId": "FT5"
+    },
+    {
+      "athleteId": "sportiv-168",
+      "categoryId": "MKU16"
+    },
+    {
+      "athleteId": "sportiv-168",
+      "categoryId": "MKUOPEN2"
+    },
+    {
+      "athleteId": "sportiv-122",
+      "categoryId": "MKAT19"
+    },
+    {
+      "athleteId": "sportiv-122",
+      "categoryId": "MKATOPEN2"
+    },
+    {
+      "athleteId": "sportiv-22",
+      "categoryId": "FKAT15"
+    },
+    {
+      "athleteId": "sportiv-22",
+      "categoryId": "FKTEAM4",
+      "team": 6
+    },
+    {
+      "athleteId": "sportiv-22",
+      "categoryId": "FKU7"
+    },
+    {
+      "athleteId": "sportiv-35",
+      "categoryId": "FKAT16"
+    },
+    {
+      "athleteId": "sportiv-35",
+      "categoryId": "FKATOPEN1"
+    },
+    {
+      "athleteId": "sportiv-35",
+      "categoryId": "FKTEAM5",
+      "team": 1
+    },
+    {
+      "athleteId": "sportiv-35",
+      "categoryId": "FKU8"
+    },
+    {
+      "athleteId": "sportiv-126",
+      "categoryId": "MKAT22"
+    },
+    {
+      "athleteId": "sportiv-126",
+      "categoryId": "MKATOPEN3"
+    },
+    {
+      "athleteId": "sportiv-126",
+      "categoryId": "MKTEAM6",
+      "team": 1
+    },
+    {
+      "athleteId": "sportiv-126",
+      "categoryId": "MKU17"
+    },
+    {
+      "athleteId": "sportiv-49",
+      "categoryId": "FKAT21"
+    },
+    {
+      "athleteId": "sportiv-49",
+      "categoryId": "FKATOPEN3"
+    },
+    {
+      "athleteId": "sportiv-49",
+      "categoryId": "FKU16"
+    },
+    {
+      "athleteId": "sportiv-147",
+      "categoryId": "MKAT7"
+    },
+    {
+      "athleteId": "sportiv-147",
+      "categoryId": "MKTEAM3",
+      "team": 1
+    },
+    {
+      "athleteId": "sportiv-147",
+      "categoryId": "MKU1"
+    },
+    {
+      "athleteId": "sportiv-75",
+      "categoryId": "FMM5"
+    },
+    {
+      "athleteId": "sportiv-75",
+      "categoryId": "FT5"
+    },
+    {
+      "athleteId": "sportiv-83",
+      "categoryId": "MKAT11"
+    },
+    {
+      "athleteId": "sportiv-83",
+      "categoryId": "MKTEAM3",
+      "team": 3
+    },
+    {
+      "athleteId": "sportiv-83",
+      "categoryId": "MKU4"
+    },
+    {
+      "athleteId": "sportiv-83",
+      "categoryId": "MMM8"
+    },
+    {
+      "athleteId": "sportiv-83",
+      "categoryId": "MT8"
+    },
+    {
+      "athleteId": "sportiv-15",
+      "categoryId": "FKAT12"
+    },
+    {
+      "athleteId": "sportiv-15",
+      "categoryId": "FKTEAM4",
+      "team": 3
+    },
+    {
+      "athleteId": "sportiv-15",
+      "categoryId": "FKU5"
+    },
+    {
+      "athleteId": "sportiv-92",
+      "categoryId": "MKAT11"
+    },
+    {
+      "athleteId": "sportiv-92",
+      "categoryId": "MKU4"
+    },
+    {
+      "athleteId": "sportiv-115",
+      "categoryId": "MKAT17"
+    },
+    {
+      "athleteId": "sportiv-115",
+      "categoryId": "MKATOPEN1"
+    },
+    {
+      "athleteId": "sportiv-115",
+      "categoryId": "MKU9"
+    },
+    {
+      "athleteId": "sportiv-131",
+      "categoryId": "MKAT3"
+    },
+    {
+      "athleteId": "sportiv-131",
+      "categoryId": "MMM3"
+    },
+    {
+      "athleteId": "sportiv-131",
+      "categoryId": "MT3"
+    },
+    {
+      "athleteId": "sportiv-170",
+      "categoryId": "MKU16"
+    },
+    {
+      "athleteId": "sportiv-170",
+      "categoryId": "MKUOPEN2"
+    },
+    {
+      "athleteId": "sportiv-125",
+      "categoryId": "MKAT22"
+    },
+    {
+      "athleteId": "sportiv-125",
+      "categoryId": "MKU17"
+    },
+    {
+      "athleteId": "sportiv-125",
+      "categoryId": "MKUOPEN2"
+    },
+    {
+      "athleteId": "sportiv-59",
+      "categoryId": "FKAT7"
+    },
+    {
+      "athleteId": "sportiv-59",
+      "categoryId": "FKU1"
+    },
+    {
+      "athleteId": "sportiv-182",
+      "categoryId": "MT1"
+    },
+    {
+      "athleteId": "sportiv-123",
+      "categoryId": "MKAT19"
+    },
+    {
+      "athleteId": "sportiv-123",
+      "categoryId": "MKATOPEN2"
+    },
+    {
+      "athleteId": "sportiv-123",
+      "categoryId": "MKTEAM6",
+      "team": 1
+    },
+    {
+      "athleteId": "sportiv-17",
+      "categoryId": "FKAT14"
+    },
+    {
+      "athleteId": "sportiv-17",
+      "categoryId": "FKTEAM4",
+      "team": 2
+    },
+    {
+      "athleteId": "sportiv-17",
+      "categoryId": "FMM9"
+    },
+    {
+      "athleteId": "sportiv-17",
+      "categoryId": "FT9"
+    },
+    {
+      "athleteId": "sportiv-137",
+      "categoryId": "MKAT3"
+    },
+    {
+      "athleteId": "sportiv-137",
+      "categoryId": "MT3"
+    },
+    {
+      "athleteId": "sportiv-119",
+      "categoryId": "MKAT18"
+    },
+    {
+      "athleteId": "sportiv-119",
+      "categoryId": "MKATOPEN2"
+    },
+    {
+      "athleteId": "sportiv-119",
+      "categoryId": "MKTEAM5",
+      "team": 1
+    },
+    {
+      "athleteId": "sportiv-119",
+      "categoryId": "MKU11"
+    },
+    {
+      "athleteId": "sportiv-5",
+      "categoryId": "FKAT11"
+    },
+    {
+      "athleteId": "sportiv-5",
+      "categoryId": "FKTEAM3",
+      "team": 1
+    },
+    {
+      "athleteId": "sportiv-5",
+      "categoryId": "FKU4"
+    },
+    {
+      "athleteId": "sportiv-54",
+      "categoryId": "FKAT4"
+    },
+    {
+      "athleteId": "sportiv-54",
+      "categoryId": "FKTEAM2",
+      "team": 1
+    },
+    {
+      "athleteId": "sportiv-54",
+      "categoryId": "FMM4"
+    },
+    {
+      "athleteId": "sportiv-146",
+      "categoryId": "MKAT6"
+    },
+    {
+      "athleteId": "sportiv-146",
+      "categoryId": "MMM5"
+    },
+    {
+      "athleteId": "sportiv-146",
+      "categoryId": "MT5"
+    },
+    {
+      "athleteId": "sportiv-32",
+      "categoryId": "FKAT16"
+    },
+    {
+      "athleteId": "sportiv-32",
+      "categoryId": "FKATOPEN1"
+    },
+    {
+      "athleteId": "sportiv-32",
+      "categoryId": "FKTEAM4",
+      "team": 4
+    },
+    {
+      "athleteId": "sportiv-32",
+      "categoryId": "FKU8"
+    },
+    {
+      "athleteId": "sportiv-189",
+      "categoryId": "MT5"
+    },
+    {
+      "athleteId": "sportiv-183",
+      "categoryId": "MT1"
+    },
+    {
+      "athleteId": "sportiv-106",
+      "categoryId": "MKAT16"
+    },
+    {
+      "athleteId": "sportiv-106",
+      "categoryId": "MKATOPEN1"
+    },
+    {
+      "athleteId": "sportiv-106",
+      "categoryId": "MKU8"
+    },
+    {
+      "athleteId": "sportiv-67",
+      "categoryId": "FKU8"
+    },
+    {
+      "athleteId": "sportiv-118",
+      "categoryId": "MKAT18"
+    },
+    {
+      "athleteId": "sportiv-118",
+      "categoryId": "MKATOPEN2"
+    },
+    {
+      "athleteId": "sportiv-134",
+      "categoryId": "MKAT3"
+    },
+    {
+      "athleteId": "sportiv-134",
+      "categoryId": "MMM3"
+    },
+    {
+      "athleteId": "sportiv-134",
+      "categoryId": "MT3"
+    },
+    {
+      "athleteId": "sportiv-157",
+      "categoryId": "MKTEAM4",
+      "team": 1
+    },
+    {
+      "athleteId": "sportiv-51",
+      "categoryId": "FKAT4"
+    },
+    {
+      "athleteId": "sportiv-51",
+      "categoryId": "FMM4"
+    },
+    {
+      "athleteId": "sportiv-51",
+      "categoryId": "FT4"
+    },
+    {
+      "athleteId": "sportiv-145",
+      "categoryId": "MKAT6"
+    },
+    {
+      "athleteId": "sportiv-145",
+      "categoryId": "MT5"
+    },
+    {
+      "athleteId": "sportiv-8",
+      "categoryId": "FKAT11"
+    },
+    {
+      "athleteId": "sportiv-8",
+      "categoryId": "FKU4"
+    },
+    {
+      "athleteId": "sportiv-8",
+      "categoryId": "FMM8"
+    },
+    {
+      "athleteId": "sportiv-8",
       "categoryId": "FT8"
     },
     {
@@ -2548,88 +3715,230 @@
       "categoryId": "FT1"
     },
     {
-      "athleteId": "sportiv-72",
+      "athleteId": "sportiv-110",
       "categoryId": "MKAT16"
     },
     {
-      "athleteId": "sportiv-72",
+      "athleteId": "sportiv-110",
       "categoryId": "MKATOPEN1"
     },
     {
-      "athleteId": "sportiv-72",
+      "athleteId": "sportiv-110",
+      "categoryId": "MKTEAM4",
+      "team": 2
+    },
+    {
+      "athleteId": "sportiv-110",
       "categoryId": "MKU8"
     },
     {
-      "athleteId": "sportiv-6",
+      "athleteId": "sportiv-7",
       "categoryId": "FKAT11"
     },
     {
-      "athleteId": "sportiv-6",
+      "athleteId": "sportiv-7",
       "categoryId": "FKU4"
     },
     {
-      "athleteId": "sportiv-6",
+      "athleteId": "sportiv-7",
       "categoryId": "FMM8"
     },
     {
-      "athleteId": "sportiv-6",
+      "athleteId": "sportiv-7",
       "categoryId": "FT8"
     },
     {
-      "athleteId": "sportiv-96",
+      "athleteId": "sportiv-151",
       "categoryId": "MKAT7"
     },
     {
-      "athleteId": "sportiv-96",
+      "athleteId": "sportiv-151",
+      "categoryId": "MKTEAM3",
+      "team": 4
+    },
+    {
+      "athleteId": "sportiv-151",
       "categoryId": "MMM6"
     },
     {
-      "athleteId": "sportiv-89",
+      "athleteId": "sportiv-135",
       "categoryId": "MKAT3"
     },
     {
-      "athleteId": "sportiv-89",
+      "athleteId": "sportiv-135",
+      "categoryId": "MKTEAM1",
+      "team": 2
+    },
+    {
+      "athleteId": "sportiv-135",
       "categoryId": "MMM3"
     },
     {
-      "athleteId": "sportiv-89",
+      "athleteId": "sportiv-135",
       "categoryId": "MT3"
     },
     {
-      "athleteId": "sportiv-32",
+      "athleteId": "sportiv-61",
       "categoryId": "FKAT7"
     },
     {
-      "athleteId": "sportiv-32",
-      "categoryId": "FKTEAM3"
+      "athleteId": "sportiv-61",
+      "categoryId": "FKTEAM3",
+      "team": 2
     },
     {
-      "athleteId": "sportiv-32",
+      "athleteId": "sportiv-61",
       "categoryId": "FMM6"
     },
     {
-      "athleteId": "sportiv-32",
+      "athleteId": "sportiv-61",
       "categoryId": "FT6"
     },
     {
-      "athleteId": "sportiv-8",
+      "athleteId": "sportiv-9",
       "categoryId": "FKAT11"
     },
     {
-      "athleteId": "sportiv-8",
+      "athleteId": "sportiv-9",
+      "categoryId": "FKTEAM3",
+      "team": 3
+    },
+    {
+      "athleteId": "sportiv-9",
       "categoryId": "FKU4"
     },
     {
-      "athleteId": "sportiv-81",
+      "athleteId": "sportiv-113",
+      "categoryId": "MKAT16"
+    },
+    {
+      "athleteId": "sportiv-113",
+      "categoryId": "MKATOPEN1"
+    },
+    {
+      "athleteId": "sportiv-113",
+      "categoryId": "MKU8"
+    },
+    {
+      "athleteId": "sportiv-120",
+      "categoryId": "MKAT18"
+    },
+    {
+      "athleteId": "sportiv-120",
+      "categoryId": "MKATOPEN2"
+    },
+    {
+      "athleteId": "sportiv-120",
+      "categoryId": "MKTEAM5",
+      "team": 1
+    },
+    {
+      "athleteId": "sportiv-120",
+      "categoryId": "MKU11"
+    },
+    {
+      "athleteId": "sportiv-34",
+      "categoryId": "FKAT16"
+    },
+    {
+      "athleteId": "sportiv-34",
+      "categoryId": "FKATOPEN1"
+    },
+    {
+      "athleteId": "sportiv-34",
+      "categoryId": "FKTEAM4",
+      "team": 3
+    },
+    {
+      "athleteId": "sportiv-34",
+      "categoryId": "FKU8"
+    },
+    {
+      "athleteId": "sportiv-185",
+      "categoryId": "MT1"
+    },
+    {
+      "athleteId": "sportiv-40",
+      "categoryId": "FKAT18"
+    },
+    {
+      "athleteId": "sportiv-40",
+      "categoryId": "FKATOPEN2"
+    },
+    {
+      "athleteId": "sportiv-40",
+      "categoryId": "FKTEAM5",
+      "team": 1
+    },
+    {
+      "athleteId": "sportiv-40",
+      "categoryId": "FKU11"
+    },
+    {
+      "athleteId": "sportiv-127",
       "categoryId": "MKAT3"
     },
     {
-      "athleteId": "sportiv-81",
+      "athleteId": "sportiv-127",
       "categoryId": "MMM3"
     },
     {
-      "athleteId": "sportiv-81",
+      "athleteId": "sportiv-127",
       "categoryId": "MT3"
     }
-  ]
+  ],
+  "billing": {
+    "source": "database",
+    "currency": "RON",
+    "clubs": [
+      {
+        "name": "ACS Masaki Făgăraș",
+        "individualMinor": 1255000,
+        "teamMinor": 225000,
+        "totalMinor": 1480000
+      },
+      {
+        "name": "ACS Nera Bozovici",
+        "individualMinor": 230000,
+        "teamMinor": 0,
+        "totalMinor": 230000
+      },
+      {
+        "name": "C.S. Chimia Victoria",
+        "individualMinor": 745000,
+        "teamMinor": 90000,
+        "totalMinor": 835000
+      },
+      {
+        "name": "C.S. Karate Club Giroc",
+        "individualMinor": 240000,
+        "teamMinor": 15000,
+        "totalMinor": 255000
+      },
+      {
+        "name": "C.S. Sho-Dan",
+        "individualMinor": 160000,
+        "teamMinor": 0,
+        "totalMinor": 160000
+      },
+      {
+        "name": "Kanazawa Ryu Ploiesti",
+        "individualMinor": 40000,
+        "teamMinor": 0,
+        "totalMinor": 40000
+      },
+      {
+        "name": "Saikou Brașov",
+        "individualMinor": 330000,
+        "teamMinor": 45000,
+        "totalMinor": 375000
+      },
+      {
+        "name": "Victoria",
+        "individualMinor": 0,
+        "teamMinor": 15000,
+        "totalMinor": 15000
+      }
+    ]
+  }
 }
