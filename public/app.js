@@ -19,8 +19,25 @@ const controls = [
   { id: 'sort-order', key: 'sort', label: 'Sortare', initial: 'name-asc' },
 ].map(control => ({ ...control, node: document.getElementById(control.id) }));
 const expandAll = document.querySelector('#expand-all');
+const themeToggle = document.querySelector('#theme-toggle');
 let competition;
 let visibleCategories = [];
+
+function updateThemeButton() {
+  const dark = document.documentElement.dataset.theme !== 'light';
+  const label = dark ? 'Activează tema deschisă' : 'Activează tema întunecată';
+  themeToggle.setAttribute('aria-label', label);
+  themeToggle.title = label;
+  document.querySelector('#theme-label').textContent = dark ? 'Temă deschisă' : 'Temă întunecată';
+  document.querySelector('meta[name=theme-color]').content = dark ? '#0b0e14' : '#f6f7f9';
+}
+themeToggle.addEventListener('click', () => {
+  const theme = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+  document.documentElement.dataset.theme = theme;
+  try { localStorage.setItem('victorycup-theme', theme); } catch {}
+  updateThemeButton();
+});
+updateThemeButton();
 
 function currentFilters() {
   return { populatedOnly: populatedOnly.checked,
@@ -90,6 +107,7 @@ function renderActiveFilters() {
   container.replaceChildren(...chips);
   container.hidden = !chips.length;
   reset.hidden = !chips.length;
+  document.querySelector('#reset-filters-top').hidden = !chips.length;
   const badge = document.querySelector('#filter-count');
   badge.textContent = String(chips.length);
   badge.hidden = !chips.length;
@@ -226,6 +244,9 @@ function render() {
   const categories = invalidNumber || invalidRange ? [] : sortCategories(filterCategories(competition.categories, search.value, filters), document.querySelector('#sort-order').value);
   visibleCategories = categories;
   renderActiveFilters();
+  for (const button of document.querySelectorAll('[data-gender-filter]')) {
+    button.setAttribute('aria-pressed', String(button.dataset.genderFilter === filters.gender));
+  }
   if (!competition.categories.length) {
     list.replaceChildren(emptyMessage('Înscrierile vor apărea aici.', 'Categoriile și sportivii vor fi afișați după actualizarea datelor.'));
   } else if (!categories.length) {
@@ -255,12 +276,9 @@ async function load() {
     document.querySelector('#category-count').textContent = competition.updatedAt ? number.format(competition.populatedCategoryCount) : '—';
     document.querySelector('#registration-count').textContent = competition.updatedAt ? number.format(competition.registrationCount) : '—';
     document.querySelector('#total-categories').textContent = competition.updatedAt ? number.format(competition.categories.length) : '—';
-    document.querySelector('#data-note').textContent = competition.updatedAt
-      ? `Ultima actualizare: ${new Intl.DateTimeFormat('ro-RO', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Bucharest' }).format(new Date(competition.updatedAt))}`
-      : 'Datele înscrierilor nu sunt încă disponibile.';
-    document.querySelector('#updated-short').textContent = competition.updatedAt
-      ? `Actualizat pe ${new Intl.DateTimeFormat('ro-RO', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Bucharest' }).format(new Date(competition.updatedAt))}`
-      : 'Datele înscrierilor nu sunt încă disponibile.';
+    document.querySelector('#gender-all-count').textContent = number.format(competition.categories.length);
+    document.querySelector('#gender-female-count').textContent = number.format(competition.categories.filter(category => category.facets.gender === 'female').length);
+    document.querySelector('#gender-male-count').textContent = number.format(competition.categories.filter(category => category.facets.gender === 'male').length);
     const families = new Set(competition.categories.map(category => category.facets.family));
     for (const option of document.querySelector('#family').options) option.hidden = Boolean(option.value && !families.has(option.value));
     search.placeholder = competition.detailsPublished ? 'Caută o categorie sau un sportiv…' : 'Caută o categorie…';
@@ -271,7 +289,6 @@ async function load() {
     render();
   } catch (error) {
     competition = undefined;
-    document.querySelector('#updated-short').textContent = 'Datele nu sunt disponibile momentan.';
     document.querySelector('#visible-results').textContent = 'Încărcarea datelor a eșuat';
     expandAll.disabled = true;
     const message = emptyMessage('Înscrierile nu au putut fi încărcate.', 'Verifică conexiunea și încearcă din nou.');
@@ -297,11 +314,23 @@ populatedOnly.addEventListener('change', () => {
   if (populatedOnly.checked && document.querySelector('#entry-status').value === 'empty') document.querySelector('#entry-status').value = '';
   applyFilters();
 });
-reset.addEventListener('click', () => {
+function resetFilters() {
   for (const control of controls) control.node.value = control.initial;
   populatedOnly.checked = false;
   applyFilters();
   search.focus();
+}
+reset.addEventListener('click', resetFilters);
+document.querySelector('#reset-filters-top').addEventListener('click', resetFilters);
+for (const button of document.querySelectorAll('[data-gender-filter]')) button.addEventListener('click', () => {
+  document.querySelector('#gender').value = button.dataset.genderFilter;
+  applyFilters();
+});
+document.addEventListener('keydown', event => {
+  const target = event.target;
+  if (event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey && !target.closest('input,textarea,select,[contenteditable=true]')) {
+    event.preventDefault(); search.focus();
+  }
 });
 expandAll.addEventListener('click', () => {
   const closeAll = visibleCategories.every(category => openCategories.has(category.id));
