@@ -4,8 +4,8 @@ Site static pentru înscrierile competiției de karate, compatibil cu GitHub Pag
 
 - Numărul sportivilor unici, al înscrierilor și al categoriilor cu minimum un sportiv.
 - Toate categoriile, inclusiv cele goale. Click pe categorie pentru înscrieri.
-- Nume, club, vârstă, greutate, grad și sex, acolo unde există date; echipele includ componența.
-- Căutare după categorie, sportiv sau club și filtrare după categoriile populate.
+- Numele sportivilor înscriși în fiecare categorie.
+- Căutare după categorie sau sportiv și filtrare după categoriile populate.
 
 ## Pornire locală
 
@@ -27,7 +27,9 @@ Site-ul funcționează integral pe **GitHub Pages**, fără un server API separa
 
 Conexiunea este configurată în secretul repository-ului **`VICTORYCUP_DB_CONFIG`**, un obiect JSON cu `host`, `port`, `user`, `password`, `database` și `ssl_ca_pem` (conținutul certificatului). Secretul este disponibil doar pasului de export; nu este inclus în fișierele publicate. Conexiunea folosește TLS și tranzacții read-only.
 
-În prezent workflow-ul folosește `--summary-only`: publică totalurile și numărul sportivilor/înscrierilor/echipelor pe categorie. **Nu publică nume, cluburi, vârste, greutăți, grade, sex sau identificatori de sportivi.** Interfața diferențiază o categorie fără sportivi de una cu sportivi a căror listă nominală nu este publicată. Pentru listele nominale este necesar acordul explicit pentru publicarea câmpurilor personale; codul de afișare este pregătit.
+Workflow-ul folosește `--athlete-names-only`: publică statisticile și **numele sportivilor înscriși în fiecare categorie**. Listele se deschid prin click pe categorie, iar căutarea funcționează după categorie sau numele sportivului. Nu publică cluburi, vârste, greutăți, grade, sex sau gruparea sportivilor în echipe. Datele publicate sunt accesibile tuturor vizitatorilor site-ului.
+
+Opțiunea `--summary-only` rămâne disponibilă pentru un export care conține exclusiv statistici.
 
 Exportul folosește doar tabelele de categorii din `v_iarna` (`MKAT`, `FKAT`, `MKU`, `FKU`, variantele `OPEN`, `MMM`, `FMM`, `MT`, `FT`, `MKTEAM`, `FKTEAM`). Tabelele cu plăți și contacte nu sunt exportate. Numele categoriilor sunt codurile exacte din bază; aceasta nu conține un nomenclator cu descrierile lor complete.
 
@@ -47,7 +49,7 @@ $env:DB_PORT = 'portul-mysql'
 $env:DB_USER = 'utilizatorul-mysql'
 $env:DB_NAME = 'v_iarna'
 $env:DB_SSL_CA = (Resolve-Path ./ca.pem).Path
-python scripts/export_data.py --summary-only
+python scripts/export_data.py --athlete-names-only
 npm run check
 ```
 

@@ -95,6 +95,7 @@ def export(connection):
     return {
         'competition': 'VictoryCup — Ediția de iarnă',
         'updatedAt': datetime.now(timezone.utc).isoformat(timespec='seconds'),
+        'detailsPublished': True,
         'athletes': list(athletes.values()), 'categories': categories, 'registrations': registrations,
     }, empty_team_members
 
@@ -118,10 +119,26 @@ def summary_data(data):
     }
 
 
+def athlete_names_data(data):
+    """Publish only athlete names and their categories, with fresh local IDs."""
+    public_ids = {athlete['id']: f'sportiv-{index}' for index, athlete in enumerate(data['athletes'], 1)}
+    entries = {(entry['athleteId'], entry['categoryId']) for entry in data['registrations']}
+    return {
+        'competition': data['competition'], 'updatedAt': data['updatedAt'],
+        'detailsPublished': True,
+        'athletes': [{'id': public_ids[athlete['id']], 'name': athlete['name']} for athlete in data['athletes']],
+        'categories': data['categories'],
+        'registrations': [{'athleteId': public_ids[athlete_id], 'categoryId': category_id}
+                          for athlete_id, category_id in sorted(entries)],
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--hidden-json', action='store_true', help=argparse.SUPPRESS)
-    parser.add_argument('--summary-only', action='store_true', help='Exportă exclusiv totaluri și numere pe categorii, fără date personale.')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--summary-only', action='store_true', help='Exportă exclusiv totaluri și numere pe categorii, fără date personale.')
+    mode.add_argument('--athlete-names-only', action='store_true', help='Publică doar numele sportivilor și categoriile lor, fără alte date personale.')
     args = parser.parse_args()
     connection = connect(args.hidden_json)
     try:
@@ -134,6 +151,8 @@ def main():
     populated = len({entry['categoryId'] for entry in data['registrations']})
     if args.summary_only:
         data = summary_data(data)
+    elif args.athlete_names_only:
+        data = athlete_names_data(data)
     output = ROOT / 'public' / 'data' / 'registrations.json'
     temporary = output.with_suffix('.tmp')
     temporary.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
@@ -142,6 +161,8 @@ def main():
           f"{populated} categorii cu sportivi, {registration_count} participări.")
     if args.summary_only:
         print('Fișierul public conține doar statistici, fără date personale sau identificatori de sportivi.')
+    elif args.athlete_names_only:
+        print('Fișierul public conține doar numele sportivilor și categoriile, fără cluburi, vârste, greutăți, grade, sex sau gruparea pe echipe.')
     if skipped:
         print(f'{skipped} poziții goale din echipe au fost omise.')
 

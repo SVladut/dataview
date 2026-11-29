@@ -33,10 +33,10 @@ jobs:
           python-version: '3.12'
       - name: Instalează driverul MySQL
         run: python -m pip install -r requirements.txt
-      - name: Citește statisticile actuale din MySQL
+      - name: Citește sportivii și înscrierile actuale din MySQL
         env:
           VICTORYCUP_DB_CONFIG: ${{ secrets.VICTORYCUP_DB_CONFIG }}
-        run: python scripts/export_data.py --summary-only
+        run: python scripts/export_data.py --athlete-names-only
       - name: Verifică aplicația și datele
         run: npm run check
       - name: Verifică exportul cu date fictive

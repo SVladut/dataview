@@ -5,7 +5,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
-from export_data import athlete_id, export, summary_data
+from export_data import athlete_id, athlete_names_data, export, summary_data
 
 
 class Cursor:
@@ -92,6 +92,20 @@ class ExportTests(unittest.TestCase):
         payload = json.dumps(summary)
         for private_value in ('Club Test', 'Stefan', '8 kyu', 'athleteId', data['athletes'][0]['id']):
             self.assertNotIn(private_value, payload)
+
+    def test_name_list_exposes_only_names_and_category_membership(self):
+        cursor = Cursor({'MKAT1': INDIVIDUAL, 'MKTEAM1': TEAM}, [row(), row('MKTEAM1', team_member=1)])
+        data, _ = export(Connection(cursor))
+        public = athlete_names_data(data)
+        self.assertTrue(public['detailsPublished'])
+        self.assertEqual(len(public['athletes']), 1)
+        self.assertEqual(public['athletes'][0]['name'], 'Ștefan Test')
+        self.assertEqual(set(public['athletes'][0]), {'id', 'name'})
+        self.assertEqual(len(public['registrations']), 2)
+        for entry in public['registrations']:
+            self.assertEqual(set(entry), {'athleteId', 'categoryId'})
+            self.assertEqual(entry['athleteId'], public['athletes'][0]['id'])
+        self.assertNotEqual(public['athletes'][0]['id'], data['athletes'][0]['id'])
 
 
 if __name__ == '__main__':

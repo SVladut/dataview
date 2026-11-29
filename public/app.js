@@ -34,9 +34,20 @@ function participantTable(category) {
   table.append(element('caption', '', `Sportivi înscriși · ${category.name}`));
   const head = element('thead');
   const headings = element('tr');
-  const columns = ['Nr.', ...(category.kind === 'team' ? ['Echipa'] : []), 'Sportiv', 'Club', 'Vârstă', 'Greutate', 'Grad', 'Sex'];
-  for (const label of columns) {
-    const cell = element('th', '', label);
+  const has = field => category.participants.some(athlete => athlete[field] !== undefined && athlete[field] !== null && athlete[field] !== '');
+  const columns = [
+    { label: 'Nr.', value: (_, index) => number.format(index + 1) },
+    ...(has('team') ? [{ label: 'Echipa', value: athlete => athlete.team ?? '—' }] : []),
+    { label: 'Sportiv', value: athlete => athlete.name },
+    ...(has('club') ? [{ label: 'Club', value: athlete => athlete.club || '—' }] : []),
+    ...(has('age') ? [{ label: 'Vârstă', value: athlete => athlete.age ? `${athlete.age} ani` : '—' }] : []),
+    ...(has('weight') ? [{ label: 'Greutate', value: athlete => athlete.weight ? `${athlete.weight} kg` : '—' }] : []),
+    ...(has('rank') ? [{ label: 'Grad', value: athlete => athlete.rank || '—' }] : []),
+    ...(has('gender') ? [{ label: 'Sex', value: athlete => athlete.gender || '—' }] : []),
+  ];
+  if (columns.length === 2) table.classList.add('names-table');
+  for (const column of columns) {
+    const cell = element('th', '', column.label);
     cell.scope = 'col';
     headings.append(cell);
   }
@@ -44,9 +55,7 @@ function participantTable(category) {
   const body = element('tbody');
   category.participants.forEach((athlete, index) => {
     const row = element('tr');
-    const values = [number.format(index + 1), ...(category.kind === 'team' ? [athlete.team ?? '—'] : []), athlete.name, athlete.club || '—',
-      athlete.age ? `${athlete.age} ani` : '—', athlete.weight ? `${athlete.weight} kg` : '—', athlete.rank || '—', athlete.gender || '—'];
-    for (const value of values) row.append(element('td', '', value));
+    for (const column of columns) row.append(element('td', '', column.value(athlete, index)));
     body.append(row);
   });
   table.append(head, body);
@@ -114,8 +123,8 @@ async function load() {
     document.querySelector('#data-note').textContent = competition.updatedAt
       ? `Ultima actualizare: ${new Intl.DateTimeFormat('ro-RO', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Bucharest' }).format(new Date(competition.updatedAt))}`
       : 'Datele înscrierilor nu sunt încă disponibile.';
-    search.placeholder = competition.detailsPublished ? 'Caută categorie, sportiv sau club…' : 'Caută o categorie…';
-    document.querySelector('#search-label').textContent = competition.detailsPublished ? 'Caută o categorie, un sportiv sau un club' : 'Caută o categorie';
+    search.placeholder = competition.detailsPublished ? 'Caută o categorie sau un sportiv…' : 'Caută o categorie…';
+    document.querySelector('#search-label').textContent = competition.detailsPublished ? 'Caută o categorie sau un sportiv' : 'Caută o categorie';
     document.querySelector('#categories-description').textContent = competition.detailsPublished
       ? 'Alege o categorie pentru a vedea sportivii înscriși.'
       : 'Alege o categorie pentru a vedea numărul de sportivi și înscrieri.';
