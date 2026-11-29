@@ -11,6 +11,8 @@ Interfața include filtre combinabile pentru probă (Kata, Kumite, MM, T), categ
 
 Feminin/masculin și Open sunt proprietăți ale codurilor categoriilor publicate; nu necesită publicarea datelor personale suplimentare ale sportivilor. Codurile MM și T sunt păstrate ca atare, deoarece baza nu include denumirile complete ale acestor probe.
 
+Categoriile feminine sunt marcate cu roșu, iar cele masculine cu albastru. Codurile, indicatorii și contoarele folosesc aceste culori; etichetele text Feminin/Masculin rămân vizibile.
+
 ## Pornire locală
 
 Cu Python 3 și Node.js 24 instalate:

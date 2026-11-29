@@ -70,6 +70,7 @@ function renderActiveFilters() {
   const chips = active.map(control => {
     const value = control.node.tagName === 'SELECT' ? control.node.selectedOptions[0].textContent : control.node.value;
     const chip = element('button', 'filter-chip', `${control.label}: ${value}`);
+    if (control.id === 'gender') chip.dataset.gender = control.node.value;
     chip.type = 'button';
     chip.setAttribute('aria-label', `Elimină filtrul ${control.label}: ${value}`);
     const close = element('span', '', '×');
@@ -177,6 +178,7 @@ function participantTable(category) {
 function categoryRow(category) {
   const details = element('details', 'category');
   details.dataset.family = category.facets.family;
+  details.dataset.gender = category.facets.gender;
   details.open = openCategories.has(category.id);
   const summary = element('summary');
   const name = element('span', 'category-name');

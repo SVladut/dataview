@@ -99,6 +99,20 @@ summary::-webkit-details-marker { display: none; }
 .category-mark { display: grid; place-items: center; width: 42px; height: 42px; flex: 0 0 42px; border-radius: 10px; background: #f0f3f8; color: #627084; font-size: .875rem; font-weight: 750; }
 .category[data-family=kata] .category-mark { color: #a32b43; background: #fbecf0; }
 .category[data-family=kumite] .category-mark { color: #376292; background: #edf3fb; }
+.category[data-gender=female] summary { box-shadow: inset 3px 0 #c53852; }
+.category[data-gender=male] summary { box-shadow: inset 3px 0 #3974b5; }
+.category[data-gender=female] .category-mark { color: #a0213c; background: #fcecf0; }
+.category[data-gender=male] .category-mark { color: #245c99; background: #eaf2fc; }
+.category[data-gender=female] .category-name strong { color: #a0213c; }
+.category[data-gender=male] .category-name strong { color: #245c99; }
+.category[data-gender=female] .count-badge:not(.is-empty) { color: #a0213c; background: #fcecf0; }
+.category[data-gender=male] .count-badge:not(.is-empty) { color: #245c99; background: #eaf2fc; }
+.category[data-gender=female] summary:hover, .category[data-gender=female][open] summary { background: #fff6f8; }
+.category[data-gender=male] summary:hover, .category[data-gender=male][open] summary { background: #f3f8ff; }
+.category[data-gender=female] .category-content { border-top-color: #f3dfe5; }
+.category[data-gender=male] .category-content { border-top-color: #dce8f6; }
+.filter-chip[data-gender=male] { color: #245c99; background: #eef5ff; border-color: #d7e6f8; }
+.filter-chip[data-gender=male] span { color: #4577ad; }
 .category-name { min-width: 0; flex: 1; }
 .category-name strong { font-size: .9375rem; font-weight: 680; letter-spacing: -.01em; overflow-wrap: anywhere; display: block; }
 .category-meta { color: var(--muted); font-size: .8125rem; display: block; margin-top: 4px; line-height: 1.55; }
