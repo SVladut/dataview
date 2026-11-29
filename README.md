@@ -15,7 +15,7 @@ Categoriile feminine sunt marcate cu roșu, iar cele masculine cu albastru. Codu
 
 Tema implicită este dark. Butonul din antet comută între dark și light și păstrează preferința în browser. Filtrele sunt laterale pe desktop și pliabile pe mobil; taburile Toate/Feminin/Masculin oferă acces rapid la categorii. Tasta `/` activează căutarea. Antetul folosește un wordmark simplu, iar pagina nu afișează data/ora actualizării sau sloganuri introductive.
 
-Fonturile Manrope și Barlow Condensed sunt găzduite local în `public/fonts/`, împreună cu licențele OFL. Site-ul nu apelează servicii externe de fonturi. Ilustrația de karate este SVG inclus în pagină și se adaptează ambelor teme.
+Fonturile Manrope și Barlow Condensed sunt găzduite local în `public/fonts/`, împreună cu licențele OFL. Site-ul nu apelează servicii externe de fonturi. Vizualul abstract al tatamiului este SVG inclus în pagină și se adaptează ambelor teme. Filtrele desktop sunt compacte, iar panoul se limitează la înălțimea disponibilă a ferestrei, cu derulare internă atunci când este necesar.
 
 ## Pornire locală
 

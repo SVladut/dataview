@@ -10,7 +10,7 @@
     <link rel="icon" href="./favicon.svg" type="image/svg+xml">
     <link rel="preload" href="./fonts/Manrope.ttf" as="font" type="font/ttf" crossorigin>
     <link rel="preload" href="./fonts/BarlowCondensed-Bold.ttf" as="font" type="font/ttf" crossorigin>
-    <link rel="stylesheet" href="./styles.css?v=6">
+    <link rel="stylesheet" href="./styles.css?v=7">
     <script src="./app.js?v=6" type="module"></script>
   </head>
   <body>
@@ -31,15 +31,21 @@
         </div>
         <div class="hero-art" aria-hidden="true">
           <div class="art-grid"></div><span class="art-cross cross-top">+</span><span class="art-cross cross-bottom">+</span>
-          <svg class="karate-art" viewBox="0 0 600 380" fill="none">
-            <defs><linearGradient id="mat-gradient" x1="130" y1="190" x2="470" y2="350" gradientUnits="userSpaceOnUse"><stop stop-color="#e55570" stop-opacity=".10"/><stop offset="1" stop-color="#4b96ef" stop-opacity=".10"/></linearGradient>
-              <g id="karateka"><circle cx="204" cy="92" r="16" class="gi-fill"/><path d="m190 114 34 1 16 51-16 22-36-8-13-35z" class="gi-fill"/><path d="m193 115 14 29 14-28M207 144l-9 33" class="gi-stroke" stroke-width="3"/><path d="m222 118 16 2 24 27 24-12 8 12-34 21-37-29zM189 117l-16 4-19 24-18-19-11 11 28 30 36-29z" class="gi-fill"/><circle cx="293" cy="141" r="9" class="gi-fill"/><circle cx="130" cy="128" r="9" class="gi-fill"/><path d="m190 173 22 11-13 42-38 40-15-13 31-43zM212 179l20-5 14 46 30 48-18 8-35-49-20-25z" class="gi-fill"/><path d="m149 253-10 14 27 7 7-11M258 265l-4 15 30-2-10-13" class="gi-fill"/><path d="m187 170 42 6-2 10-42-6z" fill="currentColor"/><path d="m206 177 9 24 7-3-8-19" fill="currentColor"/></g>
-            </defs>
-            <path d="m65 270 235-109 235 109-235 109z" fill="url(#mat-gradient)" class="mat-outline"/>
-            <path d="m91 270 209-97 209 97-209 97zM167 220l235 109M233 191l235 109M132 301l235-109M198 332l235-109" class="mat-lines"/>
-            <path d="m65 270 235 109" stroke="#e55570" stroke-width="2"/><path d="m300 379 235-109" stroke="#4b96ef" stroke-width="2"/>
-            <use href="#karateka" class="aka-fighter"/><use href="#karateka" transform="translate(600 0) scale(-1 1)" class="ao-fighter"/>
-            <path d="M68 166h48M484 166h48" class="art-rule"/><circle cx="302" cy="141" r="30" class="impact-ring"/><circle cx="302" cy="141" r="45" class="impact-ring outer-ring"/>
+          <svg class="tatami-art" viewBox="0 0 600 380" fill="none">
+            <path d="m70 210 230 115 230-115" class="arena-ground"/>
+            <path d="m60 178 240 120v16L60 194z" class="arena-side-left"/>
+            <path d="m300 298 240-120v16L300 314z" class="arena-side-right"/>
+            <g transform="matrix(1 .5 -1 .5 300 58)">
+              <rect width="240" height="240" rx="3" class="arena-surface"/>
+              <rect x="26" y="26" width="188" height="188" rx="1" class="arena-inner"/>
+              <path d="M30 0v240M60 0v240M90 0v240M120 0v240M150 0v240M180 0v240M210 0v240M0 30h240M0 60h240M0 90h240M0 120h240M0 150h240M0 180h240M0 210h240" class="arena-grid"/>
+              <rect x="52" y="52" width="136" height="136" class="arena-boundary"/>
+              <path d="M75 110v20M165 110v20" class="arena-start"/>
+              <rect x="64" y="111" width="16" height="18" rx="1" fill="#e55570"/>
+              <rect x="160" y="111" width="16" height="18" rx="1" fill="#4b96ef"/>
+              <path d="M0 1h100" stroke="#ef7187" stroke-width="3"/><path d="M140 239h100" stroke="#8abfff" stroke-width="3"/>
+            </g>
+            <path d="m60 178 240 120" stroke="#e55570" stroke-opacity=".65"/><path d="m300 298 240-120" stroke="#72b1ff" stroke-opacity=".7"/>
           </svg>
           <div class="art-caption"><span><i class="aka-line"></i>AKA</span><span>KARATE · VICTORYCUP</span><span>AO<i class="ao-line"></i></span></div>
         </div>
@@ -68,7 +74,7 @@
                       <label class="filter-field"><span>Înscrieri</span><select id="entry-status"><option value="">Orice categorie</option><option value="populated">Cu sportivi înscriși</option><option value="empty">Fără înscrieri</option><option value="single">Un singur sportiv</option><option value="contested">Cel puțin 2 sportivi</option></select></label>
                       <label class="filter-field"><span>Min. sportivi</span><input id="min-athletes" type="number" min="0" step="1" inputmode="numeric" placeholder="Oricâți"></label>
                       <label class="filter-field"><span>Max. sportivi</span><input id="max-athletes" type="number" min="0" step="1" inputmode="numeric" placeholder="Oricâți"></label>
-                      <div class="filter-help"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="8"/><path d="M12 11v6M12 7v2"/></svg><p>Combină filtrele.<br>Găsește exact ce cauți.</p></div>
+                      <div class="filter-help"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="8"/><path d="M12 11v6M12 7v2"/></svg><p>Combină filtrele pentru rezultate precise.</p></div>
                     </div>
                   </details>
                 </aside>

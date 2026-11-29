@@ -42,16 +42,15 @@ h1 > b { color: var(--female); font-weight: 700; }
 .primary-link:hover { opacity: .88; }
 .hero-art { position: relative; min-width: 0; isolation: isolate; padding: 6px 20px 15px; }
 .art-grid { position: absolute; inset: 16px 10px 35px; z-index: -1; background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: 40px 40px; opacity: .18; mask-image: radial-gradient(ellipse, #000 20%, transparent 72%); }
-.karate-art { display: block; width: 100%; max-height: 218px; overflow: visible; }
-.gi-fill { fill: var(--gi); }
-.gi-stroke { stroke: var(--gi-line); }
-.aka-fighter { color: #e55570; }
-.ao-fighter { color: #4b96ef; }
-.mat-outline { stroke: var(--line); }
-.mat-lines { stroke: var(--line); stroke-width: .8; opacity: .7; }
-.art-rule { stroke: var(--line); }
-.impact-ring { stroke: var(--muted); opacity: .1; stroke-dasharray: 2 7; }
-.outer-ring { opacity: .07; }
+.tatami-art { display: block; width: 100%; max-height: 218px; overflow: visible; }
+.arena-ground { stroke: var(--line); stroke-width: 1; opacity: .6; }
+.arena-side-left { fill: var(--surface-2); stroke: var(--line); }
+.arena-side-right { fill: var(--surface); stroke: var(--line); }
+.arena-surface { fill: #305f93; stroke: #6a98ce; stroke-width: 1; }
+.arena-inner { fill: var(--surface); }
+.arena-grid { stroke: var(--muted); stroke-width: .65; opacity: .18; }
+.arena-boundary { stroke: var(--muted); stroke-width: 1; opacity: .3; }
+.arena-start { stroke: var(--ink); stroke-width: 1; opacity: .35; }
 .art-cross { position: absolute; color: var(--muted); opacity: .6; font-size: 1rem; font-weight: 400; line-height: 1; }
 .cross-top { top: 10px; left: 12px; }
 .cross-bottom { bottom: 36px; right: 10px; }
@@ -190,7 +189,17 @@ tbody tr:last-child td { border-bottom: 0; }
 .skip-link { position: fixed; top: -100px; left: 20px; padding: 10px 16px; color: var(--primary-text); background: var(--ink); z-index: 30; }
 .skip-link:focus { top: 15px; }
 @media (max-width: 1100px) { .container { padding-inline: 28px; } .hero-inner { gap: 15px; min-height: 315px; } h1 { font-size: 6rem; } .hero-art { padding-inline: 8px; } .stat-icon { display: none; } .stat-card { justify-content: flex-end; padding-inline: 24px; } .stat-card p { display: none; } .stat-value { grid-row: auto; } .stat-card > div:last-child { gap: 15px; } .catalog-layout { grid-template-columns: 218px minmax(0, 1fr); gap: 20px; } .results-actions { gap: 10px; } .sort-field select { max-width: 175px; } .scope-field select { width: 185px; } .filter-grid { padding-inline: 13px; } }
-@media (max-width: 850px) { .hero-inner { grid-template-columns: 1.1fr 1fr; min-height: 280px; padding-block: 27px; } h1 { font-size: 5rem; } .eyebrow { font-size: .625rem; gap: 8px; } .karate-art { max-height: 230px; } .art-caption { margin-inline: 0; font-size: .5rem; } .toolbar { flex-wrap: wrap; } .search-box { flex-basis: 60%; } .scope-field { flex: 1; } .scope-field select { width: 100%; } .populated-filter { min-height: 30px; padding-left: 0; } .catalog-layout { grid-template-columns: 200px minmax(0, 1fr); gap: 17px; } .results-toolbar { flex-wrap: wrap; } .results-actions { width: 100%; justify-content: space-between; } .catalog-topline { flex-wrap: wrap; } .gender-tabs button { padding-inline: 10px; } .gender-tabs button > span { display: none; } .filter-sidebar { top: 97px; } .filter-title { font-size: .875rem; } .category-content { padding-inline: 17px; } .category-meta { font-size: .6875rem; } .gender-legend { display: none; } .stat-card > div:last-child { display: block; } .stat-card h2 { margin-top: 4px; } .stat-value { font-size: 3rem; } .stat-card { flex-direction: row; justify-content: flex-start; } }
+@media (max-width: 850px) { .hero-inner { grid-template-columns: 1.1fr 1fr; min-height: 280px; padding-block: 27px; } h1 { font-size: 5rem; } .eyebrow { font-size: .625rem; gap: 8px; } .tatami-art { max-height: 230px; } .art-caption { margin-inline: 0; font-size: .5rem; } .toolbar { flex-wrap: wrap; } .search-box { flex-basis: 60%; } .scope-field { flex: 1; } .scope-field select { width: 100%; } .populated-filter { min-height: 30px; padding-left: 0; } .catalog-layout { grid-template-columns: 200px minmax(0, 1fr); gap: 17px; } .results-toolbar { flex-wrap: wrap; } .results-actions { width: 100%; justify-content: space-between; } .catalog-topline { flex-wrap: wrap; } .gender-tabs button { padding-inline: 10px; } .gender-tabs button > span { display: none; } .filter-sidebar { top: 97px; } .filter-title { font-size: .875rem; } .category-content { padding-inline: 17px; } .category-meta { font-size: .6875rem; } .gender-legend { display: none; } .stat-card > div:last-child { display: block; } .stat-card h2 { margin-top: 4px; } .stat-value { font-size: 3rem; } .stat-card { flex-direction: row; justify-content: flex-start; } }
+@media (min-width: 681px) {
+  .filter-sidebar { max-height: calc(100dvh - 124px); overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+  .advanced-filters > summary { min-height: 48px; padding: 12px 14px; }
+  .filter-grid { gap: 9px 10px; padding: 12px 14px; }
+  .filter-field { gap: 5px; }
+  .filter-field > span { line-height: 1.4; }
+  .filter-field select, .filter-field input { min-height: 38px; line-height: 1.4; padding-block: 7px; }
+  .filter-help { padding-top: 10px; margin-top: 2px; }
+  .filter-help p { line-height: 1.5; }
+}
 @media (max-width: 680px) {
   html { scroll-padding-top: 90px; }
   .container { padding-inline: 18px; }
@@ -205,7 +214,7 @@ tbody tr:last-child td { border-bottom: 0; }
   .eyebrow { font-size: .6875rem; margin-bottom: 16px; }
   .primary-link { min-height: 43px; margin-top: 22px; padding: 10px 14px; font-size: .8125rem; }
   .hero-art { margin-top: -35px; margin-left: auto; width: 57%; min-width: 175px; padding: 0; }
-  .karate-art { max-height: 145px; }
+  .tatami-art { max-height: 145px; }
   .art-caption { display: none; }
   .art-cross { font-size: .75rem; }
   .cross-top { top: 8px; left: 10px; }
