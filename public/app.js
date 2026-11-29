@@ -22,6 +22,12 @@ function emptyMessage(title, description) {
 }
 
 function participantTable(category) {
+  if (category.detailsPublished === false && category.athleteCount > 0) {
+    const content = element('div', 'category-summary');
+    content.append(element('p', '', `${number.format(category.athleteCount)} sportivi · ${number.format(category.registrationCount)} înscrieri${category.teamCount ? ` · ${number.format(category.teamCount)} echipe` : ''}`));
+    content.append(element('p', 'category-meta', 'Lista nominală a sportivilor nu este încă publicată.'));
+    return content;
+  }
   if (!category.participants.length) return element('p', 'empty-message', 'Nu există sportivi înscriși în această categorie.');
   const wrapper = element('div', 'table-scroll');
   const table = element('table');
@@ -103,10 +109,16 @@ async function load() {
     competition = buildCompetition(await response.json());
     document.querySelector('#athlete-count').textContent = competition.updatedAt ? number.format(competition.athleteCount) : '—';
     document.querySelector('#category-count').textContent = competition.updatedAt ? number.format(competition.populatedCategoryCount) : '—';
+    document.querySelector('#registration-count').textContent = competition.updatedAt ? number.format(competition.registrationCount) : '—';
     document.querySelector('#total-categories').textContent = competition.updatedAt ? number.format(competition.categories.length) : '—';
     document.querySelector('#data-note').textContent = competition.updatedAt
       ? `Ultima actualizare: ${new Intl.DateTimeFormat('ro-RO', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Bucharest' }).format(new Date(competition.updatedAt))}`
       : 'Datele înscrierilor nu sunt încă disponibile.';
+    search.placeholder = competition.detailsPublished ? 'Caută categorie, sportiv sau club…' : 'Caută o categorie…';
+    document.querySelector('#search-label').textContent = competition.detailsPublished ? 'Caută o categorie, un sportiv sau un club' : 'Caută o categorie';
+    document.querySelector('#categories-description').textContent = competition.detailsPublished
+      ? 'Alege o categorie pentru a vedea sportivii înscriși.'
+      : 'Alege o categorie pentru a vedea numărul de sportivi și înscrieri.';
     render();
   } catch (error) {
     competition = undefined;

@@ -28,6 +28,7 @@ test('counts unique registered athletes across categories and ignores duplicate 
   const result = buildCompetition(fixture());
   assert.equal(result.athleteCount, 2);
   assert.equal(result.populatedCategoryCount, 2);
+  assert.equal(result.registrationCount, 3);
   assert.equal(result.categories.length, 3);
   assert.equal(result.categories.find(category => category.id === 'a').participants.length, 2);
   assert.equal(result.categories.find(category => category.id === 'c').participants.length, 0);
@@ -73,4 +74,22 @@ test('includes team members and their registration details without counting athl
   assert.equal(result.athleteCount, 2);
   assert.equal(team.athleteCount, 2);
   assert.equal(team.participants.find(athlete => athlete.id === '2').rank, '8 kyu');
+});
+
+test('renders aggregate exports without requiring nominal athlete records', () => {
+  const data = { updatedAt: '2026-11-29T10:00:00Z', detailsPublished: false,
+    athletes: [], registrations: [], totals: { athleteCount: 2, registrationCount: 3 },
+    categories: [
+      { id: 'a', name: 'Kata 1', athleteCount: 2, registrationCount: 2, teamCount: 0 },
+      { id: 'b', name: 'Kata 2', athleteCount: 0, registrationCount: 0, teamCount: 0 },
+      { id: 'c', name: 'Kumite 1', athleteCount: 1, registrationCount: 1, teamCount: 0 },
+    ] };
+  const result = buildCompetition(data);
+  assert.equal(result.athleteCount, 2);
+  assert.equal(result.registrationCount, 3);
+  assert.equal(result.populatedCategoryCount, 2);
+  assert.equal(filterCategories(result.categories, '', true).length, 2);
+  assert.equal(result.categories[0].participants.length, 0);
+  assert.equal(result.detailsPublished, false);
+  assert.throws(() => buildCompetition({ ...data, totals: { ...data.totals, registrationCount: 4 } }), /corespunde/);
 });

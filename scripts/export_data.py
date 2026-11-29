@@ -99,9 +99,29 @@ def export(connection):
     }, empty_team_members
 
 
+def summary_data(data):
+    """Keep only counts and category codes; never publish participant identities."""
+    categories = []
+    for category in data['categories']:
+        entries = [entry for entry in data['registrations'] if entry['categoryId'] == category['id']]
+        categories.append({
+            **category,
+            'athleteCount': len({entry['athleteId'] for entry in entries}),
+            'registrationCount': len(entries),
+            'teamCount': len({entry['team'] for entry in entries if 'team' in entry}),
+        })
+    return {
+        'competition': data['competition'], 'updatedAt': data['updatedAt'],
+        'detailsPublished': False,
+        'totals': {'athleteCount': len(data['athletes']), 'registrationCount': len(data['registrations'])},
+        'athletes': [], 'registrations': [], 'categories': categories,
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--hidden-json', action='store_true', help=argparse.SUPPRESS)
+    parser.add_argument('--summary-only', action='store_true', help='Exportă exclusiv totaluri și numere pe categorii, fără date personale.')
     args = parser.parse_args()
     connection = connect(args.hidden_json)
     try:
@@ -109,13 +129,19 @@ def main():
     finally:
         connection.rollback()
         connection.close()
+    athlete_count = len(data['athletes'])
+    registration_count = len(data['registrations'])
+    populated = len({entry['categoryId'] for entry in data['registrations']})
+    if args.summary_only:
+        data = summary_data(data)
     output = ROOT / 'public' / 'data' / 'registrations.json'
     temporary = output.with_suffix('.tmp')
     temporary.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     temporary.replace(output)
-    populated = len({entry['categoryId'] for entry in data['registrations']})
-    print(f"Export: {len(data['athletes'])} sportivi, {len(data['categories'])} categorii, "
-          f"{populated} categorii cu sportivi, {len(data['registrations'])} participări.")
+    print(f"Export: {athlete_count} sportivi, {len(data['categories'])} categorii, "
+          f"{populated} categorii cu sportivi, {registration_count} participări.")
+    if args.summary_only:
+        print('Fișierul public conține doar statistici, fără date personale sau identificatori de sportivi.')
     if skipped:
         print(f'{skipped} poziții goale din echipe au fost omise.')
 

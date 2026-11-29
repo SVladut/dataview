@@ -5,7 +5,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
-from export_data import athlete_id, export
+from export_data import athlete_id, export, summary_data
 
 
 class Cursor:
@@ -76,6 +76,22 @@ class ExportTests(unittest.TestCase):
         self.assertEqual(athlete_id(first), athlete_id(second))
         second['club_sportiv'] = 'Alt club'
         self.assertNotEqual(athlete_id(first), athlete_id(second))
+
+    def test_public_summary_has_real_counts_and_no_personal_data(self):
+        cursor = Cursor({'MKAT1': INDIVIDUAL, 'MKAT2': INDIVIDUAL, 'MKTEAM1': TEAM},
+                        [row(), row('MKTEAM1', team_member=1)])
+        data, _ = export(Connection(cursor))
+        summary = summary_data(data)
+        self.assertFalse(summary['detailsPublished'])
+        self.assertEqual(summary['totals'], {'athleteCount': 1, 'registrationCount': 2})
+        self.assertEqual(summary['athletes'], [])
+        self.assertEqual(summary['registrations'], [])
+        self.assertEqual([category['athleteCount'] for category in summary['categories']], [1, 0, 1])
+        self.assertEqual(summary['categories'][2]['teamCount'], 1)
+        import json
+        payload = json.dumps(summary)
+        for private_value in ('Club Test', 'Stefan', '8 kyu', 'athleteId', data['athletes'][0]['id']):
+            self.assertNotIn(private_value, payload)
 
 
 if __name__ == '__main__':

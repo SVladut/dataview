@@ -2,7 +2,7 @@
 
 Site static pentru înscrierile competiției de karate, compatibil cu GitHub Pages. Fără framework sau dependențe JavaScript.
 
-- Numărul sportivilor unici și al categoriilor cu minimum un sportiv.
+- Numărul sportivilor unici, al înscrierilor și al categoriilor cu minimum un sportiv.
 - Toate categoriile, inclusiv cele goale. Click pe categorie pentru înscrieri.
 - Nume, club, vârstă, greutate, grad și sex, acolo unde există date; echipele includ componența.
 - Căutare după categorie, sportiv sau club și filtrare după categoriile populate.
@@ -23,7 +23,11 @@ npm run check
 
 ## Datele din MySQL
 
-GitHub Pages servește fișiere statice. Site-ul afișează **ultimul export**, cu data și ora actualizării, fără o conexiune MySQL în browser. Nu se actualizează automat la modificarea bazei.
+Site-ul funcționează integral pe **GitHub Pages**, fără un server API separat. **GitHub Actions interoghează MySQL la aproximativ 5 minute**, generează JSON și publică noua versiune. Browserul folosește GET pe `data/registrations.json` și afișează ora ultimei citiri a bazei. Programarea GitHub poate avea întârzieri; datele nu se schimbă sincron cu fiecare modificare MySQL.
+
+Conexiunea este configurată în secretul repository-ului **`VICTORYCUP_DB_CONFIG`**, un obiect JSON cu `host`, `port`, `user`, `password`, `database` și `ssl_ca_pem` (conținutul certificatului). Secretul este disponibil doar pasului de export; nu este inclus în fișierele publicate. Conexiunea folosește TLS și tranzacții read-only.
+
+În prezent workflow-ul folosește `--summary-only`: publică totalurile și numărul sportivilor/înscrierilor/echipelor pe categorie. **Nu publică nume, cluburi, vârste, greutăți, grade, sex sau identificatori de sportivi.** Interfața diferențiază o categorie fără sportivi de una cu sportivi a căror listă nominală nu este publicată. Pentru listele nominale este necesar acordul explicit pentru publicarea câmpurilor personale; codul de afișare este pregătit.
 
 Exportul folosește doar tabelele de categorii din `v_iarna` (`MKAT`, `FKAT`, `MKU`, `FKU`, variantele `OPEN`, `MMM`, `FMM`, `MT`, `FT`, `MKTEAM`, `FKTEAM`). Tabelele cu plăți și contacte nu sunt exportate. Numele categoriilor sunt codurile exacte din bază; aceasta nu conține un nomenclator cu descrierile lor complete.
 
@@ -43,17 +47,19 @@ $env:DB_PORT = 'portul-mysql'
 $env:DB_USER = 'utilizatorul-mysql'
 $env:DB_NAME = 'v_iarna'
 $env:DB_SSL_CA = (Resolve-Path ./ca.pem).Path
-python scripts/export_data.py
+python scripts/export_data.py --summary-only
 npm run check
 ```
 
 Scriptul citește într-o tranzacție read-only, verifică certificatul prin CA-ul furnizat (modul MySQL `VERIFY_CA`) și înlocuiește atomic `public/data/registrations.json`. Nu modifică baza de date. CA-ul CloudClusters nu include hostname-ul public, de aceea verificarea se face prin CA. Parola, `.env`, certificatele și driverul local sunt ignorate de Git.
 
-Pentru actualizare, rulează din nou exportul și publică modificarea JSON pe `main`. Datele personale incluse în acest fișier vor fi publice împreună cu site-ul.
+Pentru actualizare locală, rulează din nou exportul. Pentru actualizare online imediată, folosește **Actions → Publică VictoryCup pe GitHub Pages → Run workflow**; altfel rulează programarea automată. Datele generate în Actions se publică direct în artifactul Pages, fără commituri repetate în repository.
 
 ## GitHub Pages
 
-Workflow-ul `.github/workflows/pages.yml` verifică aplicația și publică **doar `public/`** la fiecare push pe `main`. În repository, **Settings → Pages → Build and deployment → Source → GitHub Actions**. Se poate porni și manual din Actions.
+Workflow-ul `.github/workflows/pages.yml` citește baza, verifică aplicația și publică **doar `public/`** la fiecare push pe `main`, la aproximativ 5 minute sau la pornire manuală. În repository, **Settings → Pages → Build and deployment → Source → GitHub Actions**. Lipsa exportului sau o eroare MySQL oprește publicarea și păstrează ultima versiune funcțională.
+
+În repository-urile publice GitHub poate dezactiva programarea după 60 de zile fără activitate. Aceasta se poate reactiva din Actions. [Documentația programărilor GitHub Actions](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule).
 
 Adresa pentru repository-ul curent este https://svladut.github.io/dataview/ după o publicare reușită. Toate resursele au căi relative, compatibile cu subdirectorul `/dataview/`.
 

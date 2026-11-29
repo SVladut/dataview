@@ -23,6 +23,30 @@ export function buildCompetition(data) {
   if (data.updatedAt !== null && (typeof data.updatedAt !== 'string' || !Number.isFinite(Date.parse(data.updatedAt)))) {
     throw new Error('Data actualizării este invalidă.');
   }
+  if (data.detailsPublished === false) {
+    const count = value => {
+      if (!Number.isSafeInteger(value) || value < 0) throw new Error('O statistică are o valoare invalidă.');
+      return value;
+    };
+    if (athletes.size || data.registrations.length) throw new Error('Exportul statistic conține date nominale.');
+    const collator = new Intl.Collator('ro', { numeric: true, sensitivity: 'base' });
+    const rows = [...categories.values()].map(category => {
+      const description = [category.discipline, category.ageGroup, category.gender, category.weight].filter(Boolean).join(' · ');
+      return { ...category, description, participants: [],
+        athleteCount: count(category.athleteCount), registrationCount: count(category.registrationCount),
+        teamCount: count(category.teamCount), detailsPublished: false,
+        search: searchKey([category.name, description].join(' ')),
+      };
+    }).sort((a, b) => collator.compare(a.name, b.name));
+    const registrationCount = count(data.totals?.registrationCount);
+    if (rows.reduce((sum, row) => sum + row.registrationCount, 0) !== registrationCount) {
+      throw new Error('Totalul înscrierilor nu corespunde categoriilor.');
+    }
+    return { categories: rows, athleteCount: count(data.totals?.athleteCount), registrationCount,
+      populatedCategoryCount: rows.filter(row => row.athleteCount > 0).length,
+      updatedAt: data.updatedAt, detailsPublished: false,
+    };
+  }
   const members = new Map([...categories.keys()].map(id => [id, new Map()]));
   const registeredAthletes = new Set();
   for (const registration of data.registrations) {
@@ -48,12 +72,14 @@ export function buildCompetition(data) {
   return {
     categories: rows,
     athleteCount: registeredAthletes.size,
+    registrationCount: rows.reduce((sum, row) => sum + row.participants.length, 0),
     populatedCategoryCount: rows.filter(row => row.participants.length > 0).length,
     updatedAt: data.updatedAt,
+    detailsPublished: true,
   };
 }
 
 export function filterCategories(categories, query, populatedOnly) {
   const terms = searchKey(query).split(/\s+/).filter(Boolean);
-  return categories.filter(category => (!populatedOnly || category.participants.length > 0) && terms.every(term => category.search.includes(term)));
+  return categories.filter(category => (!populatedOnly || category.athleteCount > 0) && terms.every(term => category.search.includes(term)));
 }

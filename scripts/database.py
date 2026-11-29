@@ -16,6 +16,8 @@ def connect(hidden_json=False):
 
     if hidden_json:
         settings = json.loads(getpass.getpass('Connection JSON (hidden): '))
+    elif os.environ.get('VICTORYCUP_DB_CONFIG'):
+        settings = json.loads(os.environ['VICTORYCUP_DB_CONFIG'])
     else:
         settings = {
             'host': os.environ['DB_HOST'],
@@ -26,8 +28,9 @@ def connect(hidden_json=False):
             'ssl_ca': os.environ.get('DB_SSL_CA', str(ROOT / 'ca.pem')),
         }
     ca_file = settings.pop('ssl_ca', None)
-    context = ssl.create_default_context(cafile=ca_file)
-    if ca_file:
+    ca_pem = settings.pop('ssl_ca_pem', None)
+    context = ssl.create_default_context(cafile=ca_file, cadata=ca_pem)
+    if ca_file or ca_pem:
         # CloudClusters' MySQL certificate has no public endpoint hostname.
         # VERIFY_CA still requires the certificate to chain to the supplied CA.
         context.check_hostname = False

@@ -38,13 +38,16 @@
           <div class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></div>
           <div><span class="stat-value" id="category-count">—</span><h2>Categorii cu sportivi</h2><p>Cu cel puțin un sportiv înscris</p></div>
         </div>
+        <div class="stat-card">
+          <div><span class="stat-value" id="registration-count">—</span><h2>Înscrieri în categorii</h2><p>Un sportiv poate avea mai multe înscrieri</p></div>
+        </div>
       </section>
 
       <section class="categories-section" id="categories" aria-labelledby="categories-title">
-        <div class="section-heading"><div><h2 id="categories-title">Categorii <span class="total-badge" id="total-categories">—</span></h2><p>Alege o categorie pentru a vedea sportivii înscriși.</p></div></div>
+        <div class="section-heading"><div><h2 id="categories-title">Categorii <span class="total-badge" id="total-categories">—</span></h2><p id="categories-description">Alege o categorie pentru a vedea sportivii înscriși.</p></div></div>
         <div class="categories-panel">
           <form class="toolbar" role="search" onsubmit="return false">
-            <label class="search-box"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span class="sr-only">Caută o categorie, un sportiv sau un club</span><input type="search" id="search" placeholder="Caută categorie, sportiv sau club…" autocomplete="off"></label>
+            <label class="search-box"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span class="sr-only" id="search-label">Caută o categorie, un sportiv sau un club</span><input type="search" id="search" placeholder="Caută categorie, sportiv sau club…" autocomplete="off"></label>
             <label class="populated-filter"><input type="checkbox" id="populated-only"><span>Doar cu sportivi</span></label>
           </form>
           <div class="list-heading" aria-hidden="true"><span>Categorie</span><span>Sportivi</span></div>

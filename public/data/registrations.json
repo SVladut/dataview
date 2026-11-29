@@ -1,7 +1,1413 @@
 {
   "competition": "VictoryCup — Ediția de iarnă",
-  "updatedAt": null,
+  "updatedAt": "2026-11-29T14:16:05+00:00",
+  "detailsPublished": false,
+  "totals": {
+    "athleteCount": 124,
+    "registrationCount": 302
+  },
   "athletes": [],
-  "categories": [],
-  "registrations": []
+  "registrations": [],
+  "categories": [
+    {
+      "id": "FKAT1",
+      "name": "FKAT1",
+      "kind": "individual",
+      "discipline": "Kata",
+      "athleteCount": 1,
+      "registrationCount": 1,
+      "teamCount": 0
+    },
+    {
+      "id": "FKAT10",
+      "name": "FKAT10",
+      "kind": "individual",
+      "discipline": "Kata",
+      "athleteCount": 1,
+      "registrationCount": 1,
+      "teamCount": 0
+    },
+    {
+      "id": "FKAT11",
+      "name": "FKAT11",
+      "kind": "individual",
+      "discipline": "Kata",
+      "athleteCount": 7,
+      "registrationCount": 7,
+      "teamCount": 0
+    },
+    {
+      "id": "FKAT12",
+      "name": "FKAT12",
+      "kind": "individual",
+      "discipline": "Kata",
+      "athleteCount": 0,
+      "registrationCount": 0,
+      "teamCount": 0
+    },
+    {
+      "id": "FKAT13",
+      "name": "FKAT13",
+      "kind": "individual",
+      "discipline": "Kata",
+      "athleteCount": 0,
+      "registrationCount": 0,
+      "teamCount": 0
+    },
+    {
+      "id": "FKAT14",
+      "name": "FKAT14",
+      "kind": "individual",
+      "discipline": "Kata",
+      "athleteCount": 1,
+      "registrationCount": 1,
+      "teamCount": 0
+    },
+    {
+      "id": "FKAT15",
+      "name": "FKAT15",
+      "kind": "individual",
+      "discipline": "Kata",
+      "athleteCount": 2,
+      "registrationCount": 2,
+      "teamCount": 0
+    },
+    {
+      "id": "FKAT16",
+      "name": "FKAT16",
+      "kind": "individual",
+      "discipline": "Kata",
+      "athleteCount": 6,
+      "registrationCount": 6,
+      "teamCount": 0
+    },
+    {
+      "id": "FKAT17",
+      "name": "FKAT17",
+      "kind": "individual",
+      "discipline": "Kata",
+      "athleteCount": 1,
+      "registrationCount": 1,
+      "teamCount": 0
+    },
+    {
+      "id": "FKAT18",
+      "name": "FKAT18",
+      "kind": "individual",
+      "discipline": "Kata",
+      "athleteCount": 1,
+      "registrationCount": 1,
+      "teamCount": 0
+    },
+    {
+      "id": "FKAT19",
+      "name": "FKAT19",
+      "kind": "individual",
+      "discipline": "Kata",
+      "athleteCount": 1,
+      "registrationCount": 1,
+      "teamCount": 0
+    },
+    {
+      "id": "FKAT2",
+      "name": "FKAT2",
+      "kind": "individual",
+      "discipline": "Kata",
+      "athleteCount": 0,
+      "registrationCount": 0,
+      "teamCount": 0
+    },
+    {
+      "id": "FKAT20",
+      "name": "FKAT20",
+      "kind": "individual",
+      "discipline": "Kata",
+      "athleteCount": 0,
+      "registrationCount": 0,
+      "teamCount": 0
+    },
+    {
+      "id": "FKAT21",
+      "name": "FKAT21",
+      "kind": "individual",
+      "discipline": "Kata",
+      "athleteCount": 1,
+      "registrationCount": 1,
+      "teamCount": 0
+    },
+    {
+      "id": "FKAT22",
+      "name": "FKAT22",
+      "kind": "individual",
+      "discipline": "Kata",
+      "athleteCount": 0,
+      "registrationCount": 0,
+      "teamCount": 0
+    },
+    {
+      "id": "FKAT23",
+      "name": "FKAT23",
+      "kind": "individual",
+      "discipline": "Kata",
+      "athleteCount": 0,
+      "registrationCount": 0,
+      "teamCount": 0
+    },
+    {
+      "id": "FKAT24",
+      "name": "FKAT24",
+      "kind": "individual",
+      "discipline": "Kata",
+      "athleteCount": 0,
+      "registrationCount": 0,
+      "teamCount": 0
+    },
+    {
+      "id": "FKAT25",
+      "name": "FKAT25",
+      "kind": "individual",
+      "discipline": "Kata",
+      "athleteCount": 0,
+      "registrationCount": 0,
+      "teamCount": 0
+    },
+    {
+      "id": "FKAT3",
+      "name": "FKAT3",
+      "kind": "individual",
+      "discipline": "Kata",
+      "athleteCount": 1,
+      "registrationCount": 1,
+      "teamCount": 0
+    },
+    {
+      "id": "FKAT4",
+      "name": "FKAT4",
+      "kind": "individual",
+      "discipline": "Kata",
+      "athleteCount": 3,
+      "registrationCount": 3,
+      "teamCount": 0
+    },
+    {
+      "id": "FKAT5",
+      "name": "FKAT5",
+      "kind": "individual",
+      "discipline": "Kata",
+      "athleteCount": 0,
+      "registrationCount": 0,
+      "teamCount": 0
+    },
+    {
+      "id": "FKAT6",
+      "name": "FKAT6",
+      "kind": "individual",
+      "discipline": "Kata",
+      "athleteCount": 3,
+      "registrationCount": 3,
+      "teamCount": 0
+    },
+    {
+      "id": "FKAT7",
+      "name": "FKAT7",
+      "kind": "individual",
+      "discipline": "Kata",
+      "athleteCount": 3,
+      "registrationCount": 3,
+      "teamCount": 0
+    },
+    {
+      "id": "FKAT8",
+      "name": "FKAT8",
+      "kind": "individual",
+      "discipline": "Kata",
+      "athleteCount": 0,
+      "registrationCount": 0,
+      "teamCount": 0
+    },
+    {
+      "id": "FKAT9",
+      "name": "FKAT9",
+      "kind": "individual",
+      "discipline": "Kata",
+      "athleteCount": 0,
+      "registrationCount": 0,
+      "teamCount": 0
+    },
+    {
+      "id": "FKATOPEN1",
+      "name": "FKATOPEN1",
+      "kind": "individual",
+      "discipline": "Kata",
+      "athleteCount": 4,
+      "registrationCount": 4,
+      "teamCount": 0
+    },
+    {
+      "id": "FKATOPEN2",
+      "name": "FKATOPEN2",
+      "kind": "individual",
+      "discipline": "Kata",
+      "athleteCount": 1,
+      "registrationCount": 1,
+      "teamCount": 0
+    },
+    {
+      "id": "FKATOPEN3",
+      "name": "FKATOPEN3",
+      "kind": "individual",
+      "discipline": "Kata",
+      "athleteCount": 1,
+      "registrationCount": 1,
+      "teamCount": 0
+    },
+    {
+      "id": "FKATOPEN4",
+      "name": "FKATOPEN4",
+      "kind": "individual",
+      "discipline": "Kata",
+      "athleteCount": 0,
+      "registrationCount": 0,
+      "teamCount": 0
+    },
+    {
+      "id": "FKTEAM1",
+      "name": "FKTEAM1",
+      "kind": "team",
+      "discipline": "Kata pe echipe",
+      "athleteCount": 0,
+      "registrationCount": 0,
+      "teamCount": 0
+    },
+    {
+      "id": "FKTEAM2",
+      "name": "FKTEAM2",
+      "kind": "team",
+      "discipline": "Kata pe echipe",
+      "athleteCount": 0,
+      "registrationCount": 0,
+      "teamCount": 0
+    },
+    {
+      "id": "FKTEAM3",
+      "name": "FKTEAM3",
+      "kind": "team",
+      "discipline": "Kata pe echipe",
+      "athleteCount": 6,
+      "registrationCount": 6,
+      "teamCount": 2
+    },
+    {
+      "id": "FKTEAM4",
+      "name": "FKTEAM4",
+      "kind": "team",
+      "discipline": "Kata pe echipe",
+      "athleteCount": 6,
+      "registrationCount": 6,
+      "teamCount": 2
+    },
+    {
+      "id": "FKTEAM5",
+      "name": "FKTEAM5",
+      "kind": "team",
+      "discipline": "Kata pe echipe",
+      "athleteCount": 0,
+      "registrationCount": 0,
+      "teamCount": 0
+    },
+    {
+      "id": "FKTEAM6",
+      "name": "FKTEAM6",
+      "kind": "team",
+      "discipline": "Kata pe echipe",
+      "athleteCount": 0,
+      "registrationCount": 0,
+      "teamCount": 0
+    },
+    {
+      "id": "FKTEAM7",
+      "name": "FKTEAM7",
+      "kind": "team",
+      "discipline": "Kata pe echipe",
+      "athleteCount": 0,
+      "registrationCount": 0,
+      "teamCount": 0
+    },
+    {
+      "id": "FKU1",
+      "name": "FKU1",
+      "kind": "individual",
+      "discipline": "Kumite",
+      "athleteCount": 1,
+      "registrationCount": 1,
+      "teamCount": 0
+    },
+    {
+      "id": "FKU10",
+      "name": "FKU10",
+      "kind": "individual",
+      "discipline": "Kumite",
+      "athleteCount": 1,
+      "registrationCount": 1,
+      "teamCount": 0
+    },
+    {
+      "id": "FKU11",
+      "name": "FKU11",
+      "kind": "individual",
+      "discipline": "Kumite",
+      "athleteCount": 0,
+      "registrationCount": 0,
+      "teamCount": 0
+    },
+    {
+      "id": "FKU12",
+      "name": "FKU12",
+      "kind": "individual",
+      "discipline": "Kumite",
+      "athleteCount": 1,
+      "registrationCount": 1,
+      "teamCount": 0
+    },
+    {
+      "id": "FKU13",
+      "name": "FKU13",
+      "kind": "individual",
+      "discipline": "Kumite",
+      "athleteCount": 0,
+      "registrationCount": 0,
+      "teamCount": 0
+    },
+    {
+      "id": "FKU14",
+      "name": "FKU14",
+      "kind": "individual",
+      "discipline": "Kumite",
+      "athleteCount": 0,
+      "registrationCount": 0,
+      "teamCount": 0
+    },
+    {
+      "id": "FKU15",
+      "name": "FKU15",
+      "kind": "individual",
+      "discipline": "Kumite",
+      "athleteCount": 0,
+      "registrationCount": 0,
+      "teamCount": 0
+    },
+    {
+      "id": "FKU16",
+      "name": "FKU16",
+      "kind": "individual",
+      "discipline": "Kumite",
+      "athleteCount": 0,
+      "registrationCount": 0,
+      "teamCount": 0
+    },
+    {
+      "id": "FKU17",
+      "name": "FKU17",
+      "kind": "individual",
+      "discipline": "Kumite",
+      "athleteCount": 0,
+      "registrationCount": 0,
+      "teamCount": 0
+    },
+    {
+      "id": "FKU18",
+      "name": "FKU18",
+      "kind": "individual",
+      "discipline": "Kumite",
+      "athleteCount": 0,
+      "registrationCount": 0,
+      "teamCount": 0
+    },
+    {
+      "id": "FKU19",
+      "name": "FKU19",
+      "kind": "individual",
+      "discipline": "Kumite",
+      "athleteCount": 0,
+      "registrationCount": 0,
+      "teamCount": 0
+    },
+    {
+      "id": "FKU2",
+      "name": "FKU2",
+      "kind": "individual",
+      "discipline": "Kumite",
+      "athleteCount": 0,
+      "registrationCount": 0,
+      "teamCount": 0
+    },
+    {
+      "id": "FKU20",
+      "name": "FKU20",
+      "kind": "individual",
+      "discipline": "Kumite",
+      "athleteCount": 0,
+      "registrationCount": 0,
+      "teamCount": 0
+    },
+    {
+      "id": "FKU21",
+      "name": "FKU21",
+      "kind": "individual",
+      "discipline": "Kumite",
+      "athleteCount": 0,
+      "registrationCount": 0,
+      "teamCount": 0
+    },
+    {
+      "id": "FKU3",
+      "name": "FKU3",
+      "kind": "individual",
+      "discipline": "Kumite",
+      "athleteCount": 0,
+      "registrationCount": 0,
+      "teamCount": 0
+    },
+    {
+      "id": "FKU4",
+      "name": "FKU4",
+      "kind": "individual",
+      "discipline": "Kumite",
+      "athleteCount": 8,
+      "registrationCount": 8,
+      "teamCount": 0
+    },
+    {
+      "id": "FKU5",
+      "name": "FKU5",
+      "kind": "individual",
+      "discipline": "Kumite",
+      "athleteCount": 0,
+      "registrationCount": 0,
+      "teamCount": 0
+    },
+    {
+      "id": "FKU6",
+      "name": "FKU6",
+      "kind": "individual",
+      "discipline": "Kumite",
+      "athleteCount": 0,
+      "registrationCount": 0,
+      "teamCount": 0
+    },
+    {
+      "id": "FKU7",
+      "name": "FKU7",
+      "kind": "individual",
+      "discipline": "Kumite",
+      "athleteCount": 2,
+      "registrationCount": 2,
+      "teamCount": 0
+    },
+    {
+      "id": "FKU8",
+      "name": "FKU8",
+      "kind": "individual",
+      "discipline": "Kumite",
+      "athleteCount": 6,
+      "registrationCount": 6,
+      "teamCount": 0
+    },
+    {
+      "id": "FKU9",
+      "name": "FKU9",
+      "kind": "individual",
+      "discipline": "Kumite",
+      "athleteCount": 0,
+      "registrationCount": 0,
+      "teamCount": 0
+    },
+    {
+      "id": "FKUOPEN1",
+      "name": "FKUOPEN1",
+      "kind": "individual",
+      "discipline": "Kumite",
+      "athleteCount": 1,
+      "registrationCount": 1,
+      "teamCount": 0
+    },
+    {
+      "id": "FKUOPEN2",
+      "name": "FKUOPEN2",
+      "kind": "individual",
+      "discipline": "Kumite",
+      "athleteCount": 0,
+      "registrationCount": 0,
+      "teamCount": 0
+    },
+    {
+      "id": "FKUOPEN3",
+      "name": "FKUOPEN3",
+      "kind": "individual",
+      "discipline": "Kumite",
+      "athleteCount": 0,
+      "registrationCount": 0,
+      "teamCount": 0
+    },
+    {
+      "id": "FMM1",
+      "name": "FMM1",
+      "kind": "individual",
+      "athleteCount": 3,
+      "registrationCount": 3,
+      "teamCount": 0
+    },
+    {
+      "id": "FMM10",
+      "name": "FMM10",
+      "kind": "individual",
+      "athleteCount": 2,
+      "registrationCount": 2,
+      "teamCount": 0
+    },
+    {
+      "id": "FMM2",
+      "name": "FMM2",
+      "kind": "individual",
+      "athleteCount": 0,
+      "registrationCount": 0,
+      "teamCount": 0
+    },
+    {
+      "id": "FMM3",
+      "name": "FMM3",
+      "kind": "individual",
+      "athleteCount": 3,
+      "registrationCount": 3,
+      "teamCount": 0
+    },
+    {
+      "id": "FMM4",
+      "name": "FMM4",
+      "kind": "individual",
+      "athleteCount": 5,
+      "registrationCount": 5,
+      "teamCount": 0
+    },
+    {
+      "id": "FMM5",
+      "name": "FMM5",
+      "kind": "individual",
+      "athleteCount": 4,
+      "registrationCount": 4,
+      "teamCount": 0
+    },
+    {
+      "id": "FMM6",
+      "name": "FMM6",
+      "kind": "individual",
+      "athleteCount": 3,
+      "registrationCount": 3,
+      "teamCount": 0
+    },
+    {
+      "id": "FMM7",
+      "name": "FMM7",
+      "kind": "individual",
+      "athleteCount": 2,
+      "registrationCount": 2,
+      "teamCount": 0
+    },
+    {
+      "id": "FMM8",
+      "name": "FMM8",
+      "kind": "individual",
+      "athleteCount": 5,
+      "registrationCount": 5,
+      "teamCount": 0
+    },
+    {
+      "id": "FMM9",
+      "name": "FMM9",
+      "kind": "individual",
+      "athleteCount": 1,
+      "registrationCount": 1,
+      "teamCount": 0
+    },
+    {
+      "id": "FT1",
+      "name": "FT1",
+      "kind": "individual",
+      "athleteCount": 3,
+      "registrationCount": 3,
+      "teamCount": 0
+    },
+    {
+      "id": "FT10",
+      "name": "FT10",
+      "kind": "individual",
+      "athleteCount": 2,
+      "registrationCount": 2,
+      "teamCount": 0
+    },
+    {
+      "id": "FT2",
+      "name": "FT2",
+      "kind": "individual",
+      "athleteCount": 0,
+      "registrationCount": 0,
+      "teamCount": 0
+    },
+    {
+      "id": "FT3",
+      "name": "FT3",
+      "kind": "individual",
+      "athleteCount": 4,
+      "registrationCount": 4,
+      "teamCount": 0
+    },
+    {
+      "id": "FT4",
+      "name": "FT4",
+      "kind": "individual",
+      "athleteCount": 5,
+      "registrationCount": 5,
+      "teamCount": 0
+    },
+    {
+      "id": "FT5",
+      "name": "FT5",
+      "kind": "individual",
+      "athleteCount": 4,
+      "registrationCount": 4,
+      "teamCount": 0
+    },
+    {
+      "id": "FT6",
+      "name": "FT6",
+      "kind": "individual",
+      "athleteCount": 2,
+      "registrationCount": 2,
+      "teamCount": 0
+    },
+    {
+      "id": "FT7",
+      "name": "FT7",
+      "kind": "individual",
+      "athleteCount": 3,
+      "registrationCount": 3,
+      "teamCount": 0
+    },
+    {
+      "id": "FT8",
+      "name": "FT8",
+      "kind": "individual",
+      "athleteCount": 3,
+      "registrationCount": 3,
+      "teamCount": 0
+    },
+    {
+      "id": "FT9",
+      "name": "FT9",
+      "kind": "individual",
+      "athleteCount": 1,
+      "registrationCount": 1,
+      "teamCount": 0
+    },
+    {
+      "id": "MKAT1",
+      "name": "MKAT1",
+      "kind": "individual",
+      "discipline": "Kata",
+      "athleteCount": 0,
+      "registrationCount": 0,
+      "teamCount": 0
+    },
+    {
+      "id": "MKAT10",
+      "name": "MKAT10",
+      "kind": "individual",
+      "discipline": "Kata",
+      "athleteCount": 2,
+      "registrationCount": 2,
+      "teamCount": 0
+    },
+    {
+      "id": "MKAT11",
+      "name": "MKAT11",
+      "kind": "individual",
+      "discipline": "Kata",
+      "athleteCount": 7,
+      "registrationCount": 7,
+      "teamCount": 0
+    },
+    {
+      "id": "MKAT12",
+      "name": "MKAT12",
+      "kind": "individual",
+      "discipline": "Kata",
+      "athleteCount": 4,
+      "registrationCount": 4,
+      "teamCount": 0
+    },
+    {
+      "id": "MKAT13",
+      "name": "MKAT13",
+      "kind": "individual",
+      "discipline": "Kata",
+      "athleteCount": 0,
+      "registrationCount": 0,
+      "teamCount": 0
+    },
+    {
+      "id": "MKAT14",
+      "name": "MKAT14",
+      "kind": "individual",
+      "discipline": "Kata",
+      "athleteCount": 3,
+      "registrationCount": 3,
+      "teamCount": 0
+    },
+    {
+      "id": "MKAT15",
+      "name": "MKAT15",
+      "kind": "individual",
+      "discipline": "Kata",
+      "athleteCount": 2,
+      "registrationCount": 2,
+      "teamCount": 0
+    },
+    {
+      "id": "MKAT16",
+      "name": "MKAT16",
+      "kind": "individual",
+      "discipline": "Kata",
+      "athleteCount": 8,
+      "registrationCount": 8,
+      "teamCount": 0
+    },
+    {
+      "id": "MKAT17",
+      "name": "MKAT17",
+      "kind": "individual",
+      "discipline": "Kata",
+      "athleteCount": 1,
+      "registrationCount": 1,
+      "teamCount": 0
+    },
+    {
+      "id": "MKAT18",
+      "name": "MKAT18",
+      "kind": "individual",
+      "discipline": "Kata",
+      "athleteCount": 2,
+      "registrationCount": 2,
+      "teamCount": 0
+    },
+    {
+      "id": "MKAT19",
+      "name": "MKAT19",
+      "kind": "individual",
+      "discipline": "Kata",
+      "athleteCount": 1,
+      "registrationCount": 1,
+      "teamCount": 0
+    },
+    {
+      "id": "MKAT2",
+      "name": "MKAT2",
+      "kind": "individual",
+      "discipline": "Kata",
+      "athleteCount": 0,
+      "registrationCount": 0,
+      "teamCount": 0
+    },
+    {
+      "id": "MKAT20",
+      "name": "MKAT20",
+      "kind": "individual",
+      "discipline": "Kata",
+      "athleteCount": 0,
+      "registrationCount": 0,
+      "teamCount": 0
+    },
+    {
+      "id": "MKAT21",
+      "name": "MKAT21",
+      "kind": "individual",
+      "discipline": "Kata",
+      "athleteCount": 1,
+      "registrationCount": 1,
+      "teamCount": 0
+    },
+    {
+      "id": "MKAT22",
+      "name": "MKAT22",
+      "kind": "individual",
+      "discipline": "Kata",
+      "athleteCount": 1,
+      "registrationCount": 1,
+      "teamCount": 0
+    },
+    {
+      "id": "MKAT23",
+      "name": "MKAT23",
+      "kind": "individual",
+      "discipline": "Kata",
+      "athleteCount": 0,
+      "registrationCount": 0,
+      "teamCount": 0
+    },
+    {
+      "id": "MKAT24",
+      "name": "MKAT24",
+      "kind": "individual",
+      "discipline": "Kata",
+      "athleteCount": 0,
+      "registrationCount": 0,
+      "teamCount": 0
+    },
+    {
+      "id": "MKAT25",
+      "name": "MKAT25",
+      "kind": "individual",
+      "discipline": "Kata",
+      "athleteCount": 0,
+      "registrationCount": 0,
+      "teamCount": 0
+    },
+    {
+      "id": "MKAT3",
+      "name": "MKAT3",
+      "kind": "individual",
+      "discipline": "Kata",
+      "athleteCount": 9,
+      "registrationCount": 9,
+      "teamCount": 0
+    },
+    {
+      "id": "MKAT4",
+      "name": "MKAT4",
+      "kind": "individual",
+      "discipline": "Kata",
+      "athleteCount": 1,
+      "registrationCount": 1,
+      "teamCount": 0
+    },
+    {
+      "id": "MKAT5",
+      "name": "MKAT5",
+      "kind": "individual",
+      "discipline": "Kata",
+      "athleteCount": 0,
+      "registrationCount": 0,
+      "teamCount": 0
+    },
+    {
+      "id": "MKAT6",
+      "name": "MKAT6",
+      "kind": "individual",
+      "discipline": "Kata",
+      "athleteCount": 1,
+      "registrationCount": 1,
+      "teamCount": 0
+    },
+    {
+      "id": "MKAT7",
+      "name": "MKAT7",
+      "kind": "individual",
+      "discipline": "Kata",
+      "athleteCount": 5,
+      "registrationCount": 5,
+      "teamCount": 0
+    },
+    {
+      "id": "MKAT8",
+      "name": "MKAT8",
+      "kind": "individual",
+      "discipline": "Kata",
+      "athleteCount": 0,
+      "registrationCount": 0,
+      "teamCount": 0
+    },
+    {
+      "id": "MKAT9",
+      "name": "MKAT9",
+      "kind": "individual",
+      "discipline": "Kata",
+      "athleteCount": 0,
+      "registrationCount": 0,
+      "teamCount": 0
+    },
+    {
+      "id": "MKATOPEN1",
+      "name": "MKATOPEN1",
+      "kind": "individual",
+      "discipline": "Kata",
+      "athleteCount": 5,
+      "registrationCount": 5,
+      "teamCount": 0
+    },
+    {
+      "id": "MKATOPEN2",
+      "name": "MKATOPEN2",
+      "kind": "individual",
+      "discipline": "Kata",
+      "athleteCount": 3,
+      "registrationCount": 3,
+      "teamCount": 0
+    },
+    {
+      "id": "MKATOPEN3",
+      "name": "MKATOPEN3",
+      "kind": "individual",
+      "discipline": "Kata",
+      "athleteCount": 1,
+      "registrationCount": 1,
+      "teamCount": 0
+    },
+    {
+      "id": "MKATOPEN4",
+      "name": "MKATOPEN4",
+      "kind": "individual",
+      "discipline": "Kata",
+      "athleteCount": 0,
+      "registrationCount": 0,
+      "teamCount": 0
+    },
+    {
+      "id": "MKTEAM1",
+      "name": "MKTEAM1",
+      "kind": "team",
+      "discipline": "Kata pe echipe",
+      "athleteCount": 3,
+      "registrationCount": 3,
+      "teamCount": 1
+    },
+    {
+      "id": "MKTEAM2",
+      "name": "MKTEAM2",
+      "kind": "team",
+      "discipline": "Kata pe echipe",
+      "athleteCount": 3,
+      "registrationCount": 3,
+      "teamCount": 1
+    },
+    {
+      "id": "MKTEAM3",
+      "name": "MKTEAM3",
+      "kind": "team",
+      "discipline": "Kata pe echipe",
+      "athleteCount": 9,
+      "registrationCount": 9,
+      "teamCount": 3
+    },
+    {
+      "id": "MKTEAM4",
+      "name": "MKTEAM4",
+      "kind": "team",
+      "discipline": "Kata pe echipe",
+      "athleteCount": 3,
+      "registrationCount": 3,
+      "teamCount": 1
+    },
+    {
+      "id": "MKTEAM5",
+      "name": "MKTEAM5",
+      "kind": "team",
+      "discipline": "Kata pe echipe",
+      "athleteCount": 0,
+      "registrationCount": 0,
+      "teamCount": 0
+    },
+    {
+      "id": "MKTEAM6",
+      "name": "MKTEAM6",
+      "kind": "team",
+      "discipline": "Kata pe echipe",
+      "athleteCount": 0,
+      "registrationCount": 0,
+      "teamCount": 0
+    },
+    {
+      "id": "MKTEAM7",
+      "name": "MKTEAM7",
+      "kind": "team",
+      "discipline": "Kata pe echipe",
+      "athleteCount": 3,
+      "registrationCount": 3,
+      "teamCount": 1
+    },
+    {
+      "id": "MKU1",
+      "name": "MKU1",
+      "kind": "individual",
+      "discipline": "Kumite",
+      "athleteCount": 5,
+      "registrationCount": 5,
+      "teamCount": 0
+    },
+    {
+      "id": "MKU10",
+      "name": "MKU10",
+      "kind": "individual",
+      "discipline": "Kumite",
+      "athleteCount": 1,
+      "registrationCount": 1,
+      "teamCount": 0
+    },
+    {
+      "id": "MKU11",
+      "name": "MKU11",
+      "kind": "individual",
+      "discipline": "Kumite",
+      "athleteCount": 1,
+      "registrationCount": 1,
+      "teamCount": 0
+    },
+    {
+      "id": "MKU12",
+      "name": "MKU12",
+      "kind": "individual",
+      "discipline": "Kumite",
+      "athleteCount": 2,
+      "registrationCount": 2,
+      "teamCount": 0
+    },
+    {
+      "id": "MKU13",
+      "name": "MKU13",
+      "kind": "individual",
+      "discipline": "Kumite",
+      "athleteCount": 0,
+      "registrationCount": 0,
+      "teamCount": 0
+    },
+    {
+      "id": "MKU14",
+      "name": "MKU14",
+      "kind": "individual",
+      "discipline": "Kumite",
+      "athleteCount": 0,
+      "registrationCount": 0,
+      "teamCount": 0
+    },
+    {
+      "id": "MKU15",
+      "name": "MKU15",
+      "kind": "individual",
+      "discipline": "Kumite",
+      "athleteCount": 0,
+      "registrationCount": 0,
+      "teamCount": 0
+    },
+    {
+      "id": "MKU16",
+      "name": "MKU16",
+      "kind": "individual",
+      "discipline": "Kumite",
+      "athleteCount": 4,
+      "registrationCount": 4,
+      "teamCount": 0
+    },
+    {
+      "id": "MKU17",
+      "name": "MKU17",
+      "kind": "individual",
+      "discipline": "Kumite",
+      "athleteCount": 1,
+      "registrationCount": 1,
+      "teamCount": 0
+    },
+    {
+      "id": "MKU18",
+      "name": "MKU18",
+      "kind": "individual",
+      "discipline": "Kumite",
+      "athleteCount": 0,
+      "registrationCount": 0,
+      "teamCount": 0
+    },
+    {
+      "id": "MKU19",
+      "name": "MKU19",
+      "kind": "individual",
+      "discipline": "Kumite",
+      "athleteCount": 0,
+      "registrationCount": 0,
+      "teamCount": 0
+    },
+    {
+      "id": "MKU2",
+      "name": "MKU2",
+      "kind": "individual",
+      "discipline": "Kumite",
+      "athleteCount": 0,
+      "registrationCount": 0,
+      "teamCount": 0
+    },
+    {
+      "id": "MKU20",
+      "name": "MKU20",
+      "kind": "individual",
+      "discipline": "Kumite",
+      "athleteCount": 0,
+      "registrationCount": 0,
+      "teamCount": 0
+    },
+    {
+      "id": "MKU21",
+      "name": "MKU21",
+      "kind": "individual",
+      "discipline": "Kumite",
+      "athleteCount": 0,
+      "registrationCount": 0,
+      "teamCount": 0
+    },
+    {
+      "id": "MKU3",
+      "name": "MKU3",
+      "kind": "individual",
+      "discipline": "Kumite",
+      "athleteCount": 0,
+      "registrationCount": 0,
+      "teamCount": 0
+    },
+    {
+      "id": "MKU4",
+      "name": "MKU4",
+      "kind": "individual",
+      "discipline": "Kumite",
+      "athleteCount": 6,
+      "registrationCount": 6,
+      "teamCount": 0
+    },
+    {
+      "id": "MKU5",
+      "name": "MKU5",
+      "kind": "individual",
+      "discipline": "Kumite",
+      "athleteCount": 2,
+      "registrationCount": 2,
+      "teamCount": 0
+    },
+    {
+      "id": "MKU6",
+      "name": "MKU6",
+      "kind": "individual",
+      "discipline": "Kumite",
+      "athleteCount": 0,
+      "registrationCount": 0,
+      "teamCount": 0
+    },
+    {
+      "id": "MKU7",
+      "name": "MKU7",
+      "kind": "individual",
+      "discipline": "Kumite",
+      "athleteCount": 2,
+      "registrationCount": 2,
+      "teamCount": 0
+    },
+    {
+      "id": "MKU8",
+      "name": "MKU8",
+      "kind": "individual",
+      "discipline": "Kumite",
+      "athleteCount": 11,
+      "registrationCount": 11,
+      "teamCount": 0
+    },
+    {
+      "id": "MKU9",
+      "name": "MKU9",
+      "kind": "individual",
+      "discipline": "Kumite",
+      "athleteCount": 1,
+      "registrationCount": 1,
+      "teamCount": 0
+    },
+    {
+      "id": "MKUOPEN1",
+      "name": "MKUOPEN1",
+      "kind": "individual",
+      "discipline": "Kumite",
+      "athleteCount": 4,
+      "registrationCount": 4,
+      "teamCount": 0
+    },
+    {
+      "id": "MKUOPEN2",
+      "name": "MKUOPEN2",
+      "kind": "individual",
+      "discipline": "Kumite",
+      "athleteCount": 5,
+      "registrationCount": 5,
+      "teamCount": 0
+    },
+    {
+      "id": "MKUOPEN3",
+      "name": "MKUOPEN3",
+      "kind": "individual",
+      "discipline": "Kumite",
+      "athleteCount": 0,
+      "registrationCount": 0,
+      "teamCount": 0
+    },
+    {
+      "id": "MMM1",
+      "name": "MMM1",
+      "kind": "individual",
+      "athleteCount": 0,
+      "registrationCount": 0,
+      "teamCount": 0
+    },
+    {
+      "id": "MMM10",
+      "name": "MMM10",
+      "kind": "individual",
+      "athleteCount": 0,
+      "registrationCount": 0,
+      "teamCount": 0
+    },
+    {
+      "id": "MMM2",
+      "name": "MMM2",
+      "kind": "individual",
+      "athleteCount": 0,
+      "registrationCount": 0,
+      "teamCount": 0
+    },
+    {
+      "id": "MMM3",
+      "name": "MMM3",
+      "kind": "individual",
+      "athleteCount": 13,
+      "registrationCount": 13,
+      "teamCount": 0
+    },
+    {
+      "id": "MMM4",
+      "name": "MMM4",
+      "kind": "individual",
+      "athleteCount": 2,
+      "registrationCount": 2,
+      "teamCount": 0
+    },
+    {
+      "id": "MMM5",
+      "name": "MMM5",
+      "kind": "individual",
+      "athleteCount": 2,
+      "registrationCount": 2,
+      "teamCount": 0
+    },
+    {
+      "id": "MMM6",
+      "name": "MMM6",
+      "kind": "individual",
+      "athleteCount": 4,
+      "registrationCount": 4,
+      "teamCount": 0
+    },
+    {
+      "id": "MMM7",
+      "name": "MMM7",
+      "kind": "individual",
+      "athleteCount": 2,
+      "registrationCount": 2,
+      "teamCount": 0
+    },
+    {
+      "id": "MMM8",
+      "name": "MMM8",
+      "kind": "individual",
+      "athleteCount": 1,
+      "registrationCount": 1,
+      "teamCount": 0
+    },
+    {
+      "id": "MMM9",
+      "name": "MMM9",
+      "kind": "individual",
+      "athleteCount": 2,
+      "registrationCount": 2,
+      "teamCount": 0
+    },
+    {
+      "id": "MT1",
+      "name": "MT1",
+      "kind": "individual",
+      "athleteCount": 1,
+      "registrationCount": 1,
+      "teamCount": 0
+    },
+    {
+      "id": "MT10",
+      "name": "MT10",
+      "kind": "individual",
+      "athleteCount": 0,
+      "registrationCount": 0,
+      "teamCount": 0
+    },
+    {
+      "id": "MT2",
+      "name": "MT2",
+      "kind": "individual",
+      "athleteCount": 0,
+      "registrationCount": 0,
+      "teamCount": 0
+    },
+    {
+      "id": "MT3",
+      "name": "MT3",
+      "kind": "individual",
+      "athleteCount": 13,
+      "registrationCount": 13,
+      "teamCount": 0
+    },
+    {
+      "id": "MT4",
+      "name": "MT4",
+      "kind": "individual",
+      "athleteCount": 2,
+      "registrationCount": 2,
+      "teamCount": 0
+    },
+    {
+      "id": "MT5",
+      "name": "MT5",
+      "kind": "individual",
+      "athleteCount": 3,
+      "registrationCount": 3,
+      "teamCount": 0
+    },
+    {
+      "id": "MT6",
+      "name": "MT6",
+      "kind": "individual",
+      "athleteCount": 3,
+      "registrationCount": 3,
+      "teamCount": 0
+    },
+    {
+      "id": "MT7",
+      "name": "MT7",
+      "kind": "individual",
+      "athleteCount": 2,
+      "registrationCount": 2,
+      "teamCount": 0
+    },
+    {
+      "id": "MT8",
+      "name": "MT8",
+      "kind": "individual",
+      "athleteCount": 1,
+      "registrationCount": 1,
+      "teamCount": 0
+    },
+    {
+      "id": "MT9",
+      "name": "MT9",
+      "kind": "individual",
+      "athleteCount": 3,
+      "registrationCount": 3,
+      "teamCount": 0
+    }
+  ]
 }
