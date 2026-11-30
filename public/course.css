@@ -1,0 +1,86 @@
+.score-view { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+.course-arena {
+  display: grid;
+  flex: 1;
+  align-content: center;
+  justify-items: center;
+  gap: clamp(12px, 3vh, 40px);
+  min-height: 0;
+  padding: clamp(16px, 3vw, 48px);
+  border-top: 1px solid #344055;
+  background: radial-gradient(ellipse at 50% 48%, #26344f, transparent 68%), #101621;
+  text-align: center;
+}
+.course-athlete { max-width: 100%; }
+.course-athlete h1 {
+  color: #eff3f9;
+  font-size: clamp(2rem, min(5.6vw, 9vh), 6.4rem);
+  line-height: .98;
+  white-space: normal;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.course-athlete p { margin: 6px 0 0; color: #ced9eb; font-size: clamp(1rem, 1.55vw, 1.6rem); }
+.course-athlete p:empty { display: none; }
+.course-clock { display: grid; justify-items: center; width: 100%; }
+#course-timer {
+  color: #f3f6fe;
+  font: 700 clamp(3.5rem, min(19vw, 27vh), 20rem)/.93 'Barlow Condensed', sans-serif;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.is-adding-penalties #course-timer { color: #ffcf80; }
+.course-penalty { min-height: 1.4em; margin: .35em 0 0; color: #ffcf80; font-size: clamp(.9rem, 2vw, 2.25rem); font-weight: 700; }
+.course-controls { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; }
+.course-save { display: flex; align-items: center; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.course-save label { font-weight: 750; }
+.course-save label small { display: block; color: #ffcf80; font-weight: 650; line-height: 1.15; }
+.course-save input {
+  width: 5em;
+  min-height: 40px;
+  padding: 6px 8px;
+  border: 1px solid #536078;
+  border-radius: 6px;
+  color: #eff3f9;
+  background: #171f2e;
+  text-align: center;
+}
+.score-page :is(#course-toggle, #course-finish, #course-start-next):enabled {
+  background: #ffcf80;
+  color: #20190f;
+  border-color: #ffcf80;
+  font-weight: 750;
+}
+.course-next .next-entrant { flex: 1; --corner: #ffcf80; --wash: #352b24; }
+#course-next-message { flex: 1; margin: 0; }
+#course-show-podium { flex-shrink: 0; margin-inline-start: auto; }
+.podium-time { color: #ffdf9a; font: 700 clamp(1.15rem, 2.2vw, 2.65rem)/1 'Barlow Condensed', sans-serif; }
+.course-list-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 68px; border-bottom: 1px solid var(--line); }
+.course-list { padding-block: 36px; }
+.course-list-heading { display: flex; justify-content: space-between; align-items: end; gap: 16px; }
+.course-list-heading h1 { color: var(--ink); font-size: clamp(2.8rem, 7vw, 5.5rem); white-space: normal; }
+.course-list-heading p { margin: 10px 0 0; color: var(--muted); font-weight: 700; }
+#list-status { color: var(--muted); }
+.course-table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.course-table-wrap table { width: 100%; border-collapse: collapse; }
+.course-table-wrap :is(th, td) { padding: 12px 16px; border-bottom: 1px solid var(--line); text-align: left; font-variant-numeric: tabular-nums; }
+.course-table-wrap th { white-space: nowrap; color: var(--muted); font-size: .85rem; }
+.course-table-wrap td small { display: block; color: var(--muted); }
+.course-table-wrap td:not(:nth-child(2)) { white-space: nowrap; }
+.course-table-wrap tr:last-child td { border-bottom: 0; }
+.course-total { color: var(--male); font-weight: 800; }
+.course-list button { padding: 8px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface-2); color: var(--ink); font-weight: 700; }
+#course-continue { color: var(--primary-text); background: var(--ink); }
+@media (max-width: 700px) {
+  .course-list, .course-list-header { padding-inline: 14px; }
+  .course-list-heading { align-items: start; flex-direction: column; }
+  .course-table-wrap :is(th, td) { padding: 8px 10px; }
+  .course-arena { gap: 14px; }
+  .course-next { flex-wrap: wrap; }
+  .podium-time { grid-column: 2; }
+  .podium-place:has(.podium-time) .podium-medal { grid-row: 1 / span 4; }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .course-arena { gap: 7px; padding: 8px; }
+  .course-penalty { margin-top: 2px; }
+}

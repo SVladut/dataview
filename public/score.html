@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ro" data-theme="dark">
+  <head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0b0e14">
+    <title>Meci · VictoryCup</title>
+    <meta name="description" content="Scor, penalizări și cronometru pentru meciul curent VictoryCup.">
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="./styles.css?v=10"><link rel="stylesheet" href="./score.css?v=18">
+    <link rel="stylesheet" href="./podium.css?v=4">
+    <link rel="stylesheet" href="./course.css?v=2">
+    <script>document.documentElement.dataset.view=new URLSearchParams(location.search).get('view')==='public'?'public':'operator'</script>
+    <script src="./score.js?v=23" type="module"></script>
+  </head>
+  <body class="score-page">
+    <div id="match-view" class="score-view">
+    <header class="score-header">
+      <a id="back-bracket" href="./#categories" data-operator>Înapoi la bracket</a>
+      <div class="score-heading"><strong id="score-category">Se încarcă meciul…</strong><span id="score-round"></span></div>
+      <button type="button" data-diploma-settings data-operator>Diplome PDF</button>
+      <button id="open-public" type="button" data-operator>Deschide ecranul public</button>
+      <button id="score-fullscreen" type="button">Ecran complet</button>
+    </header>
+    <p id="score-message" class="score-message" role="status" aria-live="polite">Se încarcă meciul…</p>
+    <main id="score-arena" class="score-arena" aria-busy="true">
+      <section id="fighter-red" class="fighter fighter-red" aria-label="AKA, Roșu">
+        <span class="fighter-color">AKA · ROȘU</span>
+        <h1 id="name-red">—</h1><p class="fighter-club" id="club-red"></p><p class="fighter-members" id="members-red"></p>
+        <div id="points-red" class="points" aria-label="Scor roșu">0</div>
+        <div class="point-controls" data-operator><button type="button" data-side="red" data-score="1" aria-label="Adaugă un punct pentru roșu">+1</button><button type="button" data-side="red" data-score="-1" aria-label="Scade un punct pentru roșu">−1</button></div>
+        <div class="penalty-grid" id="penalties-red" aria-label="Penalizări roșu"></div>
+        <button class="confirm-winner" type="button" data-finish="red" data-operator>Confirmă câștigător AKA</button>
+      </section>
+      <section class="score-center" aria-label="Cronometru și comenzi">
+        <span class="clock-caption">TIMP RĂMAS</span>
+        <div id="match-timer" class="match-timer" role="timer" aria-label="Timp rămas">01:00</div>
+        <p id="timer-state" class="timer-state">Pregătit</p>
+        <div class="clock-controls" data-operator>
+          <label for="duration">Durata meciului</label>
+          <select id="duration"><option value="60">1 minut</option><option value="90">1 min 30 sec</option><option value="120">2 minute</option></select>
+          <button id="toggle-clock" type="button">Start cronometru</button>
+          <div class="adjust-clock"><button id="minus-time" type="button" aria-label="Scade o secundă">−1 s</button><button id="plus-time" type="button" aria-label="Adaugă o secundă">+1 s</button></div>
+          <button id="reset-match" type="button">Resetează meciul</button>
+        </div>
+        <strong class="score-wordmark">VICTORYCUP.</strong>
+        <p class="hdmi-help" data-operator>Mută fereastra pentru public pe ecranul HDMI și activează „Ecran complet”.</p>
+      </section>
+      <section id="fighter-blue" class="fighter fighter-blue" aria-label="AO, Albastru">
+        <span class="fighter-color">AO · ALBASTRU</span>
+        <h1 id="name-blue">—</h1><p class="fighter-club" id="club-blue"></p><p class="fighter-members" id="members-blue"></p>
+        <div id="points-blue" class="points" aria-label="Scor albastru">0</div>
+        <div class="point-controls" data-operator><button type="button" data-side="blue" data-score="1" aria-label="Adaugă un punct pentru albastru">+1</button><button type="button" data-side="blue" data-score="-1" aria-label="Scade un punct pentru albastru">−1</button></div>
+        <div class="penalty-grid" id="penalties-blue" aria-label="Penalizări albastru"></div>
+        <button class="confirm-winner" type="button" data-finish="blue" data-operator>Confirmă câștigător AO</button>
+      </section>
+    </main>
+    <section class="score-next" aria-labelledby="next-title" aria-live="polite">
+      <div class="next-heading">
+        <strong id="next-title">Urmează</strong>
+        <span id="next-round">În aceeași categorie</span>
+      </div>
+      <div id="next-pair" class="next-pair" hidden>
+        <div class="next-entrant next-red">
+          <span class="next-side">AKA</span>
+          <div><strong id="next-red"></strong><span class="next-club" id="next-red-club"></span></div>
+        </div>
+        <div class="next-entrant next-blue">
+          <span class="next-side">AO</span>
+          <div><strong id="next-blue"></strong><span class="next-club" id="next-blue-club"></span></div>
+        </div>
+      </div>
+      <p id="next-message">Se stabilesc participanții următorului meci.</p>
+      <button id="start-next" type="button" data-operator disabled>Start meciul următor</button>
+      <button id="show-podium" type="button" hidden>Vezi podiumul</button>
+    </section>
+    </div>
+    <div id="course-view" class="score-view" hidden>
+      <header class="score-header">
+        <a id="back-course" href="./#categories" data-operator>Înapoi la lista de start</a>
+        <div class="score-heading"><strong id="course-category">Traseu</strong><span id="course-progress"></span></div>
+        <button type="button" data-diploma-settings data-operator>Diplome PDF</button>
+        <button id="course-open-public" type="button" data-operator>Deschide ecranul public</button>
+        <button id="course-fullscreen" type="button">Ecran complet</button>
+      </header>
+      <p id="course-message" class="score-message" role="status" aria-live="polite"></p>
+      <main id="course-arena" class="course-arena">
+        <div class="course-athlete">
+          <h1 id="course-athlete">—</h1>
+          <p id="course-club"></p>
+        </div>
+        <div class="course-clock">
+          <span id="course-caption" class="clock-caption">Timp cronometrat</span>
+          <div id="course-timer" role="timer" aria-labelledby="course-caption">00:00,00</div>
+          <p id="course-penalty" class="course-penalty"></p>
+        </div>
+        <div id="course-controls" class="course-controls" data-operator>
+          <button id="course-toggle" type="button" aria-keyshortcuts="Space" title="Scurtătură · Space">Pornește · Space</button>
+          <form id="course-save" class="course-save">
+            <label for="course-mistakes">Greșeli <small>+3 s fiecare</small></label>
+            <input id="course-mistakes" type="number" inputmode="numeric" min="0" max="999" step="1" required value="0">
+            <button id="course-finish" type="submit">Salvează timpul</button>
+          </form>
+          <button id="course-reset" type="button">Resetează timpul</button>
+        </div>
+      </main>
+      <section class="score-next course-next" aria-labelledby="course-next-title">
+        <div class="next-heading"><strong id="course-next-title">Se pregătește</strong></div>
+        <div class="next-entrant" id="course-next-athlete">
+          <div><strong id="course-next-name"></strong><span id="course-next-club" class="next-club"></span></div>
+        </div>
+        <p id="course-next-message"></p>
+        <button id="course-start-next" type="button" data-operator hidden>Următorul sportiv</button>
+        <button id="course-show-podium" type="button" hidden>Vezi podiumul</button>
+      </section>
+    </div>
+    <dialog id="diploma-settings" class="diploma-settings" aria-labelledby="diploma-title" data-operator>
+      <form method="dialog" class="diploma-heading">
+        <h2 id="diploma-title">Diplome PDF</h2>
+        <button type="submit">Închide</button>
+      </form>
+      <p id="diploma-status" role="status"></p>
+      <button id="diploma-folder" type="button">Alege folderul pentru REZULTATE</button>
+      <ul id="diploma-files" aria-label="Diplome generate"></ul>
+    </dialog>
+    <dialog id="podium" class="podium" aria-labelledby="podium-title">
+      <div class="podium-stage">
+        <div class="podium-masthead">
+          <span class="brand podium-brand"><img src="./favicon.svg" alt="">VICTORY<span>CUP</span><i aria-hidden="true">.</i></span>
+          <form method="dialog" class="podium-actions"><button type="submit" aria-label="Închide podiumul" title="Închide podiumul">×</button></form>
+        </div>
+        <header class="podium-heading">
+          <h2 id="podium-title" tabindex="-1" autofocus>Podium</h2>
+          <p id="podium-category"></p>
+        </header>
+        <ol id="podium-places" class="podium-places"></ol>
+      </div>
+    </dialog>
+    <template id="podium-medal">
+      <svg class="podium-medal" viewBox="0 0 120 124" aria-hidden="true" focusable="false">
+        <path class="medal-ribbons" d="m35 75 21 9-15 32-7-12-14 3zm50 0 15 32-14-3-7 12-15-32z"/>
+        <circle class="medal-edge" cx="60" cy="53" r="45"/>
+        <circle class="medal-bezel" cx="60" cy="53" r="40"/>
+        <circle class="medal-dial" cx="60" cy="53" r="36"/>
+        <path fill="currentColor" d="m60 22 1.6 4.4 4.7.1-3.8 2.8 1.4 4.4-3.9-2.6-3.9 2.6 1.4-4.4-3.8-2.8 4.7-.1z"/>
+        <text x="60" y="71" text-anchor="middle"></text>
+      </svg>
+    </template>
+    <noscript><p>Activează JavaScript pentru a afișa meciul.</p></noscript>
+  </body>
+</html>

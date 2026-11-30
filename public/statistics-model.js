@@ -1,4 +1,4 @@
-import { buildCompetition, searchKey } from './model.js?v=8';
+import { buildCompetition, searchKey } from './model.js?v=16';
 
 export function buildClubStatistics(data) {
   const competition = buildCompetition(data);
@@ -18,7 +18,7 @@ export function buildClubStatistics(data) {
     const club = ensureClub(athlete.club);
     const entries = [...athlete.categoryIds].map(id => categories.get(id)).sort((a, b) => collator.compare(a.name, b.name));
     club.athletes.push({ ...athlete, categories: entries, registrationCount: entries.length,
-      search: searchKey([athlete.name, ...entries.flatMap(category => [category.name, ...category.facets.labels])].join(' ')) });
+      search: searchKey([athlete.name, ...entries.flatMap(category => [category.name, category.fullName, ...category.facets.labels])].join(' ')) });
     club.registrationCount += entries.length;
   }
   const billing = data.billing;

@@ -1,6 +1,6 @@
 import './theme.js?v=8';
-import { searchKey } from './model.js?v=8';
-import { buildClubStatistics, filterClubs } from './statistics-model.js?v=8';
+import { athleteDisplayName, searchKey } from './model.js?v=16';
+import { buildClubStatistics, filterClubs } from './statistics-model.js?v=10';
 
 const list = document.querySelector('#club-list');
 const search = document.querySelector('#club-search');
@@ -42,10 +42,10 @@ function clubContent(club) {
   for (const text of ['Nr.', 'Sportiv', 'Probe înscrise', 'Categorii']) { const cell = node('th', '', text); cell.scope = 'col'; heading.append(cell); }
   head.append(heading); table.append(head); const body = node('tbody');
   athletes.forEach((athlete, index) => {
-    const row = node('tr'); row.append(node('td', '', index + 1), node('td', 'club-athlete-name', athlete.name), node('td', 'entry-number', athlete.registrationCount));
+    const row = node('tr'); row.append(node('td', '', index + 1), node('td', 'club-athlete-name', athleteDisplayName(athlete.name)), node('td', 'entry-number', athlete.registrationCount));
     const cell = node('td'); const categories = node('div', 'athlete-categories');
     for (const category of athlete.categories) {
-      const link = node('a', 'category-link', `${category.name} · ${category.facets.labels[0]}`);
+      const link = node('a', 'category-link', `${category.name} · ${category.fullName}`);
       link.href = `./?q=${encodeURIComponent(category.name)}&scope=category#categories`;
       link.dataset.gender = category.facets.gender; categories.append(link);
     }

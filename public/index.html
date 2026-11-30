@@ -7,11 +7,19 @@
     <meta name="description" content="VictoryCup, ediția de iarnă. Explorează categoriile competiției de karate și sportivii înscriși.">
     <title>VictoryCup · Ediția de iarnă</title>
     <script>try{document.documentElement.dataset.theme=localStorage.getItem('victorycup-theme')==='light'?'light':'dark'}catch{}</script>
+    <script>
+      if (!location.search && !location.hash) {
+        document.documentElement.classList.add('game-stats-loading');
+        setTimeout(() => document.documentElement.classList.remove('game-stats-loading'), 1500);
+      }
+    </script>
     <link rel="icon" href="./favicon.svg" type="image/svg+xml">
     <link rel="preload" href="./fonts/Manrope.ttf" as="font" type="font/ttf" crossorigin>
     <link rel="preload" href="./fonts/BarlowCondensed-Bold.ttf" as="font" type="font/ttf" crossorigin>
-    <link rel="stylesheet" href="./styles.css?v=8">
-    <script src="./app.js?v=8" type="module"></script>
+    <link rel="stylesheet" href="./styles.css?v=10">
+    <link rel="stylesheet" href="./game-stats.css?v=6">
+    <script src="./game-stats.js?v=4" type="module"></script>
+    <script src="./app.js?v=18" type="module"></script>
   </head>
   <body>
     <a class="skip-link" href="#categories">Mergi la categorii</a>
@@ -29,9 +37,9 @@
           <h1 id="page-title">VICTORY<span>CUP</span><b>.</b></h1>
           <a class="primary-link" href="#categories"><svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="5" height="5" rx="1"/><rect x="12" y="3" width="5" height="5" rx="1"/><rect x="3" y="12" width="5" height="5" rx="1"/><rect x="12" y="12" width="5" height="5" rx="1"/></svg>Explorează categoriile</a>
         </div>
-        <div class="hero-art" aria-hidden="true">
-          <div class="art-grid"></div><span class="art-cross cross-top">+</span><span class="art-cross cross-bottom">+</span>
-          <svg class="tatami-art" viewBox="0 0 600 380" fill="none">
+        <button class="hero-art" type="button" id="open-game-stats" aria-label="Deschide GAME STATS" aria-haspopup="dialog" aria-controls="game-stats">
+          <span class="art-grid"></span><span class="art-cross cross-top">+</span><span class="art-cross cross-bottom">+</span>
+          <svg class="tatami-art" viewBox="0 0 600 380" fill="none" aria-hidden="true">
             <path d="m70 210 230 115 230-115" class="arena-ground"/>
             <path d="m60 178 240 120v16L60 194z" class="arena-side-left"/>
             <path d="m300 298 240-120v16L300 314z" class="arena-side-right"/>
@@ -47,8 +55,8 @@
             </g>
             <path d="m60 178 240 120" stroke="#e55570" stroke-opacity=".65"/><path d="m300 298 240-120" stroke="#72b1ff" stroke-opacity=".7"/>
           </svg>
-          <div class="art-caption"><span><i class="aka-line"></i>AKA</span><span>KARATE · VICTORYCUP</span><span>AO<i class="ao-line"></i></span></div>
-        </div>
+          <span class="art-caption" aria-hidden="true"><span><i class="aka-line"></i>AKA</span><span>KARATE · VICTORYCUP</span><span>AO<i class="ao-line"></i></span></span>
+        </button>
       </div></section>
 
       <div class="container main-content">
@@ -93,6 +101,16 @@
         </section>
       </div>
     </main>
+    <dialog id="game-stats" class="game-stats" aria-labelledby="game-stats-title">
+      <div class="game-stats-stage">
+        <div class="game-stats-background" aria-hidden="true"></div>
+        <div class="game-stats-actions">
+          <button type="button" aria-label="Închide GAME STATS">×</button>
+        </div>
+        <h2 id="game-stats-title" tabindex="-1" autofocus><span>GAME</span> <span>STATS</span></h2>
+        <button type="button" class="game-stats-continue" lang="en">Press any key to continue</button>
+      </div>
+    </dialog>
     <footer class="site-footer container"><a class="footer-brand" href="./">VICTORY<span>CUP</span>.</a></footer>
   </body>
 </html>

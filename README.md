@@ -5,6 +5,7 @@ Site static pentru înscrierile competiției de karate, compatibil cu GitHub Pag
 - Numărul sportivilor unici, al înscrierilor și al categoriilor cu minimum un sportiv.
 - Toate categoriile, inclusiv cele goale. Click pe categorie pentru înscrieri.
 - Numele sportivilor înscriși în fiecare categorie.
+- Numele sportivilor sunt afișate cu majuscule în toate vederile, inclusiv membrii echipelor; datele sursă nu sunt modificate.
 - Căutare după categorie sau sportiv și filtrare după categoriile populate.
 - [Statistici pe cluburi](https://svladut.github.io/dataview/statistici.html): sportivi, probele fiecăruia și totaluri de plată în RON.
 
@@ -12,7 +13,23 @@ Interfața include filtre combinabile pentru probă (Kata, Kumite, Makiwara, Tra
 
 Feminin/masculin și Open sunt proprietăți ale codurilor categoriilor publicate. Descrierile afișează „Makiwara” pentru MM și „Traseu” pentru T; codurile categoriilor rămân neschimbate.
 
-La MKTEAM și FKTEAM, membrii sunt grupați după echipa stocată în baza de date, cu numele clubului pentru fiecare grup. Un sportiv căutat într-o categorie pe echipe este afișat împreună cu membrii echipei lui.
+Fiecare dintre cele 160 de categorii afișează denumirea completă, cu proba, feminin/masculin, grupa de vârstă și, unde se aplică, gradul. Un exemplu este „Kata Masculin 9–10 ani 10–9 KYU”. Catalogul din `public/category-names.js` folosește cele 80 de categorii din proiectul de înscrieri pentru ambele sexe. Denumirile sunt disponibile și în statisticile pe cluburi și în căutare. Sortarea și linkurile folosesc codurile din bază.
+
+La probele eliminatorii, butonul „Bracket” deschide `bracket.html?category=COD`, cu un tablou eliminatoriu în roșu/albastru. Tragerea la sorți distribuie înscrișii în poziții și completează automat tururile libere; la Kata echipe, o echipă ocupă o singură poziție. Selectează un meci pregătit și apasă „Start meci”: pagina curentă devine panoul operatorului, iar o fereastră separată afișează meciul pentru public. La final, operatorul confirmă manual câștigătorul, care avansează în bracket. Se pot reseta rezultatele sau reface tragerea. Schimbarea unui câștigător anulează rezultatele dependente din tururile următoare. Tabloul ocupă fereastra și adaptează automat toate tururile la lățimea și înălțimea disponibile, fără derulare. În vizualizarea compactă apar numele, iar detaliile sunt disponibile la trecerea cursorului; membrii echipelor se deschid într-un dialog separat.
+
+La Traseu, „Listă de start” deschide cronometrarea individuală. Operatorul pornește și oprește timpul cu Space, apoi introduce greșelile și salvează rezultatul. Fiecare greșeală adaugă 3 secunde. Ecranul public afișează sportivul curent, cine se pregătește și timpul final după animația penalizărilor. După salvarea tuturor timpilor, lista afișează clasamentul, iar publicul vede podiumul. Timpii se salvează în browser, la sutime de secundă. La timp final egal, au prioritate sportivii cu mai puține greșeli, apoi ordinea din lista de start. Sportivii de pe pozițiile 3 și 4 din clasament primesc locul 3 dacă sunt cel puțin patru participanți.
+
+Panoul operatorului include scor +1/−1, cele șase marcaje K/HK/H pentru fiecare culoare, durate de 60/90/120 de secunde, pornire/oprire, ajustarea timpului și confirmarea câștigătorului. Fereastra publicului afișează numele, cluburile, scorurile, penalizările și timpul, cu roșu în stânga și albastru în dreapta; operatorul are orientarea opusă, ca în DevVisionScore. Fereastra publicului se mută pe monitorul HDMI, în modul desktop extins, și se activează „Ecran complet”. Ea este refolosită la următorul meci, păstrând poziția și fullscreen. Dacă browserul blochează deschiderea, permite pop-up-urile și folosește „Deschide ecranul public” din panoul operatorului. Scorurile și penalizările se comandă numai din panoul operatorului; timpul expirat nu desemnează automat un câștigător.
+
+Zona „Urmează”, vizibilă operatorului și publicului, arată numele și cluburile următorului meci pregătit din aceeași categorie, în ordinea tururilor și a pozițiilor din bracket. Nu include tururi libere, meciuri deja încheiate sau participanți încă necunoscuți. După confirmarea câștigătorului, operatorul poate apăsa „Start meciul următor”; fereastra HDMI primește automat noii participanți și scorul nou. Până la confirmare, acel buton rămâne dezactivat. La ultimul meci, zona indică încheierea categoriei.
+
+În panoul operatorului, `Space` pornește sau oprește cronometrul, `←` scade o secundă, iar `→` adaugă o secundă. Pentru albastru, `Z` adaugă un punct și `X` scade un punct. Pentru roșu, `,` adaugă un punct și `.` scade un punct. Avertismentele se bifează și se debifează de la stânga la dreapta cu `Q W E` și `A S D` pentru albastru, respectiv `I O P` și `J K L` pentru roșu.
+
+Tragerea, rezultatele și meciurile în lucru se păstrează în stocarea locală a aceluiași browser, inclusiv după navigare și reîncărcare. Sincronizarea ferestrelor folosește notificări `BroadcastChannel`/`storage` și starea completă a meciului; cronometrul folosește un termen absolut pentru a evita deriva între ferestre. Aceste rezultate sunt locale laptopului și nu se scriu în MySQL. Refacerea tragerii sau schimbarea unui rezultat anterior invalidează sesiunile vechi afectate. Când lista participanților se schimbă, categoria își reconstruiește tragerea la următoarea încărcare.
+
+Tragerea separă sportivii aceluiași club în ramuri cât mai îndepărtate: doi în jumătăți opuse (întâlnire posibilă doar în finală), trei–patru în sferturi diferite (cel mai devreme în semifinale), cinci–opt în optimi diferite etc. Fiecare club și numărul total de participanți sunt împărțite echilibrat la fiecare nivel al tabloului, inclusiv când există tururi libere. Întâlnirile timpurii apar doar când numărul sportivilor clubului le impune. Refacerea tragerii păstrează separarea și schimbă aleator pozițiile în interiorul acestor reguli. Numele cluburilor se compară fără diferențe de majuscule, spații sau diacritice; lipsa clubului nu grupează sportivii necunoscuți într-un singur club. Regula se aplică și echipelor cu același club.
+
+La MKTEAM și FKTEAM, membrii sunt grupați după echipa stocată în baza de date. Numele echipei afișează clubul urmat de un număr, începând de la 1 pentru fiecare club din categorie. Un sportiv căutat într-o categorie pe echipe este afișat împreună cu membrii echipei lui.
 
 Categoriile feminine sunt marcate cu roșu, iar cele masculine cu albastru. Codurile, indicatorii și contoarele folosesc aceste culori; etichetele text Feminin/Masculin rămân vizibile.
 

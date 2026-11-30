@@ -4,6 +4,6 @@
   "type": "module",
   "scripts": {
     "start": "python -m http.server 4173 --bind 127.0.0.1 --directory public",
-    "check": "node --check public/app.js && node --check public/theme.js && node --check public/statistics.js && node --test --test-isolation=none tests/model.test.js tests/statistics.test.js && node scripts/validate-data.js"
+    "check": "node --check public/app.js && node --check public/theme.js && node --check public/statistics.js && node --check public/bracket.js && node --check public/score.js && node --check public/score-session.js && node --check public/traseu.js && node --check public/course-score.js && node --test --test-isolation=none tests/model.test.js tests/statistics.test.js tests/bracket.test.js tests/score.test.js tests/course.test.js && node scripts/validate-data.js"
   }
 }

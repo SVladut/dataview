@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ro" data-theme="dark">
+  <head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0b0e14">
+    <meta name="description" content="Tabloul eliminatoriu VictoryCup, cu înregistrarea câștigătorului fiecărui meci.">
+    <title>Bracket · VictoryCup</title>
+    <script>try{document.documentElement.dataset.theme=localStorage.getItem('victorycup-theme')==='light'?'light':'dark'}catch{}</script>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="./styles.css?v=10"><link rel="stylesheet" href="./bracket.css?v=15">
+    <script src="./bracket.js?v=21" type="module"></script>
+  </head>
+  <body class="bracket-page">
+    <a class="skip-link" href="#bracket-board">Mergi la bracket</a>
+    <header class="site-header"><div class="container header-inner">
+      <a class="brand" href="./" aria-label="VictoryCup, pagina principală">VICTORY<span>CUP</span><i aria-hidden="true">.</i></a>
+      <nav class="header-nav" aria-label="Navigare principală"><a href="./#categories">Înscrieri</a><a href="./statistici.html">Statistici</a></nav>
+      <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Activează tema deschisă" title="Activează tema deschisă"><svg class="sun-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg><svg class="moon-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20.5 14a8.5 8.5 0 0 1-10.5-10.5A8.5 8.5 0 1 0 20.5 14Z"/></svg><span id="theme-label">Temă deschisă</span></button>
+    </div></header>
+    <main class="container bracket-main">
+      <div class="bracket-heading">
+        <a id="back-category" class="bracket-back" href="./#categories">Înapoi la categorii</a>
+        <section class="bracket-intro" aria-labelledby="page-title">
+        <h1 id="page-title">Bracket<span>.</span></h1>
+        <p id="bracket-category">Se încarcă categoria…</p>
+        </section>
+        <span class="bracket-club-rule" title="Sportivii aceluiași club sunt separați în ramuri diferite. Tragerea și rezultatele se salvează în acest browser.">Separare pe cluburi</span>
+      </div>
+      <div class="bracket-toolbar" role="group" aria-label="Comenzi bracket">
+        <button id="start-match" type="button" disabled>Start meci</button>
+        <button id="redraw" type="button" disabled>Refă tragerea la sorți</button>
+        <button id="reset-results" type="button" disabled>Resetează rezultatele</button>
+        <button id="show-teams" type="button" hidden>Membrii echipelor</button>
+        <button id="fullscreen" type="button">Ecran complet</button>
+      </div>
+      <div class="bracket-info"><p id="bracket-count"></p><div class="bracket-legend"><span class="aka">AKA · Roșu</span><span class="ao">AO · Albastru</span></div></div>
+      <p id="bracket-status" class="bracket-status" role="status" aria-live="polite"></p>
+      <div id="bracket-board" class="bracket-scroll" role="region" aria-label="Tablou eliminatoriu" tabindex="0" aria-busy="true"><p class="empty-message">Se încarcă sportivii…</p></div>
+      <dialog id="team-roster" class="bracket-roster" aria-labelledby="team-title"><div class="roster-heading"><h2 id="team-title">Membrii echipelor</h2><button id="close-teams" type="button">Închide</button></div><div id="team-members"></div></dialog>
+      <noscript><p>Activează JavaScript pentru a vedea bracketul și a înregistra câștigătorii meciurilor.</p></noscript>
+    </main>
+  </body>
+</html>

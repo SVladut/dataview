@@ -152,6 +152,10 @@ summary::-webkit-details-marker { display: none; }
 .category[data-gender=female] .category-mark { color: var(--female); background: var(--female-badge); border-color: transparent; }
 .category[data-gender=male] .category-mark { color: var(--male); background: var(--male-badge); border-color: transparent; }
 .category-name { flex: 1; min-width: 0; }
+.category-full-name { display: block; margin-top: 5px; font-size: 1rem; line-height: 1.5; overflow-wrap: break-word; }
+.bracket-link { display: inline-flex; align-items: center; min-height: 36px; padding: 5px 12px; margin-top: 8px; border: 1px solid var(--line); border-radius: 5px; background: var(--surface-2); color: var(--ink); font-size: .875rem; font-weight: 650; text-decoration: none; }
+.bracket-link:hover { background: var(--surface-hover); border-color: var(--muted); }
+.bracket-link:active { transform: translateY(1px); }
 .category-name strong { display: block; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 1.5rem; line-height: 1.15; letter-spacing: .025em; overflow-wrap: anywhere; }
 .category[data-gender=female] .category-name strong { color: var(--female); }
 .category[data-gender=male] .category-name strong { color: var(--male); }

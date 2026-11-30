@@ -1,5 +1,6 @@
-import { buildCompetition, categoryTabCounts, filterCategories, searchKey, sortCategories } from './model.js?v=8';
+import { athleteDisplayName, buildCompetition, categoryTabCounts, filterCategories, searchKey, sortCategories } from './model.js?v=16';
 import './theme.js?v=8';
+import { groupTeams } from './team-names.js?v=1';
 
 const list = document.querySelector('#category-list');
 const search = document.querySelector('#search');
@@ -131,20 +132,12 @@ function participantTable(category) {
   }
   if (!category.participants.length) return element('p', 'empty-message', 'Nu există sportivi înscriși în această categorie.');
   if (category.facets.format === 'team' && !category.teamGroup && category.participants.some(athlete => athlete.team != null)) {
-    const groups = new Map();
-    for (const athlete of category.participants) {
-      const key = athlete.team ?? 'neprecizată';
-      if (!groups.has(key)) groups.set(key, []);
-      groups.get(key).push(athlete);
-    }
     const wrapper = element('div', 'team-groups');
-    for (const [team, members] of groups) {
+    for (const { name, members } of groupTeams(category.participants)) {
       if (document.querySelector('#search-scope').value === 'athlete' && search.value.trim() && !members.some(nameMatches)) continue;
       const group = element('section', 'team-card');
       const header = element('div', 'team-heading');
-      header.append(element('h3', '', `Echipa ${team}`));
-      const clubs = [...new Set(members.map(athlete => athlete.club).filter(Boolean))];
-      header.append(element('span', '', clubs.join(' · ')));
+      header.append(element('h3', '', name));
       group.append(header, participantTable({ ...category, participants: members, teamGroup: true }));
       wrapper.append(group);
     }
@@ -154,8 +147,9 @@ function participantTable(category) {
     ? category.participants.filter(nameMatches) : category.participants;
   const wrapper = element('div', 'table-scroll');
   const table = element('table');
-  const caption = participants.length === category.participants.length ? `Sportivi înscriși · ${category.name}`
-    : `${participants.length} rezultate din ${category.participants.length} sportivi · ${category.name}`;
+  const categoryTitle = category.fullName === category.name ? category.name : `${category.name} · ${category.fullName}`;
+  const caption = participants.length === category.participants.length ? `Sportivi înscriși · ${categoryTitle}`
+    : `${participants.length} rezultate din ${category.participants.length} sportivi · ${categoryTitle}`;
   table.append(element('caption', '', caption));
   const head = element('thead');
   const headings = element('tr');
@@ -187,7 +181,7 @@ function participantTable(category) {
         const person = element('span', 'athlete-person');
         const initials = athlete.name.split(/\s+/).filter(Boolean).slice(0, 2).map(part => part[0]).join('').toLocaleUpperCase('ro');
         const avatar = element('span', 'athlete-avatar', initials); avatar.setAttribute('aria-hidden', 'true');
-        person.append(avatar, element('span', '', athlete.name)); cell.append(person);
+        person.append(avatar, element('span', '', athleteDisplayName(athlete.name))); cell.append(person);
       } else cell.textContent = column.value(athlete, index);
       row.append(cell);
     }
@@ -206,9 +200,15 @@ function categoryRow(category) {
   const summary = element('summary');
   const name = element('span', 'category-name');
   name.append(element('strong', '', category.name));
+  if (category.fullName !== category.name) name.append(element('span', 'category-full-name', category.fullName));
   const meta = element('span', 'category-meta', category.facets.labels.filter(label => label !== 'Open' && label !== 'Standard').join(' · '));
   if (category.facets.division === 'open') meta.append(element('span', 'open-tag', 'OPEN'));
   name.append(meta);
+  const course = category.facets.family === 't';
+  const bracket = element('a', 'bracket-link', course ? 'Listă de start' : 'Bracket');
+  bracket.href = `./${course ? 'traseu' : 'bracket'}.html?category=${encodeURIComponent(category.id)}`;
+  bracket.setAttribute('aria-label', `${bracket.textContent} pentru ${category.name}`);
+  name.append(bracket);
   const mark = element('span', 'category-mark', { kata: 'K', kumite: 'KU', mm: 'MM', t: 'T', other: 'V' }[category.facets.family]);
   mark.setAttribute('aria-hidden', 'true');
   const count = category.athleteCount;

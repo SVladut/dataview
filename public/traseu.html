@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ro" data-theme="dark">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Listă de start · VictoryCup</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="./styles.css?v=10">
+    <link rel="stylesheet" href="./course.css?v=2">
+    <script>try{document.documentElement.dataset.theme=localStorage.getItem('victorycup-theme')==='light'?'light':'dark'}catch{}</script>
+    <script src="./traseu.js?v=1" type="module"></script>
+  </head>
+  <body>
+    <header class="course-list-header container">
+      <a class="brand" href="./">VICTORY<span>CUP</span><i aria-hidden="true">.</i></a>
+      <a id="course-back" href="./#categories">Înapoi la categorii</a>
+    </header>
+    <main class="container course-list">
+      <header class="course-list-heading">
+        <div>
+          <h1>Listă de start</h1>
+          <p id="list-category"></p>
+        </div>
+        <button id="course-continue" type="button" hidden>Deschide arbitrajul</button>
+      </header>
+      <p id="list-status" role="status" aria-live="polite">Se încarcă sportivii…</p>
+      <div class="course-table-wrap" id="course-table-wrap" hidden></div>
+    </main>
+  </body>
+</html>

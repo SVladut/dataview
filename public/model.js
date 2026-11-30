@@ -1,5 +1,11 @@
+import { getCategoryFullName } from './category-names.js?v=10';
+
 export function searchKey(value) {
   return String(value ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('ro').trim();
+}
+
+export function athleteDisplayName(value) {
+  return String(value ?? '').toLocaleUpperCase('ro');
 }
 
 export const FAMILY_LABELS = { kata: 'Kata', kumite: 'Kumite', mm: 'Makiwara', t: 'Traseu', other: 'Alte probe' };
@@ -48,9 +54,10 @@ export function buildCompetition(data) {
     const collator = new Intl.Collator('ro', { numeric: true, sensitivity: 'base' });
     const rows = [...categories.values()].map(category => {
       const facets = categoryFacets(category);
+      const fullName = getCategoryFullName(category.id) ?? category.name;
       const description = [category.discipline, category.ageGroup, category.gender, category.weight].filter(Boolean).join(' · ');
-      const categorySearch = searchKey([category.name, description, ...facets.labels].join(' '));
-      return { ...category, description, facets, categorySearch, athleteSearch: [], participants: [],
+      const categorySearch = searchKey([category.name, fullName, description, ...facets.labels].join(' '));
+      return { ...category, fullName, description, facets, categorySearch, athleteSearch: [], participants: [],
         athleteCount: count(category.athleteCount), registrationCount: count(category.registrationCount),
         teamCount: count(category.teamCount), detailsPublished: false,
         search: categorySearch,
@@ -78,12 +85,14 @@ export function buildCompetition(data) {
   const collator = new Intl.Collator('ro', { numeric: true, sensitivity: 'base' });
   const rows = [...categories.values()].map(category => {
     const facets = categoryFacets(category);
+    const fullName = getCategoryFullName(category.id) ?? category.name;
     const participants = [...members.get(category.id).values()].sort((a, b) => (a.team ?? 0) - (b.team ?? 0) || collator.compare(a.name, b.name));
     const description = [category.discipline, category.ageGroup, category.gender, category.weight].filter(Boolean).join(' · ');
-    const categorySearch = searchKey([category.name, description, ...facets.labels].join(' '));
+    const categorySearch = searchKey([category.name, fullName, description, ...facets.labels].join(' '));
     const athleteSearch = participants.map(athlete => searchKey([athlete.name, athlete.club].join(' ')));
     return {
       ...category,
+      fullName,
       description,
       facets, categorySearch, athleteSearch,
       participants,
