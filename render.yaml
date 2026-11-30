@@ -12,7 +12,5 @@ services:
         sync: false
       - key: PRINT_AGENT_KEY
         sync: false
-      - key: VICTORYCUP_SYNC_REGISTRATIONS
-        value: "true"
       - key: SESSION_SECURE
         value: "true"

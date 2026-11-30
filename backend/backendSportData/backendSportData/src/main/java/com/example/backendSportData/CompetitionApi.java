@@ -61,23 +61,23 @@ class CompetitionApi {
             var document = (ObjectNode) catalog.document();
             document.set("statisticsTotals", catalog.statistics().path("totals"));
             document.set("statisticsCategories", catalog.statistics().path("categoryTotals"));
-            return cached(request, "overview", catalog.revision(), document);
+            return conditional(request, "overview", catalog.version(), document);
         }
-        return cached(request, "registrations", catalog.revision(), catalog.document());
+        return conditional(request, "registrations", catalog.version(), catalog.document());
     }
 
     @GetMapping("/statistics")
     ResponseEntity<Statistics> statistics(WebRequest request) {
         var catalog = registrations.catalog();
         var document = catalog.document();
-        return cached(request, "statistics", catalog.revision(),
+        return conditional(request, "statistics", catalog.version(),
             new Statistics(document.path("athletes"), document.path("categories"), catalog.statistics()));
     }
 
     @PutMapping(value = "/registrations", consumes = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<Void> importRegistrations(@RequestBody JsonNode data, HttpServletRequest request) {
         access.importRegistrations(request);
-        registrations.update(data, false);
+        registrations.update(data);
         return ResponseEntity.noContent().build();
     }
 
@@ -178,8 +178,8 @@ class CompetitionApi {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(body);
     }
 
-    private static <T> ResponseEntity<T> cached(WebRequest request, String resource, long revision, T body) {
-        String etag = "\"" + resource + "-" + revision + "\"";
+    private static <T> ResponseEntity<T> conditional(WebRequest request, String resource, String version, T body) {
+        String etag = "W/\"" + resource + "-" + version + "\"";
         if (request.checkNotModified(etag)) return ResponseEntity.status(304).eTag(etag).cacheControl(CacheControl.noCache()).build();
         return ResponseEntity.ok().eTag(etag).cacheControl(CacheControl.noCache()).body(body);
     }

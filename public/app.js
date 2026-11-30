@@ -302,9 +302,12 @@ async function load(background = false) {
       : 'Alege o categorie pentru a vedea numărul de sportivi și înscrieri.';
     render();
   } catch (error) {
-    if (background && competition) return;
     competition = undefined;
-    document.querySelector('#visible-results').textContent = 'Încărcarea datelor a eșuat';
+    for (const id of ['athlete-count', 'category-count', 'registration-count', 'total-categories']) {
+      document.getElementById(id).textContent = '—';
+    }
+    document.querySelector('#filtered-athletes').textContent = '';
+    document.querySelector('#visible-results').textContent = 'Datele actuale sunt indisponibile';
     expandAll.disabled = true;
     const message = emptyMessage('Înscrierile nu au putut fi încărcate.', 'Verifică conexiunea și încearcă din nou.');
     const retry = element('button', 'text-button', 'Reîncearcă');
@@ -357,5 +360,10 @@ expandAll.addEventListener('click', () => {
 });
 restoreFilters();
 if (matchMedia('(max-width: 680px)').matches) document.querySelector('#filter-panel').open = false;
+function refreshCatalog() {
+  if (!document.hidden) load(true);
+}
+
 load();
-setInterval(() => { if (!document.hidden) load(true); }, 12000);
+setInterval(refreshCatalog, 12000);
+document.addEventListener('visibilitychange', refreshCatalog);

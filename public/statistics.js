@@ -99,8 +99,13 @@ async function load(background = false) {
     billingNote.textContent = statistics.billingAvailable ? billingExplanation : 'Sumele de plată nu sunt încă disponibile.';
     render();
   } catch (error) {
-    if (background && statistics) return;
     statistics = undefined;
+    for (const id of ['club-count', 'club-athlete-count', 'club-payment-total']) {
+      document.getElementById(id).textContent = '—';
+    }
+    document.querySelector('#club-registration-count').textContent = 'Participări indisponibile';
+    document.querySelector('#club-results-count').textContent = '';
+    billingNote.textContent = 'Sumele actuale nu au putut fi verificate.';
     const message = node('div', 'empty-message'); message.setAttribute('role', 'alert');
     message.append(node('strong', '', 'Statisticile nu au putut fi încărcate.'));
     const retry = node('button', 'text-button', 'Reîncearcă'); retry.type = 'button'; retry.addEventListener('click', () => load()); message.append(retry);
@@ -118,5 +123,10 @@ expand.addEventListener('click', () => { const close = visibleClubs.every(club =
 const params = new URL(location.href).searchParams;
 search.value = params.get('q') || '';
 if ([...sort.options].some(option => option.value === params.get('sort'))) sort.value = params.get('sort');
+function refreshStatistics() {
+  if (!document.hidden) load(true);
+}
+
 load();
-setInterval(() => { if (!document.hidden) load(true); }, 12000);
+setInterval(refreshStatistics, 12000);
+document.addEventListener('visibilitychange', refreshStatistics);

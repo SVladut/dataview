@@ -9,52 +9,57 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
-import tools.jackson.databind.node.ObjectNode;
+
+import java.util.Optional;
 
 @Service
 class Registrations implements ApplicationRunner {
-    record Catalog(long revision, JsonNode document, JsonNode statistics) {}
+    record Catalog(String version, JsonNode document, JsonNode statistics) {}
+    private record ImportedCatalog(long revision, JsonNode document, JsonNode statistics) {}
 
     private final JdbcClient jdbc;
     private final JsonMapper json;
+    private final Optional<RegistrationSource> source;
 
-    Registrations(JdbcClient jdbc, JsonMapper json) {
+    Registrations(JdbcClient jdbc, JsonMapper json, Optional<RegistrationSource> source) {
         this.jdbc = jdbc;
         this.json = json;
+        this.source = source;
     }
 
     @Override
     @Transactional
     public void run(ApplicationArguments args) {
+        if (source.isPresent()) return;
         var empty = json.createObjectNode();
         empty.putNull("updatedAt");
         for (var key : new String[]{"athletes", "categories", "registrations"}) empty.putArray(key);
         jdbc.sql("insert into victorycup_registrations (id, document) values (1, :data) on duplicate key update id = 1")
             .param("data", json.writeValueAsString(empty)).update();
-        var current = catalog(true);
+        var current = importedCatalog(true);
         if (current.statistics() == null || !current.statistics().path("categoryTotals").isObject()) save(current.document(), false);
     }
 
     Catalog catalog() {
-        return catalog(false);
+        if (source.isPresent()) {
+            var live = source.get().read();
+            return new Catalog(live.version(), live.document(), json.valueToTree(ClubStatistics.calculate(live.document())));
+        }
+        var imported = importedCatalog(false);
+        return new Catalog(Long.toString(imported.revision()), imported.document(), imported.statistics());
     }
 
-    Catalog catalog(boolean lock) {
+    private ImportedCatalog importedCatalog(boolean lock) {
         return jdbc.sql("select revision, document, statistics from victorycup_registrations where id = 1" + (lock ? " for update" : ""))
-            .query((rs, row) -> new Catalog(rs.getLong(1), json.readTree(rs.getString(2)),
+            .query((rs, row) -> new ImportedCatalog(rs.getLong(1), json.readTree(rs.getString(2)),
                 rs.getString(3) == null ? null : json.readTree(rs.getString(3)))).single();
     }
 
     @Transactional
-    void update(JsonNode data, boolean fromDatabase) {
-        var current = catalog(true);
-        data = json.readTree(json.writeValueAsString(data));
+    void update(JsonNode data) {
+        if (source.isPresent()) throw new ResponseStatusException(HttpStatus.CONFLICT, "Înscrierile sunt administrate în tabelele sursă.");
+        var current = importedCatalog(true);
         if (current.document().equals(data)) return;
-        if (fromDatabase) {
-            var previous = (ObjectNode) current.document().deepCopy();
-            previous.set("updatedAt", data.path("updatedAt"));
-            if (previous.equals(data)) return;
-        }
         save(data, true);
     }
 
@@ -68,12 +73,12 @@ class Registrations implements ApplicationRunner {
     }
 
     void requireCategory(String id) {
-        boolean exists = id.matches("[A-Za-z0-9_-]{1,40}") && jdbc.sql("""
+        boolean exists = source.map(live -> live.containsCategory(id)).orElseGet(() -> id.matches("[A-Za-z0-9_-]{1,40}") && jdbc.sql("""
             select exists (
               select 1 from victorycup_registrations
               where id = 1 and json_contains(document, json_object('id', :category), '$.categories')
             )
-            """).param("category", id).query(Boolean.class).single();
+            """).param("category", id).query(Boolean.class).single());
         if (!exists) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Categoria nu există.");
     }
 

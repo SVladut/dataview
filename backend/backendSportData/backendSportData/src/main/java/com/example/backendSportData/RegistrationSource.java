@@ -1,8 +1,7 @@
 package com.example.backendSportData;
 
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.context.annotation.Profile;
 import org.springframework.jdbc.core.simple.JdbcClient;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,13 +18,12 @@ import java.util.HashSet;
 import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Set;
-import java.util.TreeMap;
 import java.util.regex.Pattern;
 
 @Service
-@ConditionalOnProperty(name = "victorycup.sync-registrations", havingValue = "true")
+@Profile("!catalog-fixture")
 class RegistrationSource {
+    record Snapshot(String version, ObjectNode document) {}
     private static final Pattern CATEGORY = Pattern.compile("[MF](?:KAT(?:OPEN)?|KU(?:OPEN)?|MM|T|KTEAM)[0-9]+");
     private record Member(String category, long sourceId, String name, String club, String age, String gender, int position) {}
     private record Entry(String athlete, String category, Long team) {}
@@ -33,30 +31,23 @@ class RegistrationSource {
 
     private final JdbcClient jdbc;
     private final JsonMapper json;
-    private final Registrations registrations;
 
-    RegistrationSource(JdbcClient jdbc, JsonMapper json, Registrations registrations) {
+    RegistrationSource(JdbcClient jdbc, JsonMapper json) {
         this.jdbc = jdbc;
         this.json = json;
-        this.registrations = registrations;
     }
 
-    @Transactional(isolation = Isolation.REPEATABLE_READ)
-    @Scheduled(initialDelay = 5000, fixedDelay = 20000)
-    public void refresh() {
-        registrations.catalog(true);
-        var schemas = new TreeMap<String, Set<String>>();
-        jdbc.sql("""
-            select table_name, column_name from information_schema.columns where table_schema = database()
-            """).query((rs, row) -> List.of(rs.getString(1), rs.getString(2))).list().forEach(column ->
-            schemas.computeIfAbsent(column.get(0), ignored -> new HashSet<>()).add(column.get(1)));
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    public Snapshot read() {
+        var tables = jdbc.sql("""
+            select table_name from information_schema.tables where table_schema = database() order by table_name
+            """).query(String.class).list();
         var catalog = json.createObjectNode();
         catalog.put("competition", "VictoryCup — Ediția de iarnă");
-        catalog.put("updatedAt", Instant.now().toString());
         catalog.put("detailsPublished", true);
         var categories = catalog.putArray("categories");
         var selections = new ArrayList<String>();
-        for (var table : schemas.keySet()) {
+        for (var table : tables) {
             if (!CATEGORY.matcher(table).matches()) continue;
             boolean team = table.contains("KTEAM");
             var category = categories.addObject().put("id", table).put("name", table)
@@ -89,8 +80,17 @@ class RegistrationSource {
             var entry = entries.addObject().put("athleteId", athlete).put("categoryId", member.category());
             if (team != null) entry.put("team", team);
         }
-        if (schemas.containsKey("plati") && schemas.containsKey("plati_echipe")) addPayments(catalog);
-        registrations.update(catalog, true);
+        if (tables.contains("plati") && tables.contains("plati_echipe")) addPayments(catalog);
+        String version = sha256(json.writeValueAsString(catalog));
+        catalog.put("updatedAt", Instant.now().toString());
+        return new Snapshot(version, catalog);
+    }
+
+    boolean containsCategory(String id) {
+        return CATEGORY.matcher(id).matches() && jdbc.sql("""
+            select exists (select 1 from information_schema.tables
+              where table_schema = database() and cast(table_name as binary) = :category)
+            """).param("category", id).query(Boolean.class).single();
     }
 
     private static String select(String table, String name, String age, int position) {
@@ -119,9 +119,12 @@ class RegistrationSource {
 
     private String identity(Member member) {
         var fields = List.of(member.name(), member.club(), member.age(), member.gender()).stream().map(ClubStatistics::key).toList();
+        return sha256(json.writeValueAsString(fields)).substring(0, 24);
+    }
+
+    private static String sha256(String value) {
         try {
-            var hash = MessageDigest.getInstance("SHA-256").digest(json.writeValueAsString(fields).getBytes(StandardCharsets.UTF_8));
-            return HexFormat.of().formatHex(hash, 0, 12);
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(value.getBytes(StandardCharsets.UTF_8)));
         } catch (NoSuchAlgorithmException error) {
             throw new IllegalStateException(error);
         }

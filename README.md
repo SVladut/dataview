@@ -8,7 +8,7 @@ Proiectul Spring Boot este în `backend/backendSportData/backendSportData`. Apli
 
 - Importă `render.yaml` ca Blueprint. În **Environment** setează `VICTORYCUP_DB_CONFIG` cu `host`, `port`, `user`, `password`, `database` și `ssl_ca_pem` în format JSON. Spring Boot citește conexiunea din `application.properties` și verifică certificatul MySQL față de CA-ul furnizat. Configurarea JDBC directă acceptă `JDBC_URL`, `DB_USER` și `DB_PASSWORD`. Contul MySQL are nevoie de citire în tabelele de înscrieri și de plăți, plus permisiuni de migrare și de citire/scriere în tabelele VictoryCup. Permite conexiunile din Render la serverul MySQL. [Variabile de mediu în Render](https://render.com/docs/configure-environment-variables) · [Adresele outbound Render](https://render.com/docs/outbound-ip-addresses) · [TLS MySQL](https://dev.mysql.com/doc/connector-j/en/connector-j-server-authentication.html)
 - Configurează chei aleatoare distincte, de cel puțin 24 de caractere, pentru `OPERATOR_KEY` și `PRINT_AGENT_KEY`. Operatorul introduce codul în interfață la prima modificare. Agentul folosește cheia lui pentru rezervarea și descărcarea PDF-urilor.
-- Render activează `VICTORYCUP_SYNC_REGISTRATIONS=true`. Spring Boot citește înscrierile și taxele după pornire și la 20 de secunde după fiecare citire. Publică o revizie nouă când se schimbă datele. `GET /api/registrations` și `GET /api/statistics` folosesc același catalog. Pentru o instanță de test se poate importa un catalog prin `PUT /api/registrations` cu autentificare.
+- `GET /api/registrations` și `GET /api/statistics` citesc direct tabelele de înscrieri și plăți la fiecare cerere. Paginile deschise cer datele la fiecare 12 secunde și în momentul revenirii în tab.
 - La confirmarea finalei sau după salvarea ultimului timp de Traseu, serverul generează în aceeași tranzacție un PDF A4 pe categorie. Fiecare membru al unei echipe medaliate are propria pagină cu locul echipei. PDF-ul este salvat în MySQL și apare în panoul **Diplome PDF**, alături de starea imprimării.
 - Setează variabila GitHub Actions `VICTORYCUP_RENDER_URL` la adresa HTTPS a serviciului. Adresele GitHub Pages redirecționează către aceeași aplicație.
 
@@ -28,7 +28,7 @@ Agentul verifică la fiecare minut. Rezervă o diplomă, descarcă PDF-ul și î
 
 ### Verificări locale
 
-`npm run check` verifică interfața și regulile competiției. `mvnw.cmd package` verifică backendul și diplomele. Pentru un MySQL local de test, pornește aplicația pe portul 18080 cu `JDBC_URL`, `DB_USER`, `DB_PASSWORD`, `OPERATOR_KEY` și `PRINT_AGENT_KEY` configurate. Din rădăcina repo-ului rulează `node tests/online-api.mjs`. Scriptul importă temporar înscrieri fictive în instanța locală și simulează acceptarea PDF-urilor în coada de printare.
+`npm run check` verifică interfața și regulile competiției. `mvnw.cmd package` verifică backendul și diplomele. Pentru un MySQL local de test, pornește aplicația pe portul 18080 cu profilul `SPRING_PROFILES_ACTIVE=catalog-fixture` și cu `JDBC_URL`, `DB_USER`, `DB_PASSWORD`, `OPERATOR_KEY` și `PRINT_AGENT_KEY` configurate. Din rădăcina repo-ului rulează `node tests/online-api.mjs`. Scriptul importă temporar înscrieri fictive în instanța locală și simulează acceptarea PDF-urilor în coada de printare.
 
 - Numărul sportivilor unici, al înscrierilor și al categoriilor cu minimum un sportiv.
 - Toate categoriile, inclusiv cele goale. Click pe categorie pentru înscrieri.
@@ -78,7 +78,7 @@ Pop-Location
 npm start
 ```
 
-Deschide http://127.0.0.1:8080. Spring Boot citește și `.env.properties` din directorul de pornire, dacă fișierul există. Fișierul este ignorat de Git și poate conține `VICTORYCUP_DB_CONFIG` și `VICTORYCUP_SYNC_REGISTRATIONS`. Pentru verificările care importă înscrieri fictive, pornește o instanță separată conectată la un MySQL de test.
+Deschide http://127.0.0.1:8080. Spring Boot citește și `.env.properties` din directorul de pornire, dacă fișierul există. Fișierul este ignorat de Git și poate conține `VICTORYCUP_DB_CONFIG`. Pentru verificările care importă înscrieri fictive, pornește o instanță separată conectată la un MySQL de test.
 
 ```powershell
 npm run check
