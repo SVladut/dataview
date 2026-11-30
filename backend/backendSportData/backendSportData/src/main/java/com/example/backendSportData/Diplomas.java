@@ -79,14 +79,14 @@ class Diplomas {
         }
     }
 
-    List<Entry> list() {
+    List<Entry> list(boolean history) {
         return jdbc.sql("""
             select id, category_id, category_name, result_at, active, printed, status, printed_at,
                    case when status = 'printing' and lease_until < now()
                         then 'Confirmarea a expirat. Verifică imprimanta înainte de a relua.'
                         else print_error end print_error
-            from victorycup_diplomas where active or status in ('review', 'printing') order by created_at desc
-            """).query(Entry.class).list();
+            from victorycup_diplomas where :history or active or status in ('review', 'printing') order by created_at desc
+            """).param("history", history).query(Entry.class).list();
     }
 
     File download(UUID id) {
@@ -119,6 +119,13 @@ class Diplomas {
             .orElseThrow(() -> error(HttpStatus.CONFLICT, "Rezervarea diplomei a expirat."));
     }
 
+    void release(UUID id, UUID token) {
+        change("""
+            update victorycup_diplomas set status = 'pending', claim_token = null, lease_until = null
+            where id = :id and claim_token = :token and status = 'claimed'
+            """, id, token);
+    }
+
     void begin(UUID id, UUID token) {
         change("""
             update victorycup_diplomas set status = 'printing', lease_until = now(3) + interval 10 minute
@@ -138,6 +145,14 @@ class Diplomas {
         change("""
             update victorycup_diplomas set status = 'review', lease_until = null,
               print_error = 'Imprimarea nu a fost confirmată. Verifică imprimanta înainte de a relua.'
+            where id = :id and claim_token = :token and status = 'printing'
+            """, id, token);
+    }
+
+    void browserSubmitted(UUID id, UUID token) {
+        change("""
+            update victorycup_diplomas set status = 'review', lease_until = null,
+              print_error = 'Cererea a fost trimisă browserului. Verifică exemplarul înainte de confirmare.'
             where id = :id and claim_token = :token and status = 'printing'
             """, id, token);
     }

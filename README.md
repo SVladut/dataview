@@ -12,7 +12,15 @@ Proiectul Spring Boot este în `backend/backendSportData/backendSportData`. Apli
 - La confirmarea finalei sau după salvarea ultimului timp de Traseu, serverul generează în aceeași tranzacție un PDF A4 pe categorie. Fiecare membru al unei echipe medaliate are propria pagină cu locul echipei. PDF-ul este salvat în MySQL și apare în panoul **Diplome PDF**, alături de starea imprimării.
 - Setează variabila GitHub Actions `VICTORYCUP_RENDER_URL` la adresa HTTPS a serviciului. Adresele GitHub Pages redirecționează către aceeași aplicație.
 
-### Agentul de printare
+### Printarea din browser
+
+Deschide **Printare diplome** din subsolul paginii principale, sau accesează direct `/printare.html`. Codul inițial este `1234` și poate fi schimbat prin `PRINT_DESK_CODE` pe Render. Această sesiune are acces doar la diplome.
+
+Pe calculatorul cu imprimanta, apasă **Alege imprimanta / probă** pentru dialogul nativ și **Pornește preluarea**. Lasă pagina deschisă. La fiecare trei secunde, pagina consultă MySQL prin API. Fiecare document este rezervat unei singure ferestre și este imprimat din PDF-ul salvat, cu toate paginile sale. Fișierele trimise browserului așteaptă confirmarea exemplarului în listă. Dacă ai anulat tipărirea, poți repune documentul în coadă.
+
+În modul obișnuit, browserul deschide dialogul de printare. Pentru tipărire automată fără dialog, configurează pe calculatorul dedicat imprimanta fizică implicită și activează politica `SilentPrintingEnabled` în Edge 144 sau mai nou. Pagina poate rula fără instalarea agentului Java. [Configurarea imprimării silențioase în Microsoft Edge](https://learn.microsoft.com/en-us/deployedge/microsoft-edge-browser-policies/silentprintingenabled)
+
+### Agentul Java opțional
 
 Construiește JAR-ul cu `mvnw.cmd package` din folderul proiectului Spring Boot. Copiază JAR-ul din `target` pe calculatorul cu imprimanta instalată. Folosește Java 17 sau mai nou și rulează în PowerShell:
 

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ro" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Printare diplome · VictoryCup</title>
+  <link rel="icon" href="./favicon.svg">
+  <link rel="stylesheet" href="./styles.css?v=11">
+  <link rel="stylesheet" href="./printare.css">
+  <script>try { document.documentElement.dataset.theme = localStorage.getItem('victorycup-theme') === 'light' ? 'light' : 'dark'; } catch {}</script>
+  <script type="module" src="./printare.js"></script>
+</head>
+<body>
+  <header class="site-header"><div class="container header-inner">
+    <a class="brand" href="./" aria-label="VictoryCup, pagina principală">VICTORY<span>CUP</span><i>.</i></a>
+    <nav class="header-nav" aria-label="Navigare principală"><a href="./#categories">Înscrieri</a><a href="./statistici.html">Statistici</a><a href="./printare.html" aria-current="page">Printare</a></nav>
+  </div></header>
+  <main class="container desk">
+    <h1>Printare diplome<b>.</b></h1>
+    <form id="login" hidden>
+      <label class="filter-field" for="code">Cod de acces<input id="code" type="password" inputmode="numeric" autocomplete="current-password" required></label>
+      <button class="primary-link">Intră</button>
+    </form>
+    <div id="desk" hidden>
+      <section class="station" aria-label="Setări imprimare">
+        <div><h2>Imprimanta acestui browser</h2>
+          <p>Alege destinația în dialogul de imprimare. Butonul de mai jos imprimă o pagină de probă.</p>
+          <button type="button" id="test">Alege imprimanta / probă</button>
+        </div>
+        <div><h2>Preluare automată</h2>
+          <p>Ține această pagină deschisă pe calculatorul cu imprimanta. Pentru tipărire fără dialog, configurează browserul pentru imprimare silențioasă.</p>
+          <button type="button" id="toggle" aria-pressed="false">Pornește preluarea</button>
+          <details><summary>Tipărire fără dialog pe Windows</summary><p>Pe calculatorul de printare, setează imprimanta fizică drept destinație implicită. În Edge 144 sau mai nou, politica <code>SilentPrintingEnabled</code> activată trimite automat la destinația implicită. Verifică rezultatul cu pagina de probă. <a href="https://learn.microsoft.com/en-us/deployedge/microsoft-edge-browser-policies/silentprintingenabled" target="_blank" rel="noopener">Configurare Microsoft Edge</a></p></details>
+        </div>
+      </section>
+      <h2>Fișiere generate</h2>
+      <p id="empty" hidden>Diplomele apar aici după încheierea unei categorii.</p>
+      <ul id="files" aria-label="Fișiere generate"></ul>
+    </div>
+    <p id="status" role="status">Se verifică accesul…</p>
+  </main>
+  <div id="paper" aria-hidden="true"></div>
+</body>
+</html>

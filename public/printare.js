@@ -1,0 +1,175 @@
+const $ = id => document.getElementById(id);
+let authenticated = false;
+let automatic = false;
+let refreshing = false;
+let printing = false;
+let lastList;
+let listUnavailable = false;
+
+function setAutomatic(on) {
+  automatic = on;
+  $('toggle').setAttribute('aria-pressed', String(on));
+  $('toggle').textContent = on ? 'Oprește preluarea' : 'Pornește preluarea';
+}
+
+function lockDesk() {
+  authenticated = false;
+  setAutomatic(false);
+  lastList = undefined;
+  $('files').replaceChildren();
+  $('desk').hidden = true;
+  $('login').hidden = false;
+}
+
+async function request(path, { method = 'GET', body, token } = {}) {
+  const headers = { 'X-Print-Desk': '1' };
+  if (body) headers['Content-Type'] = 'application/json';
+  if (token) headers['X-Print-Claim'] = token;
+  const response = await fetch('./api/print-desk/' + path, {
+    method, headers, body: body && JSON.stringify(body), cache: 'no-store',
+  });
+  if (response.status === 401) {
+    lockDesk();
+    throw new Error(path === 'login' ? 'Cod de acces incorect.' : 'Introdu codul de acces pentru printare.');
+  }
+  if (!response.ok) throw new Error(response.status === 409
+    ? 'Starea diplomei s-a schimbat. Verifică lista actualizată.'
+    : 'Cererea nu a reușit. Verifică legătura cu serverul.');
+  return response.status === 204 ? null : response.json();
+}
+
+const labels = { pending: 'În așteptare', claimed: 'Rezervat', printing: 'Imprimare în curs',
+  printed: 'Imprimat', review: 'De confirmat', superseded: 'Înlocuit · neimprimat' };
+
+function render(files) {
+  const key = JSON.stringify(files);
+  if (key === lastList) return;
+  lastList = key;
+  $('empty').hidden = files.length > 0;
+  $('files').replaceChildren(...files.map(file => {
+    const row = document.createElement('li');
+    row.dataset.printed = String(file.printed);
+    const name = document.createElement('strong');
+    name.textContent = file.categoryName;
+    const state = document.createElement('small');
+    state.textContent = [labels[file.status], !file.active && file.status !== 'superseded' ? 'versiune anterioară' : ''].filter(Boolean).join(' · ');
+    const link = document.createElement('a');
+    link.href = './api/print-desk/files/' + encodeURIComponent(file.id) + '/pdf';
+    link.textContent = 'Descarcă PDF';
+    row.append(name, state, link);
+    if (file.printError) {
+      state.title = file.printError;
+      for (const printed of [true, false]) {
+        const button = document.createElement('button');
+        button.textContent = printed ? 'Confirmă imprimarea' : file.active ? 'Repune în coadă' : 'Confirmă neimprimarea';
+        button.addEventListener('click', async () => {
+          if (!window.confirm(printed ? 'Exemplarul a fost imprimat?' : 'Confirmi că exemplarul nu a fost imprimat?')) return;
+          try {
+            await request('files/' + file.id + '/resolve', { method: 'POST', body: { printed } });
+            await refresh();
+          } catch (error) { $('status').textContent = error.message; }
+        });
+        row.append(button);
+      }
+    }
+    return row;
+  }));
+}
+
+// afterprint signals the end of preview, including cancellation. Only an operator confirms the paper copy.
+function printPages() {
+  return new Promise((resolve, reject) => {
+    function finish() { clean(); resolve(); }
+    function clean() {
+      window.removeEventListener('afterprint', finish);
+      clearTimeout(timeout);
+    }
+    const timeout = setTimeout(() => {
+      clean();
+      reject(new Error('Browserul nu a confirmat închiderea dialogului. Verifică imprimanta înainte de a continua.'));
+    }, 120_000);
+    window.addEventListener('afterprint', finish, { once: true });
+    try { window.print(); } catch (error) { clean(); reject(error); }
+  });
+}
+
+async function nextFile() {
+  const job = await request('claim', { method: 'POST' });
+  if (!job) return;
+  const post = action => request(job.id + '/' + action, { method: 'POST', token: job.token });
+  let began = false;
+  try {
+    const pages = await request(job.id + '/pages', { token: job.token });
+    const images = await Promise.all(pages.map(async data => {
+      const image = new Image();
+      image.src = 'data:image/png;base64,' + data;
+      await image.decode();
+      return image;
+    }));
+    if (!automatic) return;
+    $('paper').replaceChildren(...images);
+    await post('begin');
+    began = true;
+    $('status').textContent = 'Se trimite la imprimare categoria ' + job.categoryId + '…';
+    try { await printPages(); }
+    finally { await post('submitted'); }
+    $('status').textContent = 'Verifică exemplarul pentru ' + job.categoryId + ' și confirmă imprimarea în listă.';
+  } finally {
+    $('paper').replaceChildren();
+    if (!began) await post('release');
+  }
+}
+
+async function refresh() {
+  if (refreshing) return;
+  refreshing = true;
+  try {
+    render(await request('files'));
+    if (!authenticated || listUnavailable) $('status').textContent = automatic ? 'Preluare activă pe acest calculator.' : '';
+    listUnavailable = false;
+    authenticated = true;
+    $('login').hidden = true;
+    $('desk').hidden = false;
+    if (automatic && !printing) {
+      printing = true;
+      try { await nextFile(); }
+      catch (error) {
+        setAutomatic(false);
+        $('status').textContent = 'Preluarea s-a oprit. ' + error.message;
+      } finally { printing = false; }
+    }
+  } catch (error) {
+    listUnavailable = true;
+    $('files').replaceChildren();
+    lastList = undefined;
+    $('empty').hidden = true;
+    if (!authenticated) $('login').hidden = false;
+    $('status').textContent = error.message;
+  } finally { refreshing = false; }
+}
+
+$('login').addEventListener('submit', async event => {
+  event.preventDefault();
+  try {
+    await request('login', { method: 'POST', body: { key: $('code').value } });
+    $('code').value = '';
+    await refresh();
+  } catch (error) { $('status').textContent = error.message; }
+});
+$('toggle').addEventListener('click', () => {
+  setAutomatic(!automatic);
+  $('status').textContent = automatic ? 'Preluare activă pe acest calculator.' : 'Preluarea este oprită.';
+  if (automatic) refresh();
+});
+$('test').addEventListener('click', async () => {
+  if (printing) return;
+  printing = true;
+  const sample = document.createElement('p');
+  sample.textContent = 'VictoryCup · Probă de imprimare A4';
+  $('paper').replaceChildren(sample);
+  try { await printPages(); } catch (error) { $('status').textContent = error.message; }
+  finally { $('paper').replaceChildren(); printing = false; }
+});
+refresh();
+setInterval(() => { if (authenticated) refresh(); }, 3000);
+window.addEventListener('online', refresh);

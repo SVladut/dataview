@@ -15,13 +15,16 @@ class Access {
     private final String operatorKey;
     private final String printerKey;
     private final String registrationKey;
+    private final String printDeskCode;
 
     Access(@Value("${victorycup.operator-key}") String operatorKey,
            @Value("${victorycup.print-agent-key}") String printerKey,
-           @Value("${victorycup.registration-import-key}") String registrationKey) {
+           @Value("${victorycup.registration-import-key}") String registrationKey,
+           @Value("${PRINT_DESK_CODE:1234}") String printDeskCode) {
         this.operatorKey = operatorKey;
         this.printerKey = printerKey;
         this.registrationKey = registrationKey;
+        this.printDeskCode = printDeskCode;
     }
 
     void login(HttpServletRequest request, String key) {
@@ -40,6 +43,19 @@ class Access {
 
     void printer(HttpServletRequest request) {
         if (!matches(printerKey, bearer(request))) unauthorized();
+    }
+
+    void loginPrintDesk(HttpServletRequest request, String code) {
+        if (printDeskCode.isBlank() || code == null || !MessageDigest.isEqual(
+            printDeskCode.getBytes(StandardCharsets.UTF_8), code.getBytes(StandardCharsets.UTF_8))) unauthorized();
+        request.getSession();
+        request.changeSessionId();
+        request.getSession().setAttribute("victorycup.print-desk", true);
+    }
+
+    void printDesk(HttpServletRequest request) {
+        var session = request.getSession(false);
+        if (session == null || !Boolean.TRUE.equals(session.getAttribute("victorycup.print-desk"))) unauthorized();
     }
 
     void importRegistrations(HttpServletRequest request) {

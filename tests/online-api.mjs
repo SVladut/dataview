@@ -45,6 +45,16 @@ assert.notEqual(otherDevice, cookie);
 await expect(await api('registrations', { method: 'PUT', body: sample }), 401);
 await expect(await api('operator/diplomas', { key: printer }), 401);
 await expect(await api('print/claim', { method: 'POST', key: operator }), 401);
+await expect(await api('print-desk/files'), 401);
+await expect(await api('print-desk/login', { method: 'POST', body: { key: 'incorrect' } }), 401);
+const deskLogin = await expect(await api('print-desk/login', {
+  method: 'POST', body: { key: process.env.PRINT_DESK_CODE || '1234' },
+}), 204);
+const deskCookie = deskLogin.headers.get('set-cookie').split(';')[0];
+await expect(await api('operator/diplomas', { cookie: deskCookie }), 401);
+const deskClaim = () => api('print-desk/claim', {
+  method: 'POST', cookie: deskCookie, requestHeaders: { 'X-Print-Desk': '1' },
+});
 
 function storage() {
   const values = new Map();
@@ -169,10 +179,25 @@ try {
   await expect(await api(`print/${second.job.id}/failed`, second.options), 204);
   await expect(await api('print/claim', { method: 'POST', key: printer }), 204);
   await expect(await api(`operator/diplomas/${second.job.id}/resolve`, { method: 'POST', cookie, body: { printed: false } }), 204);
-  const retried = await claim();
-  assert.equal(retried.job.id, second.job.id);
-  assert.notEqual(retried.job.token, second.job.token);
-  await expect(await api(`print/${retried.job.id}/complete`, retried.options), 204);
+  const claims = await Promise.all([deskClaim(), deskClaim()]);
+  assert.deepEqual(claims.map(response => response.status).sort(), [200, 204]);
+  const reserved = await claims.find(response => response.status === 200).json();
+  assert.equal(reserved.id, second.job.id);
+  await expect(await api(`print-desk/${reserved.id}/release`, { method: 'POST', cookie: deskCookie, token: reserved.token }), 204);
+  const job = await (await expect(await deskClaim(), 200)).json();
+  const route = 'print-desk/' + job.id;
+  const options = { cookie: deskCookie, token: job.token };
+  await expect(await api(route + '/pages', { ...options, token: reserved.token }), 409);
+  const pages = await (await expect(await api(route + '/pages', options), 200)).json();
+  assert.equal(pages.length, 4);
+  for (const png of pages) assert.equal(Buffer.from(png, 'base64').subarray(1, 4).toString(), 'PNG');
+  await expect(await api(route + '/begin', { ...options, method: 'POST' }), 204);
+  await expect(await api(route + '/submitted', { ...options, method: 'POST' }), 204);
+  await expect(await deskClaim(), 204);
+  const deskFile = async () => (await (await api('print-desk/files', options)).json()).find(file => file.id === job.id);
+  assert.equal((await deskFile()).printed, false);
+  await expect(await api(`print-desk/files/${job.id}/resolve`, { ...options, method: 'POST', body: { printed: true } }), 204);
+  assert.equal((await deskFile()).printed, true);
   console.log('API online: statistici, înscrieri, salvări concurente, ecrane independente, timpi, diplome și confirmarea printării.');
 } finally {
   await expect(await api('registrations', { method: 'PUT', body: originalCatalog, cookie }), 204);

@@ -1,0 +1,27 @@
+.desk { max-width: 1050px; padding-block: 48px; }
+.desk h1 { font-size: clamp(3rem, 8vw, 5rem); white-space: normal; margin-bottom: 32px; }
+.desk h2 { font: 700 1.65rem/1.1 'Barlow Condensed', sans-serif; margin: 0 0 12px; }
+.desk p { color: var(--muted); }
+.desk #login { max-width: 340px; }
+.desk #login button { margin-top: 16px; }
+.station { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 20px; margin-bottom: 36px; }
+.station > div, #files li { border: 1px solid var(--line); background: var(--surface); padding: 18px; border-radius: 8px; }
+.station p { font-size: .875rem; }
+.station details { margin-top: 12px; font-size: .85rem; }
+.station button, #files button { border: 1px solid var(--line); border-radius: 6px; background: var(--surface-2); padding: 8px 12px; }
+#toggle[aria-pressed=true] { border-color: var(--male); color: var(--male); }
+#files { list-style: none; padding: 0; display: grid; gap: 8px; }
+#files li { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; }
+#files strong { flex: 1 1 230px; }
+#files small { color: var(--muted); }
+#files [data-printed=true] small { color: var(--male); }
+#paper { display: none; }
+@page { size: A4 portrait; margin: 0; }
+@media print {
+  html, body { background: white; color: black; margin: 0; padding: 0; }
+  body > :not(#paper) { display: none !important; }
+  #paper { display: block; }
+  #paper img { display: block; width: 100%; max-height: 100vh; object-fit: contain; break-inside: avoid; }
+  #paper img + img { break-before: page; }
+  #paper p { padding: 20mm; font: 20pt sans-serif; }
+}

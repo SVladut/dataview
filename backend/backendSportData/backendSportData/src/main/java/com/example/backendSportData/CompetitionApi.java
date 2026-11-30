@@ -119,7 +119,7 @@ class CompetitionApi {
     @GetMapping("/operator/diplomas")
     ResponseEntity<List<Diplomas.Entry>> diplomas(HttpServletRequest request) {
         access.operator(request);
-        return noCache(diplomas.list());
+        return noCache(diplomas.list(false));
     }
 
     @GetMapping("/operator/diplomas/{id}/pdf")
@@ -168,7 +168,7 @@ class CompetitionApi {
         return ResponseEntity.noContent().build();
     }
 
-    private static ResponseEntity<byte[]> pdf(Diplomas.File file) {
+    static ResponseEntity<byte[]> pdf(Diplomas.File file) {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).contentType(MediaType.APPLICATION_PDF)
             .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment().filename("Rezultate-" + file.categoryId() + ".pdf").build().toString())
             .body(file.content());
