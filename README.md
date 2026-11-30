@@ -78,7 +78,7 @@ Pop-Location
 npm start
 ```
 
-Deschide http://127.0.0.1:8080. Pentru baza locală, setează variabilele JDBC și cheile de test înainte de pornire.
+Deschide http://127.0.0.1:8080. Spring Boot citește și `.env.properties` din directorul de pornire, dacă fișierul există. Fișierul este ignorat de Git și poate conține `VICTORYCUP_DB_CONFIG` și `VICTORYCUP_SYNC_REGISTRATIONS`. Pentru verificările care importă înscrieri fictive, pornește o instanță separată conectată la un MySQL de test.
 
 ```powershell
 npm run check
