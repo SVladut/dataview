@@ -187,7 +187,7 @@ def main():
         data = athlete_names_data(data, include_clubs=args.club_statistics, include_teams=args.club_statistics)
     if billing is not None:
         data['billing'] = billing
-    output = ROOT / 'public' / 'data' / 'registrations.json'
+    output = ROOT / 'tests' / 'fixtures' / 'registrations.json'
     temporary = output.with_suffix('.tmp')
     temporary.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     temporary.replace(output)

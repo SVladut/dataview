@@ -1,8 +1,8 @@
 import { athleteDisplayName } from './model.js?v=16';
 import { courseElapsed, courseRanking, courseRun, formatCourseTime, nextCourseAthlete, PENALTY_SECONDS } from './course-model.js?v=1';
-import { readCourse, updateCourse } from './course-session.js?v=1';
-import { openCourseAudience } from './score-session.js?v=20';
-import { sendPodium } from './podium.js?v=2';
+import { readCourse, updateCourse } from './course-session.js?v=2';
+import { categoryStorage, changeCategory, selectDisplay, serverNow, syncCategory } from './competition-api.js?v=2';
+import { courseSelection, openDisplayWindow, tatami, tatamiUrl } from './display.js?v=1';
 
 export function setupCourseScore(audience, podium) {
   const byId = id => document.getElementById(id);
@@ -28,7 +28,7 @@ export function setupCourseScore(audience, podium) {
   }
 
   function paint() {
-    const now = Date.now();
+    const now = serverNow();
     const age = now - (run.finishedAt ?? now);
     const animate = run.finished && run.mistakes > 0 && !motion.matches;
     const duration = animate ? Math.min(2400, 550 + run.mistakes * 275) : 0;
@@ -78,8 +78,7 @@ export function setupCourseScore(audience, podium) {
       const places = ranking.filter(result => result.place <= 3)
         .map(result => ({ ...result, detail: formatCourseTime(result.time) }));
       const key = JSON.stringify(['traseu', course.categoryId, places.map(({ entrant, time }) => [entrant.id, time])]);
-      const finishedAt = Math.max(...course.athletes.map(person => courseRun(course, person.id).finishedAt ?? 0)) || undefined;
-      if (podium.render(places, { categoryName: course.categoryName, categoryId: course.categoryId, finishedAt, key }) && audience) autoPodium = key;
+      if (podium.render(places, { categoryName: course.categoryName, key }) && audience) autoPodium = key;
     } else {
       autoPodium = null;
       podium.clear();
@@ -91,14 +90,14 @@ export function setupCourseScore(audience, podium) {
   function load(categoryId, athleteId) {
     view.hidden = false;
     try {
-      course = readCourse(categoryId);
+      course = readCourse(categoryId, categoryStorage(categoryId));
       const current = course?.athletes.find(person => person.id === athleteId);
       if (!current) throw new Error('Selectează un sportiv din lista de start.');
       if (athlete?.id !== athleteId || byId('back-course').dataset.category !== categoryId) mistakes.value = '0';
       athlete = current;
       const back = byId('back-course');
       back.dataset.category = categoryId;
-      back.href = `./traseu.html?category=${encodeURIComponent(categoryId)}`;
+      back.href = tatamiUrl(`./traseu.html?category=${encodeURIComponent(categoryId)}`);
       document.title = `Traseu · ${athleteDisplayName(athlete.name)}`;
       arena.hidden = false;
       byId('course-open-public').disabled = false;
@@ -115,18 +114,35 @@ export function setupCourseScore(audience, podium) {
     }
   }
 
-  function act(action) {
+  async function act(action) {
     if (audience || !athlete) return;
+    const categoryId = course.categoryId;
+    const athleteId = athlete.id;
+    const expected = run;
     try {
-      updateCourse(course.categoryId, athlete.id, action);
-      load(course.categoryId, athlete.id);
-    } catch (error) { text('course-message', error.message); }
+      await changeCategory(categoryId, (storage, time) => {
+        const latestCourse = readCourse(categoryId, storage);
+        if (!latestCourse) throw new Error('Lista de start a fost modificată. Revino la categorie.');
+        const latest = courseRun(latestCourse, athleteId);
+        if (['startedAt', 'elapsedMs', 'finishedAt', 'finished', 'mistakes'].some(field => expected[field] !== latest[field])) {
+          throw new Error('Cronometrarea s-a schimbat. Verifică timpul și încearcă din nou.');
+        }
+        return updateCourse(categoryId, athleteId, action, storage, time);
+      });
+      load(categoryId, athleteId);
+    } catch (error) {
+      await syncCategory(categoryId).catch(() => {});
+      load(categoryId, athleteId);
+      text('course-message', error.message);
+    }
   }
 
-  function openPublic(id, force = false) {
+  async function openPublic(id, { force = false, presentPodium = false } = {}) {
+    const popup = openDisplayWindow(force);
     try {
-      if (openCourseAudience(course.categoryId, id, localStorage, force)) return true;
-      text('course-message', 'Permite ferestrele pop-up pentru a afișa traseul spectatorilor.');
+      await selectDisplay(tatami, { ...courseSelection(course.categoryId, id), podium: presentPodium });
+      if (!popup) text('course-message', 'Permite ferestrele pop-up sau deschide linkul public pe ecranul spectatorilor.');
+      return true;
     } catch (error) { text('course-message', error.message); }
     return false;
   }
@@ -142,21 +158,19 @@ export function setupCourseScore(audience, podium) {
       act({ type: 'reset' });
     }
   });
-  startNext.addEventListener('click', () => {
+  startNext.addEventListener('click', async () => {
     if (!next || !run.finished) return;
-    openPublic(next.id);
+    const id = next.id;
+    if (!await openPublic(id)) return;
     const url = new URL(location.href);
-    url.searchParams.set('athlete', next.id);
-    history.replaceState(null, '', url);
-    load(course.categoryId, next.id);
+    url.searchParams.set('athlete', id);
+    url.searchParams.delete('popup');
+    location.replace(url);
   });
-  byId('course-open-public').addEventListener('click', () => { if (athlete) openPublic(athlete.id, true); });
+  byId('course-open-public').addEventListener('click', () => { if (athlete) openPublic(athlete.id, { force: true }); });
   showPodium.addEventListener('click', () => {
     if (!podium.key) return;
-    if (!audience && openPublic(athlete.id)) {
-      try { sendPodium(podium.key); }
-      catch (error) { text('course-message', error.message); }
-    }
+    if (!audience) openPublic(athlete.id, { presentPodium: true });
     autoPodium = null;
     podium.show();
   });

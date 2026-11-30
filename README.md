@@ -1,6 +1,34 @@
 # VictoryCup — Ediția de iarnă
 
-Site static pentru înscrierile competiției de karate, compatibil cu GitHub Pages. Fără framework sau dependențe JavaScript.
+Aplicație pentru înscrieri, arbitraj, rezultate și diplome, servită de Spring Boot.
+
+## Backend online pe Render
+
+Proiectul Spring Boot este în `backend/backendSportData/backendSportData`. Aplicația servește interfața și API-ul de la aceeași adresă. Baza MySQL existentă **`v_iarna`** păstrează catalogul, statisticile, tragerile, scorurile, timpii, ecranele publice, diplomele PDF și starea imprimării. Flyway gestionează tabelele `victorycup_registrations`, `victorycup_category_state`, `victorycup_displays` și `victorycup_diplomas`.
+
+- Importă `render.yaml` ca Blueprint. În **Environment** setează `VICTORYCUP_DB_CONFIG` cu `host`, `port`, `user`, `password`, `database` și `ssl_ca_pem` în format JSON. Spring Boot citește conexiunea din `application.properties` și verifică certificatul MySQL față de CA-ul furnizat. Configurarea JDBC directă acceptă `JDBC_URL`, `DB_USER` și `DB_PASSWORD`. Contul MySQL are nevoie de citire în tabelele de înscrieri și de plăți, plus permisiuni de migrare și de citire/scriere în tabelele VictoryCup. Permite conexiunile din Render la serverul MySQL. [Variabile de mediu în Render](https://render.com/docs/configure-environment-variables) · [Adresele outbound Render](https://render.com/docs/outbound-ip-addresses) · [TLS MySQL](https://dev.mysql.com/doc/connector-j/en/connector-j-server-authentication.html)
+- Configurează chei aleatoare distincte, de cel puțin 24 de caractere, pentru `OPERATOR_KEY` și `PRINT_AGENT_KEY`. Operatorul introduce codul în interfață la prima modificare. Agentul folosește cheia lui pentru rezervarea și descărcarea PDF-urilor.
+- Render activează `VICTORYCUP_SYNC_REGISTRATIONS=true`. Spring Boot citește înscrierile și taxele după pornire și la 20 de secunde după fiecare citire. Publică o revizie nouă când se schimbă datele. `GET /api/registrations` și `GET /api/statistics` folosesc același catalog. Pentru o instanță de test se poate importa un catalog prin `PUT /api/registrations` cu autentificare.
+- La confirmarea finalei sau după salvarea ultimului timp de Traseu, serverul generează în aceeași tranzacție un PDF A4 pe categorie. Fiecare membru al unei echipe medaliate are propria pagină cu locul echipei. PDF-ul este salvat în MySQL și apare în panoul **Diplome PDF**, alături de starea imprimării.
+- Setează variabila GitHub Actions `VICTORYCUP_RENDER_URL` la adresa HTTPS a serviciului. Adresele GitHub Pages redirecționează către aceeași aplicație.
+
+### Agentul de printare
+
+Construiește JAR-ul cu `mvnw.cmd package` din folderul proiectului Spring Boot. Copiază JAR-ul din `target` pe calculatorul cu imprimanta instalată. Folosește Java 17 sau mai nou și rulează în PowerShell:
+
+```powershell
+java -jar .\backendSportData-0.0.1-SNAPSHOT.jar print-agent --list-printers
+$env:VICTORYCUP_API_URL = 'https://adresa-aplicatiei.onrender.com'
+$env:VICTORYCUP_PRINTER = 'Numele exact listat mai sus'
+$env:PRINT_AGENT_KEY = 'Cheia agentului configurată pe Render'
+java -jar .\backendSportData-0.0.1-SNAPSHOT.jar print-agent
+```
+
+Agentul verifică la fiecare minut. Rezervă o diplomă, descarcă PDF-ul și îl trimite imprimantei configurate. `printed` devine adevărat când sistemul de printare acceptă lucrarea. Dacă agentul pierde confirmarea după începerea unei lucrări, documentul poate fi verificat în **Diplome PDF** înainte de o reluare. Corectarea podiumului înlocuiește în coadă versiunea care încă așteaptă.
+
+### Verificări locale
+
+`npm run check` verifică interfața și regulile competiției. `mvnw.cmd package` verifică backendul și diplomele. Pentru un MySQL local de test, pornește aplicația pe portul 18080 cu `JDBC_URL`, `DB_USER`, `DB_PASSWORD`, `OPERATOR_KEY` și `PRINT_AGENT_KEY` configurate. Din rădăcina repo-ului rulează `node tests/online-api.mjs`. Scriptul importă temporar înscrieri fictive în instanța locală și simulează acceptarea PDF-urilor în coada de printare.
 
 - Numărul sportivilor unici, al înscrierilor și al categoriilor cu minimum un sportiv.
 - Toate categoriile, inclusiv cele goale. Click pe categorie pentru înscrieri.
@@ -17,7 +45,7 @@ Fiecare dintre cele 160 de categorii afișează denumirea completă, cu proba, f
 
 La probele eliminatorii, butonul „Bracket” deschide `bracket.html?category=COD`, cu un tablou eliminatoriu în roșu/albastru. Tragerea la sorți distribuie înscrișii în poziții și completează automat tururile libere; la Kata echipe, o echipă ocupă o singură poziție. Selectează un meci pregătit și apasă „Start meci”: pagina curentă devine panoul operatorului, iar o fereastră separată afișează meciul pentru public. La final, operatorul confirmă manual câștigătorul, care avansează în bracket. Se pot reseta rezultatele sau reface tragerea. Schimbarea unui câștigător anulează rezultatele dependente din tururile următoare. Tabloul ocupă fereastra și adaptează automat toate tururile la lățimea și înălțimea disponibile, fără derulare. În vizualizarea compactă apar numele, iar detaliile sunt disponibile la trecerea cursorului; membrii echipelor se deschid într-un dialog separat.
 
-La Traseu, „Listă de start” deschide cronometrarea individuală. Operatorul pornește și oprește timpul cu Space, apoi introduce greșelile și salvează rezultatul. Fiecare greșeală adaugă 3 secunde. Ecranul public afișează sportivul curent, cine se pregătește și timpul final după animația penalizărilor. După salvarea tuturor timpilor, lista afișează clasamentul, iar publicul vede podiumul. Timpii se salvează în browser, la sutime de secundă. La timp final egal, au prioritate sportivii cu mai puține greșeli, apoi ordinea din lista de start. Sportivii de pe pozițiile 3 și 4 din clasament primesc locul 3 dacă sunt cel puțin patru participanți.
+La Traseu, „Listă de start” deschide cronometrarea individuală. Operatorul pornește și oprește timpul cu Space, apoi introduce greșelile și salvează rezultatul. Fiecare greșeală adaugă 3 secunde. Ecranul public afișează sportivul curent, cine se pregătește și timpul final după animația penalizărilor. După salvarea tuturor timpilor, lista afișează clasamentul, iar publicul vede podiumul. Timpii sunt salvați în MySQL și afișați la sutime de secundă. La timp final egal, au prioritate sportivii cu mai puține greșeli, apoi ordinea din lista de start. Sportivii de pe pozițiile 3 și 4 primesc locul 3 dacă sunt cel puțin patru participanți.
 
 Panoul operatorului include scor +1/−1, cele șase marcaje K/HK/H pentru fiecare culoare, durate de 60/90/120 de secunde, pornire/oprire, ajustarea timpului și confirmarea câștigătorului. Fereastra publicului afișează numele, cluburile, scorurile, penalizările și timpul, cu roșu în stânga și albastru în dreapta; operatorul are orientarea opusă, ca în DevVisionScore. Fereastra publicului se mută pe monitorul HDMI, în modul desktop extins, și se activează „Ecran complet”. Ea este refolosită la următorul meci, păstrând poziția și fullscreen. Dacă browserul blochează deschiderea, permite pop-up-urile și folosește „Deschide ecranul public” din panoul operatorului. Scorurile și penalizările se comandă numai din panoul operatorului; timpul expirat nu desemnează automat un câștigător.
 
@@ -25,7 +53,9 @@ Zona „Urmează”, vizibilă operatorului și publicului, arată numele și cl
 
 În panoul operatorului, `Space` pornește sau oprește cronometrul, `←` scade o secundă, iar `→` adaugă o secundă. Pentru albastru, `Z` adaugă un punct și `X` scade un punct. Pentru roșu, `,` adaugă un punct și `.` scade un punct. Avertismentele se bifează și se debifează de la stânga la dreapta cu `Q W E` și `A S D` pentru albastru, respectiv `I O P` și `J K L` pentru roșu.
 
-Tragerea, rezultatele și meciurile în lucru se păstrează în stocarea locală a aceluiași browser, inclusiv după navigare și reîncărcare. Sincronizarea ferestrelor folosește notificări `BroadcastChannel`/`storage` și starea completă a meciului; cronometrul folosește un termen absolut pentru a evita deriva între ferestre. Aceste rezultate sunt locale laptopului și nu se scriu în MySQL. Refacerea tragerii sau schimbarea unui rezultat anterior invalidează sesiunile vechi afectate. Când lista participanților se schimbă, categoria își reconstruiește tragerea la următoarea încărcare.
+Tragerea, rezultatele și meciurile în lucru sunt comune tuturor dispozitivelor. Fiecare salvare verifică revizia categoriei. Dacă doi operatori salvează din aceeași revizie, serverul acceptă prima modificare, iar celălalt operator reîncarcă starea și poate repeta acțiunea. Cronometrele se raportează la ceasul serverului. O tragere salvată își păstrează componența până când operatorul o reface.
+
+„Link public” deschide afișajul și pe alt dispozitiv. Afișajul urmărește implicit Tatami 1. Pentru un al doilea tatami, pornește navigarea operatorului cu `/?tatami=2` și deschide `/score.html?view=public&tatami=2` pentru spectatori.
 
 Tragerea separă sportivii aceluiași club în ramuri cât mai îndepărtate: doi în jumătăți opuse (întâlnire posibilă doar în finală), trei–patru în sferturi diferite (cel mai devreme în semifinale), cinci–opt în optimi diferite etc. Fiecare club și numărul total de participanți sunt împărțite echilibrat la fiecare nivel al tabloului, inclusiv când există tururi libere. Întâlnirile timpurii apar doar când numărul sportivilor clubului le impune. Refacerea tragerii păstrează separarea și schimbă aleator pozițiile în interiorul acestor reguli. Numele cluburilor se compară fără diferențe de majuscule, spații sau diacritice; lipsa clubului nu grupează sportivii necunoscuți într-un singur club. Regula se aplică și echipelor cu același club.
 
@@ -39,13 +69,16 @@ Fonturile Manrope și Barlow Condensed sunt găzduite local în `public/fonts/`,
 
 ## Pornire locală
 
-Cu Python 3 și Node.js 24 instalate:
+Cu Java, Node.js 24 și o instanță MySQL de test configurată:
 
 ```powershell
+Push-Location backend/backendSportData/backendSportData
+.\mvnw.cmd package
+Pop-Location
 npm start
 ```
 
-Deschide http://127.0.0.1:4173. Fișierele trebuie servite prin HTTP, deoarece aplicația încarcă JSON prin `fetch`.
+Deschide http://127.0.0.1:8080. Pentru baza locală, setează variabilele JDBC și cheile de test înainte de pornire.
 
 ```powershell
 npm run check
@@ -53,11 +86,7 @@ npm run check
 
 ## Datele din MySQL
 
-Site-ul funcționează integral pe **GitHub Pages**, fără un server API separat. **GitHub Actions interoghează MySQL la aproximativ 5 minute**, generează JSON și publică noua versiune. Browserul folosește GET pe `data/registrations.json`; momentul citirii rămâne în JSON pentru validare, fără afișare în pagină. Programarea GitHub poate avea întârzieri; datele nu se schimbă sincron cu fiecare modificare MySQL.
-
-Conexiunea este configurată în secretul repository-ului **`VICTORYCUP_DB_CONFIG`**, un obiect JSON cu `host`, `port`, `user`, `password`, `database` și `ssl_ca_pem` (conținutul certificatului). Secretul este disponibil doar pasului de export; nu este inclus în fișierele publicate. Conexiunea folosește TLS și tranzacții read-only.
-
-Workflow-ul folosește `--athlete-names-only --club-statistics`: publică numele, cluburile, înscrierile în categorii, gruparea pe echipe și totalurile agregate de plată pe club. Nu publică vârste, greutăți, grade, sex, contacte, sume individuale sau starea achitării fiecărui sportiv. Datele publicate sunt accesibile tuturor vizitatorilor site-ului.
+API-ul publică numele, cluburile, înscrierile în categorii, gruparea pe echipe și totalurile agregate de plată pe club. Vârsta și sexul sunt folosite intern pentru deduplicare. Datele publicate sunt accesibile vizitatorilor site-ului.
 
 Totalul fiecărui club este suma `suma` din `plati` plus `suma` din `plati_echipe`, în RON. Acesta include sumele achitate și nu reprezintă soldul neachitat. Sumele sunt păstrate ca numere întregi de bani pentru a evita erorile de virgulă mobilă. Cluburile sunt normalizate după spații, majuscule și diacritice; lipsa sumelor este afișată distinct de o sumă efectivă de zero. Cluburile cu taxe înregistrate, dar fără sportivi în export, rămân vizibile.
 
@@ -87,16 +116,12 @@ python scripts/export_data.py --athlete-names-only --club-statistics
 npm run check
 ```
 
-Scriptul citește într-o tranzacție read-only, verifică certificatul prin CA-ul furnizat (modul MySQL `VERIFY_CA`) și înlocuiește atomic `public/data/registrations.json`. Nu modifică baza de date. CA-ul CloudClusters nu include hostname-ul public, de aceea verificarea se face prin CA. Parola, `.env`, certificatele și driverul local sunt ignorate de Git.
+Scriptul citește într-o tranzacție read-only, verifică certificatul prin CA-ul furnizat (modul MySQL `VERIFY_CA`) și înlocuiește atomic `tests/fixtures/registrations.json`. CA-ul CloudClusters folosește verificarea prin CA. Parola, `.env`, certificatele și driverul local sunt ignorate de Git.
 
-Pentru actualizare locală, rulează din nou exportul. Pentru actualizare online imediată, folosește **Actions → Publică VictoryCup pe GitHub Pages → Run workflow**; altfel rulează programarea automată. Datele generate în Actions se publică direct în artifactul Pages, fără commituri repetate în repository.
+Exportul local rămâne disponibil pentru verificări și rapoarte.
 
 ## GitHub Pages
 
-Workflow-ul `.github/workflows/pages.yml` citește baza, verifică aplicația și publică **doar `public/`** la fiecare push pe `main`, la aproximativ 5 minute sau la pornire manuală. În repository, **Settings → Pages → Build and deployment → Source → GitHub Actions**. Lipsa exportului sau o eroare MySQL oprește publicarea și păstrează ultima versiune funcțională.
-
-În repository-urile publice GitHub poate dezactiva programarea după 60 de zile fără activitate. Aceasta se poate reactiva din Actions. [Documentația programărilor GitHub Actions](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule).
-
-Adresa pentru repository-ul curent este https://svladut.github.io/dataview/ după o publicare reușită. Toate resursele au căi relative, compatibile cu subdirectorul `/dataview/`.
+Workflow-ul `.github/workflows/pages.yml` verifică aplicația și publică redirecționările la un push pe `main` sau la pornire manuală. În repository, alege **Settings → Pages → Build and deployment → Source → GitHub Actions**. Linkurile existente din subdirectorul `/dataview/` își păstrează parametrii la redirecționare.
 
 Documentație: [configurarea GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).

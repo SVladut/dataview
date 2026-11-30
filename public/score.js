@@ -2,11 +2,12 @@ import { SIDES, remainingTime, formatTime } from './score-model.js?v=15';
 import { athleteDisplayName } from './model.js?v=16';
 import { getCategoryFullName } from './category-names.js?v=10';
 import { podiumPlaces } from './bracket-model.js?v=20';
-import { currentScore, updateMatch, scoreKey, drawKey, channelName, notifyMatch, openAudience, activeMatch, activeCourse, activeMatchKey, audiencePresenceKey, readDraw, upcomingMatch, prepareMatch } from './score-session.js?v=20';
-import { setupCourseScore } from './course-score.js?v=2';
-import { courseKey } from './course-session.js?v=1';
-import { createPodium, presentPodiumKey, sendPodium } from './podium.js?v=2';
-import { setupDiplomaControls } from './diploma-controls.js?v=1';
+import { currentScore, updateMatch, channelName, notifyMatch, readDraw, upcomingMatch, prepareMatch } from './score-session.js?v=21';
+import { setupCourseScore } from './course-score.js?v=4';
+import { createPodium } from './podium.js?v=4';
+import { setupDiplomaControls } from './diploma-controls.js?v=3';
+import { categoryStorage, changeCategory, readDisplayView, selectDisplay, serverNow, syncCategory } from './competition-api.js?v=2';
+import { displayUrl, matchSelection, openDisplayWindow, tatami, tatamiUrl, trackDisplayWindow } from './display.js?v=1';
 
 const params = new URL(location.href).searchParams;
 const audience = params.get('view') === 'public';
@@ -25,8 +26,10 @@ const showPodium = document.querySelector('#show-podium');
 if (!audience) setupDiplomaControls();
 let match;
 let available = false;
-const audienceId = crypto.randomUUID();
-let lastPresence = 0;
+let expiring = false;
+let display;
+let renderedStorage;
+let pendingPresentation;
 const shortcuts = new Map();
 const penaltyKeys = { blue: ['qwe', 'asd'], red: ['iop', 'jkl'] };
 
@@ -34,14 +37,6 @@ function bindShortcut(key, button, label = key.toUpperCase()) {
   shortcuts.set(key === 'Space' ? ' ' : key.toLowerCase(), button);
   button.setAttribute('aria-keyshortcuts', key.length === 1 ? key.toUpperCase() : key);
   button.title = `Scurtătură · ${label}`;
-}
-
-function markAudience() {
-  if (!audience) return;
-  try {
-    lastPresence = Date.now();
-    localStorage.setItem(audiencePresenceKey, JSON.stringify({ id: audienceId, lastSeen: lastPresence }));
-  } catch { /* Mesajul despre stocarea indisponibilă este afișat de refresh. */ }
 }
 
 function text(id, value) {
@@ -59,24 +54,21 @@ function refreshPodium(draw, categoryName) {
   }
 
   const key = JSON.stringify([draw.drawId, places.map(({ entrant }) => entrant.id)]);
-  const finishedAt = draw.results[matchId]?.finishedAt ?? match.finishedAt;
-  if (podium.render(places, { categoryId, categoryName, finishedAt, key }) && audience && !podium.open) podium.show();
+  if (podium.render(places, { categoryName, key }) && audience && !podium.open) podium.show();
 }
 
-showPodium.addEventListener('click', () => {
+showPodium.addEventListener('click', async () => {
   refresh();
   if (!podium.key || matchView.hidden) return;
-  if (!audience) {
-    try {
-      if (openAudience(match)) sendPodium(podium.key);
-      else {
-        message.textContent = 'Permite ferestrele pop-up pentru a prezenta podiumul spectatorilor.';
-      }
-    } catch {
-      message.textContent = 'Ecranul public nu a putut fi deschis. Verifică stocarea locală a browserului.';
-    }
-  }
   podium.show();
+  if (!audience) {
+    const popup = openDisplayWindow();
+    try {
+      await selectDisplay(tatami, { ...matchSelection(match), podium: true });
+      notifyMatch(channel);
+      if (!popup) message.textContent = 'Permite ferestrele pop-up pentru a deschide ecranul public pe acest dispozitiv.';
+    } catch (error) { message.textContent = error.message; }
+  }
 });
 
 for (const side of SIDES) {
@@ -107,7 +99,7 @@ for (const side of SIDES) {
 
 function paintClock() {
   if (!match || !available) return;
-  const time = remainingTime(match);
+  const time = remainingTime(match, serverNow());
   text('match-timer', formatTime(time));
   clock.classList.toggle('is-urgent', time <= 30000);
   text('timer-state', match.winner ? 'Meci încheiat' : time === 0 ? 'Timp expirat' : match.running ? 'În desfășurare' : 'Oprit');
@@ -139,13 +131,13 @@ function render() {
     duration.disabled = match.running || Boolean(match.winner);
     const toggle = document.querySelector('#toggle-clock');
     toggle.textContent = match.running ? 'Stop cronometru' : 'Start cronometru';
-    toggle.disabled = Boolean(match.winner) || remainingTime(match) <= 0;
+    toggle.disabled = Boolean(match.winner) || remainingTime(match, serverNow()) <= 0;
     document.querySelectorAll('[data-score], #minus-time, #plus-time').forEach(button => { button.disabled = Boolean(match.winner); });
     document.querySelectorAll('[data-finish], #reset-match').forEach(button => { button.disabled = false; });
   }
   text('score-message', match.winner ? `Câștigător: ${athleteDisplayName(match[match.winner].name)} · Rezultat confirmat`
     : audience ? 'Meciul curent' : 'Notează scorul și penalizările. La final, confirmă câștigătorul pentru avansarea în bracket.');
-  const draw = readDraw(categoryId);
+  const draw = readDraw(categoryId, categoryStorage(categoryId));
   const next = upcomingMatch(draw, matchId);
   refreshPodium(draw, categoryName);
   document.querySelector('#next-pair').hidden = !next;
@@ -166,39 +158,27 @@ function render() {
   paintClock();
 }
 
-function updateAudienceUrl(active) {
-  const url = new URL(location.href);
-  for (const key of ['category', 'athlete', 'draw', 'match', 'epoch']) {
-    if (key in active) url.searchParams.set(key, active[key]);
-    else url.searchParams.delete(key);
-  }
-  if (url.href !== location.href) history.replaceState(null, '', url);
-}
-
 function refresh() {
   try {
-    const active = audience ? activeMatch() : null;
-    const locationParams = new URLSearchParams(location.search);
-    const athlete = locationParams.get('athlete');
-    const course = audience ? activeCourse() : null;
-    if (course || (!active && athlete)) {
+    const active = audience ? display?.selection : null;
+    const athlete = audience ? active?.athlete : params.get('athlete');
+    if (athlete) {
       if (!matchView.hidden) podium.clear();
       matchView.hidden = true;
       available = false;
-      if (course) updateAudienceUrl(course);
-      courseScore.load(course?.category ?? locationParams.get('category'), course?.athlete ?? athlete);
+      courseScore.load(active?.category ?? params.get('category'), athlete);
       return;
     }
     courseScore.hide();
     matchView.hidden = false;
-    if (active) {
+    if (audience) {
+      if (!active) throw new Error(`Tatami ${tatami} · Așteptăm următorul meci sau sportiv.`);
       categoryId = active.category;
       drawId = active.draw;
       matchId = active.match;
       epoch = active.epoch;
-      updateAudienceUrl(active);
     }
-    const latest = currentScore(categoryId, drawId, matchId);
+    const latest = currentScore(categoryId, drawId, matchId, categoryStorage(categoryId));
     if (latest.epoch !== epoch) throw new Error('Meciul a fost modificat în bracket. Deschide din nou meciul curent.');
     match = latest;
     available = true;
@@ -215,49 +195,101 @@ function refresh() {
   } finally { arena.setAttribute('aria-busy', 'false'); }
 }
 
-function act(action) {
-  if (audience || !available) return;
-  try {
-    const latest = currentScore(categoryId, drawId, matchId);
-    if (latest.epoch !== epoch) throw new Error('Meciul a fost modificat. Revino la bracket.');
-    match = updateMatch(categoryId, drawId, matchId, action);
-    notifyMatch(channel);
-    render();
-  } catch (error) { refresh(); message.textContent = error.message; }
+let syncing;
+async function syncAndRefresh(force = false) {
+  if (syncing) {
+    if (force) await syncing;
+    return;
+  }
+  syncing = (async () => {
+    try {
+      let changed = false;
+      if (audience) {
+        const latest = await readDisplayView(tatami);
+        if (!display || latest.revision > display.revision) {
+          display = latest;
+          pendingPresentation = latest.selection?.podium ? latest.revision : undefined;
+          changed = true;
+        }
+      }
+      const category = audience ? display?.selection?.category : params.get('category');
+      if (!audience) await syncCategory(category);
+      const storage = category ? categoryStorage(category) : null;
+      if (force || changed || storage !== renderedStorage) {
+        refresh();
+        renderedStorage = storage;
+      }
+      if (pendingPresentation && podium.key) {
+        podium.show();
+        pendingPresentation = undefined;
+      }
+    } catch (error) {
+      renderedStorage = undefined;
+      const status = matchView.hidden ? document.querySelector('#course-message') : message;
+      status.textContent = error.message;
+    }
+  })().finally(() => { syncing = null; });
+  return syncing;
 }
 
-document.querySelector('#back-bracket').href = `./bracket.html?category=${encodeURIComponent(categoryId ?? '')}`;
-document.querySelector('#open-public').addEventListener('click', () => {
-  if (!match || !available) return;
+async function act(action) {
+  if (audience || !available) return;
+  const expiration = action.type === 'expire';
+  if (expiration && expiring) return;
+  if (expiration) expiring = true;
+  const expected = match;
   try {
-    const popup = openAudience(match, localStorage, true);
+    match = await changeCategory(categoryId, (storage, time) => {
+      const latest = currentScore(categoryId, drawId, matchId, storage);
+      if (latest.epoch !== epoch) throw new Error('Meciul a fost modificat. Revino la bracket.');
+      if (['finish', 'reset'].includes(action.type) && latest.revision !== expected.revision) {
+        throw new Error('Scorul s-a schimbat. Verifică meciul și confirmă din nou.');
+      }
+      const command = action.type === 'toggle-clock' ? { type: expected.running ? 'pause' : 'start' } : action;
+      if (action.type === 'toggle-clock' && latest.running !== expected.running) return latest;
+      return updateMatch(categoryId, drawId, matchId, command, storage, time);
+    });
+    notifyMatch(channel);
+    render();
+  } catch (error) { await syncAndRefresh(true); message.textContent = error.message; }
+  finally { if (expiration) expiring = false; }
+}
+
+document.querySelector('#back-bracket').href = tatamiUrl(`./bracket.html?category=${encodeURIComponent(categoryId ?? '')}`);
+document.querySelector('#open-public').addEventListener('click', async () => {
+  if (!match || !available) return;
+  const popup = openDisplayWindow(true);
+  try {
+    await selectDisplay(tatami, matchSelection(match));
     notifyMatch(channel);
     if (!popup) message.textContent = 'Permite ferestrele pop-up pentru acest site, apoi apasă din nou „Deschide ecranul public”.';
-  } catch { message.textContent = 'Ecranul public nu a putut fi deschis. Verifică stocarea locală a browserului.'; }
+  } catch (error) { message.textContent = error.message; }
 });
 
 if (!audience) {
-  document.querySelector('#start-next').addEventListener('click', () => {
+  document.querySelector('#start-next').addEventListener('click', async () => {
     if (!available || !match?.winner) return;
+    const popup = openDisplayWindow();
     try {
-      const current = currentScore(categoryId, drawId, matchId);
-      if (!current.winner || current.epoch !== epoch) { refresh(); return; }
-      const draw = readDraw(categoryId);
-      if (!draw || draw.drawId !== drawId) throw new Error('Tragerea la sorți a fost modificată. Revino la bracket.');
-      const context = upcomingMatch(draw, matchId);
-      if (!context) return;
-      const next = prepareMatch(draw, context.matchId);
-      openAudience(next);
+      const next = await changeCategory(categoryId, storage => {
+        const current = currentScore(categoryId, drawId, matchId, storage);
+        if (!current.winner || current.epoch !== epoch) return null;
+        const draw = readDraw(categoryId, storage);
+        const context = upcomingMatch(draw, matchId);
+        return context ? prepareMatch(draw, context.matchId, storage) : null;
+      }, { presentation: { tatami, selection: matchSelection } });
+      if (!next) { refresh(); return; }
       notifyMatch(channel);
-      const url = new URL(location.href);
-      for (const [key, value] of Object.entries({ category: next.categoryId, draw: next.drawId, match: next.matchId, epoch: next.epoch })) url.searchParams.set(key, value);
+      const url = tatamiUrl('./score.html');
+      for (const [key, value] of Object.entries(matchSelection(next))) url.searchParams.set(key, value);
+      if (!popup) url.searchParams.set('popup', 'blocked');
       location.assign(url.href);
     } catch (error) { message.textContent = error.message; }
   });
   document.querySelectorAll('[data-score]').forEach(button => button.addEventListener('click', () => act({ type: 'score', side: button.dataset.side, amount: Number(button.dataset.score) })));
   document.querySelectorAll('[data-finish]').forEach(button => button.addEventListener('click', () => act({ type: 'finish', side: button.dataset.finish })));
   document.querySelector('#duration').addEventListener('change', event => act({ type: 'duration', seconds: Number(event.target.value) }));
-  document.querySelector('#toggle-clock').addEventListener('click', () => act({ type: match?.running ? 'pause' : 'start' }));
+  document.querySelector('#toggle-clock').addEventListener('click', () => act({ type: 'toggle-clock' }));
   document.querySelector('#minus-time').addEventListener('click', () => act({ type: 'adjust', seconds: -1 }));
   document.querySelector('#plus-time').addEventListener('click', () => act({ type: 'adjust', seconds: 1 }));
   document.querySelector('#reset-match').addEventListener('click', () => act({ type: 'reset' }));
@@ -297,27 +329,17 @@ for (const button of fullscreen) {
 document.addEventListener('fullscreenchange', () => {
   for (const button of fullscreen) button.textContent = document.fullscreenElement ? 'Ieși din ecran complet' : 'Ecran complet';
 });
-window.addEventListener('storage', event => {
-  if (audience && event.key === presentPodiumKey && event.newValue) {
-    refresh();
-    if (podium.key === event.newValue) podium.show();
-    return;
-  }
-  if (event.key?.startsWith(courseKey(''))
-    || [scoreKey(drawId, matchId), drawKey(categoryId), ...(audience ? [activeMatchKey] : []), null].includes(event.key)) refresh();
-});
-channel?.addEventListener('message', refresh);
+channel?.addEventListener('message', () => syncAndRefresh(true));
+setInterval(syncAndRefresh, 800);
 setInterval(() => {
-  if (audience && Date.now() - lastPresence > 2000) markAudience();
   paintClock();
-  if (!audience && available && match?.running && remainingTime(match) <= 0) act({ type: 'expire' });
+  if (!audience && available && match?.running && remainingTime(match, serverNow()) <= 0) act({ type: 'expire' });
 }, 200);
-window.addEventListener('pageshow', markAudience);
-window.addEventListener('pagehide', () => {
-  if (!audience) return;
-  try {
-    if (JSON.parse(localStorage.getItem(audiencePresenceKey))?.id === audienceId) localStorage.removeItem(audiencePresenceKey);
-  } catch { /* Închiderea ferestrei nu trebuie să depindă de stocare. */ }
-});
-markAudience();
-refresh();
+if (audience) trackDisplayWindow();
+for (const link of document.querySelectorAll('[data-display-link]')) link.href = displayUrl();
+window.addEventListener('pageshow', event => { if (event.persisted) syncAndRefresh(true); });
+await syncAndRefresh(true);
+if (params.get('popup') === 'blocked') {
+  const status = matchView.hidden ? document.querySelector('#course-message') : message;
+  status.textContent = 'Permite ferestrele pop-up sau deschide linkul public pe ecranul spectatorilor.';
+}

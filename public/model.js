@@ -96,7 +96,7 @@ export function buildCompetition(data) {
       description,
       facets, categorySearch, athleteSearch,
       participants,
-      athleteCount: new Set(participants.map(athlete => athlete.id)).size,
+      athleteCount: data.statisticsCategories?.[category.id]?.athleteCount ?? new Set(participants.map(athlete => athlete.id)).size,
       search: [categorySearch, ...athleteSearch].join(' '),
     };
   }).sort((a, b) => collator.compare(a.name, b.name));

@@ -1,0 +1,186 @@
+package com.example.backendSportData;
+
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.http.CacheControl;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.server.ResponseStatusException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ObjectNode;
+
+import java.util.List;
+import java.util.UUID;
+
+@RestController
+@RequestMapping("/api")
+class CompetitionApi {
+    record Login(String key) {}
+    record Review(boolean printed) {}
+    record DisplayUpdate(String tatami, Displays.Snapshot snapshot) {}
+    record CategoryUpdate(long revision, JsonNode document, DisplayUpdate display) {}
+    record Statistics(JsonNode athletes, JsonNode categories, JsonNode report) {}
+
+    private final Access access;
+    private final Registrations registrations;
+    private final Categories categories;
+    private final Diplomas diplomas;
+    private final Displays displays;
+
+    CompetitionApi(Access access, Registrations registrations, Categories categories, Diplomas diplomas, Displays displays) {
+        this.access = access;
+        this.registrations = registrations;
+        this.categories = categories;
+        this.diplomas = diplomas;
+        this.displays = displays;
+    }
+
+    @PostMapping(value = "/operator/login", consumes = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<Void> login(@RequestBody Login body, HttpServletRequest request) {
+        access.login(request, body.key());
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/registrations")
+    ResponseEntity<JsonNode> registrations(@RequestParam(defaultValue = "false") boolean withTotals, WebRequest request) {
+        var catalog = registrations.catalog();
+        if (withTotals) {
+            var document = (ObjectNode) catalog.document();
+            document.set("statisticsTotals", catalog.statistics().path("totals"));
+            document.set("statisticsCategories", catalog.statistics().path("categoryTotals"));
+            return cached(request, "overview", catalog.revision(), document);
+        }
+        return cached(request, "registrations", catalog.revision(), catalog.document());
+    }
+
+    @GetMapping("/statistics")
+    ResponseEntity<Statistics> statistics(WebRequest request) {
+        var catalog = registrations.catalog();
+        var document = catalog.document();
+        return cached(request, "statistics", catalog.revision(),
+            new Statistics(document.path("athletes"), document.path("categories"), catalog.statistics()));
+    }
+
+    @PutMapping(value = "/registrations", consumes = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<Void> importRegistrations(@RequestBody JsonNode data, HttpServletRequest request) {
+        access.importRegistrations(request);
+        registrations.update(data, false);
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/categories/{id}/state")
+    ResponseEntity<Categories.Snapshot> category(@PathVariable String id) {
+        return noCache(categories.read(id));
+    }
+
+    @PutMapping(value = "/categories/{id}/state", consumes = MediaType.APPLICATION_JSON_VALUE)
+    @Transactional
+    ResponseEntity<Categories.Snapshot> category(@PathVariable String id, @RequestBody CategoryUpdate body, HttpServletRequest request) {
+        access.operator(request);
+        var display = body.display();
+        if (display != null && (display.snapshot() == null || display.snapshot().selection() == null
+            || !id.equals(display.snapshot().selection().category()))) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Ecranul public trebuie să urmărească meciul din această categorie.");
+        }
+        var snapshot = categories.write(id, new Categories.Snapshot(body.revision(), body.document()));
+        if (display != null) displays.publish(display.tatami(), display.snapshot());
+        return noCache(snapshot);
+    }
+
+    @GetMapping("/displays/{tatami}")
+    ResponseEntity<Displays.Snapshot> display(@PathVariable String tatami) {
+        return noCache(displays.read(tatami));
+    }
+
+    @GetMapping("/displays/{tatami}/view")
+    ResponseEntity<Displays.View> displayView(@PathVariable String tatami) {
+        return noCache(displays.view(tatami));
+    }
+
+    @PutMapping(value = "/displays/{tatami}", consumes = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<Displays.Snapshot> display(@PathVariable String tatami, @RequestBody Displays.Snapshot body, HttpServletRequest request) {
+        access.operator(request);
+        return noCache(displays.publish(tatami, body));
+    }
+
+    @GetMapping("/operator/diplomas")
+    ResponseEntity<List<Diplomas.Entry>> diplomas(HttpServletRequest request) {
+        access.operator(request);
+        return noCache(diplomas.list());
+    }
+
+    @GetMapping("/operator/diplomas/{id}/pdf")
+    ResponseEntity<byte[]> diploma(@PathVariable UUID id, HttpServletRequest request) {
+        access.operator(request);
+        return pdf(diplomas.download(id));
+    }
+
+    @PostMapping(value = "/operator/diplomas/{id}/resolve", consumes = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<Void> resolve(@PathVariable UUID id, @RequestBody Review review, HttpServletRequest request) {
+        access.operator(request);
+        diplomas.resolve(id, review.printed());
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/print/claim")
+    ResponseEntity<Diplomas.Claim> claim(HttpServletRequest request) {
+        access.printer(request);
+        return diplomas.claim().map(CompetitionApi::noCache).orElseGet(() -> ResponseEntity.noContent().build());
+    }
+
+    @GetMapping("/print/{id}/pdf")
+    ResponseEntity<byte[]> printPdf(@PathVariable UUID id, @RequestHeader("X-Print-Claim") UUID token, HttpServletRequest request) {
+        access.printer(request);
+        return pdf(diplomas.downloadClaim(id, token));
+    }
+
+    @PostMapping("/print/{id}/begin")
+    ResponseEntity<Void> begin(@PathVariable UUID id, @RequestHeader("X-Print-Claim") UUID token, HttpServletRequest request) {
+        access.printer(request);
+        diplomas.begin(id, token);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/print/{id}/complete")
+    ResponseEntity<Void> complete(@PathVariable UUID id, @RequestHeader("X-Print-Claim") UUID token, HttpServletRequest request) {
+        access.printer(request);
+        diplomas.complete(id, token);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/print/{id}/failed")
+    ResponseEntity<Void> failed(@PathVariable UUID id, @RequestHeader("X-Print-Claim") UUID token, HttpServletRequest request) {
+        access.printer(request);
+        diplomas.failed(id, token);
+        return ResponseEntity.noContent().build();
+    }
+
+    private static ResponseEntity<byte[]> pdf(Diplomas.File file) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).contentType(MediaType.APPLICATION_PDF)
+            .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment().filename("Rezultate-" + file.categoryId() + ".pdf").build().toString())
+            .body(file.content());
+    }
+
+    private static <T> ResponseEntity<T> noCache(T body) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(body);
+    }
+
+    private static <T> ResponseEntity<T> cached(WebRequest request, String resource, long revision, T body) {
+        String etag = "\"" + resource + "-" + revision + "\"";
+        if (request.checkNotModified(etag)) return ResponseEntity.status(304).eTag(etag).cacheControl(CacheControl.noCache()).build();
+        return ResponseEntity.ok().eTag(etag).cacheControl(CacheControl.noCache()).body(body);
+    }
+}

@@ -2,7 +2,7 @@ import { changeCourseRun, courseRun } from './course-model.js?v=1';
 
 export const courseKey = categoryId => `victorycup-course:${categoryId}`;
 
-export function readCourse(categoryId, storage = localStorage) {
+export function readCourse(categoryId, storage) {
   const value = JSON.parse(storage.getItem(courseKey(categoryId)));
   return value?.version === 1 && value.categoryId === categoryId ? value : null;
 }
@@ -12,7 +12,7 @@ function saveCourse(course, storage) {
   return course;
 }
 
-export function restoreCourse(category, storage = localStorage) {
+export function restoreCourse(category, storage) {
   const athletes = [...new Map(category.participants.map(({ id, name, club }) => [id, { id, name, club }])).values()];
   const previous = readCourse(category.id, storage);
   const runs = Object.fromEntries(athletes.filter(({ id }) => previous && Object.hasOwn(previous.runs, id))
@@ -21,7 +21,7 @@ export function restoreCourse(category, storage = localStorage) {
   return JSON.stringify(course) === JSON.stringify(previous) ? previous : saveCourse(course, storage);
 }
 
-export function updateCourse(categoryId, athleteId, action, storage = localStorage, now = Date.now()) {
+export function updateCourse(categoryId, athleteId, action, storage, now = Date.now()) {
   const course = readCourse(categoryId, storage);
   if (!course?.athletes.some(athlete => athlete.id === athleteId)) throw new Error('Sportivul nu mai apare în lista de start.');
   const run = changeCourseRun(courseRun(course, athleteId), action, now);

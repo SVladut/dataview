@@ -1,11 +1,15 @@
 import './theme.js?v=8';
 import { athleteDisplayName, searchKey } from './model.js?v=16';
-import { buildClubStatistics, filterClubs } from './statistics-model.js?v=10';
+import { formatClubStatistics, filterClubs } from './statistics-model.js?v=11';
+import { readCatalog } from './competition-api.js?v=2';
+import { tatamiUrl } from './display.js?v=1';
 
 const list = document.querySelector('#club-list');
 const search = document.querySelector('#club-search');
 const sort = document.querySelector('#club-sort');
 const expand = document.querySelector('#expand-clubs');
+const billingNote = document.querySelector('#billing-note');
+const billingExplanation = billingNote.textContent;
 const openClubs = new Set();
 const number = new Intl.NumberFormat('ro-RO');
 let statistics;
@@ -46,7 +50,7 @@ function clubContent(club) {
     const cell = node('td'); const categories = node('div', 'athlete-categories');
     for (const category of athlete.categories) {
       const link = node('a', 'category-link', `${category.name} · ${category.fullName}`);
-      link.href = `./?q=${encodeURIComponent(category.name)}&scope=category#categories`;
+      link.href = tatamiUrl(`./?q=${encodeURIComponent(category.name)}&scope=category#categories`);
       link.dataset.gender = category.facets.gender; categories.append(link);
     }
     cell.append(categories); row.append(cell); body.append(row);
@@ -79,25 +83,33 @@ function render() {
   history.replaceState(null, '', url);
 }
 
-async function load() {
-  list.setAttribute('aria-busy', 'true');
+let loading = false;
+async function load(background = false) {
+  if (loading) return;
+  loading = true;
+  if (!background) list.setAttribute('aria-busy', 'true');
   try {
-    const response = await fetch(new URL('./data/registrations.json', import.meta.url), { cache: 'no-cache' });
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    statistics = buildClubStatistics(await response.json());
+    const data = await readCatalog('statistics', background && Boolean(statistics));
+    if (!data) return;
+    statistics = formatClubStatistics(data);
     document.querySelector('#club-count').textContent = number.format(statistics.clubs.length);
     document.querySelector('#club-athlete-count').textContent = number.format(statistics.athleteCount);
     document.querySelector('#club-registration-count').textContent = `${number.format(statistics.registrationCount)} participări în categorii`;
     document.querySelector('#club-payment-total').textContent = statistics.billingAvailable ? money(statistics.totalMinor) : '—';
-    if (!statistics.billingAvailable) document.querySelector('#billing-note').textContent = 'Sumele de plată nu sunt încă disponibile.';
+    billingNote.textContent = statistics.billingAvailable ? billingExplanation : 'Sumele de plată nu sunt încă disponibile.';
     render();
   } catch (error) {
+    if (background && statistics) return;
     statistics = undefined;
     const message = node('div', 'empty-message'); message.setAttribute('role', 'alert');
     message.append(node('strong', '', 'Statisticile nu au putut fi încărcate.'));
-    const retry = node('button', 'text-button', 'Reîncearcă'); retry.type = 'button'; retry.addEventListener('click', load); message.append(retry);
+    const retry = node('button', 'text-button', 'Reîncearcă'); retry.type = 'button'; retry.addEventListener('click', () => load()); message.append(retry);
     list.replaceChildren(message); expand.disabled = true; console.error('Încărcarea statisticilor a eșuat:', error);
-  } finally { list.setAttribute('aria-busy', 'false'); document.querySelector('#club-overview').setAttribute('aria-busy', 'false'); }
+  } finally {
+    loading = false;
+    list.setAttribute('aria-busy', 'false');
+    document.querySelector('#club-overview').setAttribute('aria-busy', 'false');
+  }
 }
 
 document.querySelector('#club-search-form').addEventListener('submit', event => event.preventDefault());
@@ -107,3 +119,4 @@ const params = new URL(location.href).searchParams;
 search.value = params.get('q') || '';
 if ([...sort.options].some(option => option.value === params.get('sort'))) sort.value = params.get('sort');
 load();
+setInterval(() => { if (!document.hidden) load(true); }, 12000);

@@ -5,14 +5,11 @@ import { nameTeams } from './team-names.js?v=1';
 export const drawKey = categoryId => `victorycup-draw:${categoryId}`;
 export const scoreKey = (drawId, matchId) => `victorycup-score:${drawId}:${matchId}`;
 export const channelName = 'victorycup-matches';
-export const activeMatchKey = 'victorycup-current-match';
-export const audiencePresenceKey = 'victorycup-public-window';
-
 function read(key, storage) {
   try { return JSON.parse(storage.getItem(key)); } catch { return null; }
 }
 
-export function readDraw(categoryId, storage = localStorage) {
+export function readDraw(categoryId, storage) {
   const draw = read(drawKey(categoryId), storage);
   if (draw?.version !== 1 || draw.categoryId !== categoryId || typeof draw.drawId !== 'string'
     || !Array.isArray(draw.state?.slots) || !draw.state.winners || !draw.results) return null;
@@ -27,7 +24,7 @@ export function readDraw(categoryId, storage = localStorage) {
   return { ...draw, fingerprint: fingerprint(slots.filter(Boolean)), state: { ...draw.state, slots } };
 }
 
-export function saveDraw(draw, storage = localStorage) {
+export function saveDraw(draw, storage) {
   storage.setItem(drawKey(draw.categoryId), JSON.stringify(draw));
   return draw;
 }
@@ -41,7 +38,7 @@ function fingerprint(entrants) {
   return JSON.stringify(entrants.map(person => [person.id, person.name, person.club, person.members]).sort((a, b) => String(a[0]).localeCompare(String(b[0]))));
 }
 
-export function restoreDraw(category, entrants, storage = localStorage) {
+export function restoreDraw(category, entrants, storage) {
   const draw = readDraw(category.id, storage);
   const expectedSize = Math.max(2, 2 ** Math.ceil(Math.log2(entrants.length)));
   const people = draw?.state.slots.filter(Boolean) ?? [];
@@ -82,7 +79,7 @@ function scoreMatches(score, draw, matchId, red, blue) {
     && SIDES.every(side => Number.isSafeInteger(score.scores?.[side]) && score.scores[side] >= 0);
 }
 
-export function bracketMatchScores(draw, match, storage = localStorage) {
+export function bracketMatchScores(draw, match, storage) {
   if (!match.ready || match.automatic) return null;
   const [red, blue] = match.sides.map(side => side.entrant);
   const score = match.winner ? draw.results[match.id] : read(scoreKey(draw.drawId, match.id), storage);
@@ -91,7 +88,7 @@ export function bracketMatchScores(draw, match, storage = localStorage) {
   return score.scores;
 }
 
-export function currentScore(categoryId, drawId, matchId, storage = localStorage) {
+export function currentScore(categoryId, drawId, matchId, storage) {
   const draw = readDraw(categoryId, storage);
   if (!draw || draw.drawId !== drawId) throw new Error('Tragerea la sorți a fost modificată. Revino la bracket.');
   const context = matchContext(draw, matchId);
@@ -106,7 +103,7 @@ export function currentScore(categoryId, drawId, matchId, storage = localStorage
   return { ...score, red: context.red, blue: context.blue };
 }
 
-export function prepareMatch(draw, matchId, storage = localStorage) {
+export function prepareMatch(draw, matchId, storage) {
   const latest = readDraw(draw.categoryId, storage);
   if (!latest || latest.drawId !== draw.drawId) throw new Error('Tragerea la sorți a fost modificată. Reîncarcă bracketul.');
   const context = matchContext(latest, matchId);
@@ -135,7 +132,7 @@ function invalidateAncestors(draw, round, index) {
   }
 }
 
-export function updateMatch(categoryId, drawId, matchId, action, storage = localStorage, now = Date.now()) {
+export function updateMatch(categoryId, drawId, matchId, action, storage, now = Date.now()) {
   const previous = currentScore(categoryId, drawId, matchId, storage);
   let draw = readDraw(categoryId, storage);
   const score = changeScore(previous, action, now);
@@ -159,41 +156,4 @@ export function updateMatch(categoryId, drawId, matchId, action, storage = local
 
 export function notifyMatch(channel) {
   channel?.postMessage({ type: 'refresh' });
-}
-
-export function openAudience(score, storage = localStorage, force = false) {
-  return showAudience({ category: score.categoryId, draw: score.drawId, match: score.matchId, epoch: score.epoch }, storage, force);
-}
-
-export function openCourseAudience(category, athlete, storage = localStorage, force = false) {
-  return showAudience({ category, athlete }, storage, force);
-}
-
-function showAudience(active, storage, force) {
-  storage.setItem(activeMatchKey, JSON.stringify(active));
-  const presence = read(audiencePresenceKey, storage);
-  // Nu reapelăm window.open pentru un ecran public activ: browserul poate
-  // ieși din fullscreen chiar dacă nu navigăm documentul existent.
-  if (!force && presence && Date.now() - presence.lastSeen < 10000) return true;
-  const url = new URL('./score.html', location.href);
-  for (const [key, value] of Object.entries({ ...active, view: 'public' })) url.searchParams.set(key, value);
-  const popup = window.open('', 'victorycup-public', 'popup,width=1280,height=720');
-  if (popup) {
-    try {
-      // Refolosim documentul public pentru a păstra poziția pe monitor și fullscreen.
-      if (popup.location.pathname !== url.pathname || new URL(popup.location.href).searchParams.get('view') !== 'public') popup.location.replace(url.href);
-    } catch { popup.location = url.href; }
-  }
-  return popup;
-}
-
-export function activeMatch(storage = localStorage) {
-  const active = read(activeMatchKey, storage);
-  return active && typeof active.category === 'string' && typeof active.draw === 'string'
-    && typeof active.match === 'string' && Number.isInteger(active.epoch) ? active : null;
-}
-
-export function activeCourse(storage = localStorage) {
-  const active = read(activeMatchKey, storage);
-  return typeof active?.category === 'string' && typeof active.athlete === 'string' ? active : null;
 }

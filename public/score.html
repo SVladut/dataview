@@ -5,11 +5,11 @@
     <title>Meci · VictoryCup</title>
     <meta name="description" content="Scor, penalizări și cronometru pentru meciul curent VictoryCup.">
     <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="./styles.css?v=10"><link rel="stylesheet" href="./score.css?v=18">
+    <link rel="stylesheet" href="./styles.css?v=11"><link rel="stylesheet" href="./score.css?v=18">
     <link rel="stylesheet" href="./podium.css?v=4">
     <link rel="stylesheet" href="./course.css?v=2">
     <script>document.documentElement.dataset.view=new URLSearchParams(location.search).get('view')==='public'?'public':'operator'</script>
-    <script src="./score.js?v=23" type="module"></script>
+    <script src="./score.js?v=25" type="module"></script>
   </head>
   <body class="score-page">
     <div id="match-view" class="score-view">
@@ -18,6 +18,7 @@
       <div class="score-heading"><strong id="score-category">Se încarcă meciul…</strong><span id="score-round"></span></div>
       <button type="button" data-diploma-settings data-operator>Diplome PDF</button>
       <button id="open-public" type="button" data-operator>Deschide ecranul public</button>
+      <a data-display-link data-operator target="_blank" rel="noopener">Link public</a>
       <button id="score-fullscreen" type="button">Ecran complet</button>
     </header>
     <p id="score-message" class="score-message" role="status" aria-live="polite">Se încarcă meciul…</p>
@@ -79,6 +80,7 @@
         <div class="score-heading"><strong id="course-category">Traseu</strong><span id="course-progress"></span></div>
         <button type="button" data-diploma-settings data-operator>Diplome PDF</button>
         <button id="course-open-public" type="button" data-operator>Deschide ecranul public</button>
+        <a data-display-link data-operator target="_blank" rel="noopener">Link public</a>
         <button id="course-fullscreen" type="button">Ecran complet</button>
       </header>
       <p id="course-message" class="score-message" role="status" aria-live="polite"></p>
@@ -118,7 +120,6 @@
         <button type="submit">Închide</button>
       </form>
       <p id="diploma-status" role="status"></p>
-      <button id="diploma-folder" type="button">Alege folderul pentru REZULTATE</button>
       <ul id="diploma-files" aria-label="Diplome generate"></ul>
     </dialog>
     <dialog id="podium" class="podium" aria-labelledby="podium-title">

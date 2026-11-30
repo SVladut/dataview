@@ -1,7 +1,8 @@
 import { athleteDisplayName, buildCompetition } from './model.js?v=16';
 import { courseRanking, courseRun, courseTime, formatCourseTime } from './course-model.js?v=1';
-import { courseKey, readCourse, restoreCourse } from './course-session.js?v=1';
-import { openCourseAudience } from './score-session.js?v=19';
+import { readCourse, restoreCourse } from './course-session.js?v=2';
+import { categoryStorage, changeCategory, readCatalog, selectDisplay, syncCategory } from './competition-api.js?v=2';
+import { courseSelection, openDisplayWindow, tatami, tatamiUrl } from './display.js?v=1';
 
 const categoryId = new URLSearchParams(location.search).get('category');
 const status = document.querySelector('#list-status');
@@ -9,6 +10,7 @@ const wrapper = document.querySelector('#course-table-wrap');
 const continueButton = document.querySelector('#course-continue');
 let course;
 let nextId;
+let opening = false;
 
 function node(tag, label = '') {
   const element = document.createElement(tag);
@@ -16,13 +18,19 @@ function node(tag, label = '') {
   return element;
 }
 
-function openRun(id) {
-  const url = new URL('./score.html', location.href);
-  url.search = new URLSearchParams({ category: categoryId, athlete: id });
+async function openRun(id) {
+  if (opening) return;
+  opening = true;
+  const popup = openDisplayWindow();
+  const url = tatamiUrl('./score.html');
+  url.searchParams.set('category', categoryId);
+  url.searchParams.set('athlete', id);
+  if (!popup) url.searchParams.set('popup', 'blocked');
   try {
-    openCourseAudience(categoryId, id);
+    await selectDisplay(tatami, courseSelection(categoryId, id));
     location.assign(url);
   } catch (error) { status.textContent = error.message; }
+  finally { opening = false; }
 }
 
 function render() {
@@ -74,9 +82,10 @@ function render() {
   wrapper.replaceChildren(table);
 }
 
-function refresh() {
+async function refresh() {
   try {
-    const latest = readCourse(categoryId);
+    if (!await syncCategory(categoryId)) return;
+    const latest = readCourse(categoryId, categoryStorage(categoryId));
     if (latest) {
       course = latest;
       render();
@@ -85,19 +94,26 @@ function refresh() {
 }
 
 continueButton.addEventListener('click', () => { if (nextId) openRun(nextId); });
-window.addEventListener('storage', event => { if (event.key === courseKey(categoryId)) refresh(); });
 window.addEventListener('pageshow', event => { if (event.persisted) refresh(); });
 
 try {
-  const response = await fetch('./data/registrations.json', { cache: 'no-cache' });
-  if (!response.ok) throw new Error('Lista de start nu a putut fi încărcată.');
-  const category = buildCompetition(await response.json()).categories.find(row => row.id === categoryId);
+  const category = buildCompetition(await readCatalog()).categories.find(row => row.id === categoryId);
   if (category?.facets.family !== 't') throw new Error('Selectează o categorie Traseu din lista de categorii.');
   document.querySelector('#list-category').textContent = category.fullName;
-  const back = new URL('./#categories', location.href);
-  back.search = new URLSearchParams({ q: category.name, scope: 'category' });
+  const back = tatamiUrl('./#categories');
+  back.searchParams.set('q', category.name);
+  back.searchParams.set('scope', 'category');
   document.querySelector('#course-back').href = back.href;
   if (category.detailsPublished === false) throw new Error('Lista nominală nu este încă publicată.');
-  course = restoreCourse(category);
+  await syncCategory(category.id);
+  course = readCourse(category.id, categoryStorage(category.id));
+  if (!course?.athletes.length && category.participants.length) {
+    course = await changeCategory(category.id, storage => {
+      const previous = readCourse(category.id, storage);
+      return previous?.athletes.length ? previous : restoreCourse(category, storage);
+    }, { initialize: true });
+  }
+  course ??= { athletes: [], runs: {} };
   render();
+  setInterval(refresh, 1400);
 } catch (error) { status.textContent = error.message; }

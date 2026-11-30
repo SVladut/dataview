@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: victorycup
+    runtime: docker
+    region: frankfurt
+    plan: starter
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: VICTORYCUP_DB_CONFIG
+        sync: false
+      - key: OPERATOR_KEY
+        sync: false
+      - key: PRINT_AGENT_KEY
+        sync: false
+      - key: VICTORYCUP_SYNC_REGISTRATIONS
+        value: "true"
+      - key: SESSION_SECURE
+        value: "true"

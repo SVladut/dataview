@@ -1,6 +1,8 @@
-import { athleteDisplayName, buildCompetition, categoryTabCounts, filterCategories, searchKey, sortCategories } from './model.js?v=16';
+import { athleteDisplayName, buildCompetition, categoryTabCounts, filterCategories, searchKey, sortCategories } from './model.js?v=17';
 import './theme.js?v=8';
 import { groupTeams } from './team-names.js?v=1';
+import { readCatalog } from './competition-api.js?v=2';
+import { tatamiUrl } from './display.js?v=1';
 
 const list = document.querySelector('#category-list');
 const search = document.querySelector('#search');
@@ -206,7 +208,7 @@ function categoryRow(category) {
   name.append(meta);
   const course = category.facets.family === 't';
   const bracket = element('a', 'bracket-link', course ? 'Listă de start' : 'Bracket');
-  bracket.href = `./${course ? 'traseu' : 'bracket'}.html?category=${encodeURIComponent(category.id)}`;
+  bracket.href = tatamiUrl(`./${course ? 'traseu' : 'bracket'}.html?category=${encodeURIComponent(category.id)}`);
   bracket.setAttribute('aria-label', `${bracket.textContent} pentru ${category.name}`);
   name.append(bracket);
   const mark = element('span', 'category-mark', { kata: 'K', kumite: 'KU', mm: 'MM', t: 'T', other: 'V' }[category.facets.family]);
@@ -274,16 +276,22 @@ function render() {
   updateExpandButton();
 }
 
-async function load() {
-  list.setAttribute('aria-busy', 'true');
-  document.querySelector('#stats').setAttribute('aria-busy', 'true');
+let loading = false;
+async function load(background = false) {
+  if (loading) return;
+  loading = true;
+  if (!background) {
+    list.setAttribute('aria-busy', 'true');
+    document.querySelector('#stats').setAttribute('aria-busy', 'true');
+  }
   try {
-    const response = await fetch(new URL('./data/registrations.json', import.meta.url), { cache: 'no-cache' });
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    competition = buildCompetition(await response.json());
-    document.querySelector('#athlete-count').textContent = competition.updatedAt ? number.format(competition.athleteCount) : '—';
-    document.querySelector('#category-count').textContent = competition.updatedAt ? number.format(competition.populatedCategoryCount) : '—';
-    document.querySelector('#registration-count').textContent = competition.updatedAt ? number.format(competition.registrationCount) : '—';
+    const data = await readCatalog('registrations?withTotals=true', background && Boolean(competition));
+    if (!data) return;
+    competition = buildCompetition(data);
+    const totals = data.statisticsTotals;
+    document.querySelector('#athlete-count').textContent = number.format(totals.athleteCount);
+    document.querySelector('#category-count').textContent = number.format(totals.populatedCategoryCount);
+    document.querySelector('#registration-count').textContent = number.format(totals.registrationCount);
     document.querySelector('#total-categories').textContent = competition.updatedAt ? number.format(competition.categories.length) : '—';
     const families = new Set(competition.categories.map(category => category.facets.family));
     for (const option of document.querySelector('#family').options) option.hidden = Boolean(option.value && !families.has(option.value));
@@ -294,18 +302,20 @@ async function load() {
       : 'Alege o categorie pentru a vedea numărul de sportivi și înscrieri.';
     render();
   } catch (error) {
+    if (background && competition) return;
     competition = undefined;
     document.querySelector('#visible-results').textContent = 'Încărcarea datelor a eșuat';
     expandAll.disabled = true;
     const message = emptyMessage('Înscrierile nu au putut fi încărcate.', 'Verifică conexiunea și încearcă din nou.');
     const retry = element('button', 'text-button', 'Reîncearcă');
     retry.type = 'button';
-    retry.addEventListener('click', load);
+    retry.addEventListener('click', () => load());
     message.append(element('br'), retry);
     message.setAttribute('role', 'alert');
     list.replaceChildren(message);
     console.error('Încărcarea înscrierilor a eșuat:', error);
   } finally {
+    loading = false;
     list.setAttribute('aria-busy', 'false');
     document.querySelector('#stats').setAttribute('aria-busy', 'false');
   }
@@ -348,3 +358,4 @@ expandAll.addEventListener('click', () => {
 restoreFilters();
 if (matchMedia('(max-width: 680px)').matches) document.querySelector('#filter-panel').open = false;
 load();
+setInterval(() => { if (!document.hidden) load(true); }, 12000);

@@ -1,65 +1,62 @@
-import { archiveEvent, configureDiplomaFolder, diplomaArchive } from './diploma-archive.js?v=1';
+import { operatorRequest } from './competition-api.js?v=2';
+
+const printLabels = { pending: 'În așteptare', claimed: 'Rezervat', printing: 'Trimitere la imprimantă',
+  printed: 'Trimis la imprimantă', review: 'De verificat', superseded: 'Înlocuit' };
 
 export function setupDiplomaControls() {
   const dialog = document.querySelector('#diploma-settings');
-  const choose = document.querySelector('#diploma-folder');
   const status = document.querySelector('#diploma-status');
   const list = document.querySelector('#diploma-files');
-  const supported = typeof window.showDirectoryPicker === 'function';
-  choose.hidden = !supported;
+  let loaded = false;
+  let busy = false;
+  let previous;
 
   async function render() {
+    if (busy) return;
+    busy = true;
     try {
-      const { folder, files } = await diplomaArchive();
-      if (folder) {
-        status.textContent = files.some(file => !file.saved)
-          ? 'Mai sunt PDF-uri de salvat. Alege din nou folderul sau descarcă fișierele.'
-          : 'Salvarea automată în REZULTATE este activă.';
-      } else {
-        status.textContent = supported ? 'Alege folderul REZULTATE sau folderul în care vrei să îl creezi.'
-          : 'Poți descărca diplomele din lista de mai jos.';
-      }
+      const files = await (await operatorRequest('operator/diplomas')).json();
+      loaded = true;
+      status.textContent = files.length ? 'Diplome generate și starea imprimării.' : 'Diplomele apar după încheierea primei categorii.';
+      const fingerprint = JSON.stringify(files);
+      if (fingerprint === previous) return;
+      previous = fingerprint;
       list.replaceChildren(...files.map(file => {
         const row = document.createElement('li');
-        const link = document.createElement('button');
-        link.type = 'button';
-        link.textContent = `Descarcă ${file.filename}`;
-        link.addEventListener('click', () => {
-          const url = URL.createObjectURL(file.blob);
-          const download = document.createElement('a');
-          download.href = url;
-          download.download = file.filename;
-          download.click();
-          setTimeout(() => URL.revokeObjectURL(url), 1000);
-        });
-        const details = document.createElement('span');
-        details.textContent = `${file.categoryName} · ${file.saved ? 'Salvat în REZULTATE' : 'Pregătit pentru salvare'}`;
-        row.append(details, link);
+        const text = document.createElement('span');
+        text.textContent = `${file.categoryName} · ${printLabels[file.status]}`;
+        const download = document.createElement('a');
+        download.textContent = 'Descarcă PDF';
+        download.href = new URL(`./api/operator/diplomas/${file.id}/pdf`, location.href);
+        row.append(text, download);
+        if (file.printError) {
+          const note = document.createElement('p');
+          note.textContent = file.printError;
+          row.append(note);
+          for (const printed of [true, false]) {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.textContent = printed ? 'Confirmă imprimarea' : 'Pune din nou în coadă';
+            button.addEventListener('click', async () => {
+              if (!confirm(printed ? 'Confirmi că diploma a fost imprimată?' : 'Confirmi că diploma nu a fost imprimată?')) return;
+              try {
+                await operatorRequest(`operator/diplomas/${file.id}/resolve`, {
+                  method: 'POST', body: JSON.stringify({ printed }),
+                });
+                render();
+              } catch (error) { status.textContent = error.message; }
+            });
+            row.append(button);
+          }
+        }
         return row;
       }));
-    } catch {
-      status.textContent = 'Arhiva de diplome nu a putut fi citită. Verifică stocarea browserului.';
-    }
+    } catch (error) { loaded = false; status.textContent = error.message; }
+    finally { busy = false; }
   }
-
   for (const button of document.querySelectorAll('[data-diploma-settings]')) {
-    button.addEventListener('click', () => {
-      dialog.showModal();
-      render();
-    });
+    button.addEventListener('click', () => { dialog.showModal(); render(); });
   }
-  choose.addEventListener('click', async () => {
-    choose.disabled = true;
-    try {
-      const folder = await window.showDirectoryPicker({ id: 'victorycup-results', mode: 'readwrite' });
-      await configureDiplomaFolder(folder);
-      await render();
-    } catch (error) {
-      if (error.name !== 'AbortError') status.textContent = 'Salvarea în REZULTATE nu a reușit. Alege din nou folderul sau descarcă PDF-urile.';
-    } finally {
-      choose.disabled = false;
-    }
-  });
-  window.addEventListener(archiveEvent, () => { if (dialog.open && !choose.disabled) render(); });
-  window.addEventListener('storage', event => { if (event.key === archiveEvent && dialog.open && !choose.disabled) render(); });
+  dialog.addEventListener('close', () => { loaded = false; });
+  setInterval(() => { if (dialog.open && loaded) render(); }, 4000);
 }

@@ -1,8 +1,10 @@
 import './theme.js?v=8';
 import { athleteDisplayName, buildCompetition } from './model.js?v=16';
 import { bracketEntrants, bracketRounds, roundLabel } from './bracket-model.js?v=20';
-import { restoreDraw, newDraw, saveDraw, readDraw, drawKey, scoreKey, bracketMatchScores, prepareMatch, channelName, notifyMatch, openAudience } from './score-session.js?v=20';
+import { restoreDraw, newDraw, saveDraw, readDraw, bracketMatchScores, prepareMatch, channelName, notifyMatch } from './score-session.js?v=21';
 import { SIDES } from './score-model.js?v=15';
+import { categoryStorage, changeCategory, readCatalog, syncCategory } from './competition-api.js?v=2';
+import { matchSelection, openDisplayWindow, tatami, tatamiUrl } from './display.js?v=1';
 
 const board = document.querySelector('#bracket-board');
 const status = document.querySelector('#bracket-status');
@@ -15,6 +17,7 @@ let entrants = [];
 let state;
 let draw;
 let category;
+let renderedStorage;
 let selectedMatch = null;
 
 function node(tag, className, text) {
@@ -64,7 +67,7 @@ function render(focusId) {
       card.style.top = `${center - cardHeight / 2}px`;
       card.dataset.match = match.id;
       card.setAttribute('aria-label', `${label}, meciul ${index + 1}${match.automatic ? ', avansare automată' : ''}`);
-      const scores = bracketMatchScores(draw, match);
+      const scores = bracketMatchScores(draw, match, categoryStorage(category.id));
       match.sides.forEach((side, sideIndex) => {
         const participant = side.entrant;
         const selected = Boolean(participant && match.winner?.id === participant.id);
@@ -133,9 +136,7 @@ function showMessage(message) {
 async function load() {
   board.setAttribute('aria-busy', 'true');
   try {
-    const response = await fetch(new URL('./data/registrations.json', import.meta.url), { cache: 'no-cache' });
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    const competition = buildCompetition(await response.json());
+    const competition = buildCompetition(await readCatalog());
     const id = new URL(location.href).searchParams.get('category');
     category = competition.categories.find(row => row.id === id);
     if (!category) {
@@ -144,35 +145,28 @@ async function load() {
       return;
     }
     if (category.facets.family === 't') {
-      location.replace(`./traseu.html?category=${encodeURIComponent(category.id)}`);
+      location.replace(tatamiUrl(`./traseu.html?category=${encodeURIComponent(category.id)}`));
       return;
     }
     document.title = `Bracket ${category.name} · VictoryCup`;
     document.querySelector('#bracket-category').textContent = `${category.name} · ${category.fullName}`;
     const back = document.querySelector('#back-category');
-    back.href = `./?q=${encodeURIComponent(category.name)}&scope=category#categories`;
+    back.href = tatamiUrl(`./?q=${encodeURIComponent(category.name)}&scope=category#categories`);
     back.textContent = `Înapoi la ${category.name}`;
     entrants = bracketEntrants(category);
-    if (!entrants.length) {
+    await syncCategory(category.id);
+    draw = readDraw(category.id, categoryStorage(category.id));
+    if (!draw && !entrants.length) {
       showMessage(category.detailsPublished === false ? 'Lista nominală nu este publicată. Bracketul va fi disponibil când sunt publicate numele.'
         : category.participants.length ? 'Gruparea pe echipe nu este disponibilă pentru această categorie.'
           : 'Nu există sportivi înscriși în această categorie.');
       return;
     }
-    draw = restoreDraw(category, entrants);
-    state = draw.state;
-    const byes = entrants.length === 1 ? 0 : state.slots.length - entrants.length;
-    const unit = category.facets.format === 'team' ? (entrants.length === 1 ? 'echipă' : 'echipe')
-      : (entrants.length === 1 ? 'sportiv' : 'sportivi');
-    document.querySelector('#bracket-count').textContent = `${entrants.length} ${unit} · ${byes} ${byes === 1 ? 'tur liber' : 'tururi libere'}`;
-    if (category.facets.format === 'team') {
-      document.querySelector('#show-teams').hidden = false;
-      document.querySelector('#team-members').replaceChildren(...entrants.map(team => {
-        const group = node('p');
-        group.append(node('strong', '', team.name), node('span', '', team.members.map(athleteDisplayName).join(' · ')));
-        return group;
-      }));
+    if (!draw) {
+      draw = await changeCategory(category.id, storage => readDraw(category.id, storage) ?? restoreDraw(category, entrants, storage),
+        { initialize: true });
     }
+    updateDrawDetails();
     render();
   } catch (error) {
     document.querySelector('#bracket-category').textContent = 'Încărcarea datelor a eșuat';
@@ -187,43 +181,88 @@ async function load() {
   }
 }
 
-function persist(next) {
+function updateDrawDetails() {
+  state = draw.state;
+  renderedStorage = categoryStorage(category.id);
+  const drawn = state.slots.filter(Boolean);
+  const byes = drawn.length === 1 ? 0 : state.slots.length - drawn.length;
+  const team = category.facets.format === 'team';
+  const unit = team ? (drawn.length === 1 ? 'echipă' : 'echipe') : (drawn.length === 1 ? 'sportiv' : 'sportivi');
+  document.querySelector('#bracket-count').textContent = `${drawn.length} ${unit} · ${byes} ${byes === 1 ? 'tur liber' : 'tururi libere'}`;
+  if (team) {
+    document.querySelector('#show-teams').hidden = false;
+    document.querySelector('#team-members').replaceChildren(...drawn.map(entrant => {
+      const group = node('p');
+      group.append(node('strong', '', entrant.name), node('span', '', entrant.members.map(athleteDisplayName).join(' · ')));
+      return group;
+    }));
+  }
+}
+
+async function persist(createNext) {
+  const expectedDraw = draw.drawId;
   try {
-    saveDraw(next);
-    draw = next;
-    state = draw.state;
+    draw = await changeCategory(category.id, storage => {
+      const latest = readDraw(category.id, storage);
+      if (latest.drawId !== expectedDraw) throw new Error('Tragerea s-a schimbat. Verifică bracketul și încearcă din nou.');
+      return saveDraw(createNext(latest), storage);
+    });
+    updateDrawDetails();
     selectedMatch = null;
     notifyMatch(channel);
     render();
-  } catch { status.textContent = 'Salvarea locală nu este disponibilă. Permite stocarea în browser.'; }
+  } catch (error) { status.textContent = error.message; }
 }
 
-redraw.addEventListener('click', () => persist(newDraw(category, entrants)));
-reset.addEventListener('click', () => persist({ ...draw, drawId: crypto.randomUUID(), state: { ...state, winners: {} }, results: {}, epochs: {} }));
-startMatch.addEventListener('click', () => {
+redraw.addEventListener('click', async () => {
   try {
-    const score = prepareMatch(draw, selectedMatch);
-    const url = new URL('./score.html', location.href);
-    for (const [key, value] of Object.entries({ category: category.id, draw: draw.drawId, match: selectedMatch, epoch: score.epoch })) url.searchParams.set(key, value);
-    openAudience(score);
-    notifyMatch(channel);
-    location.assign(url.href);
+    const catalog = buildCompetition(await readCatalog());
+    const latest = catalog.categories.find(row => row.id === category.id);
+    if (!latest) throw new Error('Categoria nu mai există în lista de înscrieri.');
+    entrants = bracketEntrants(latest);
+    if (!entrants.length) throw new Error('Nu sunt participanți pentru o nouă tragere.');
+    await persist(() => newDraw(latest, entrants));
   } catch (error) { status.textContent = error.message; }
 });
-
-function refreshDraw() {
-  if (!draw) return;
-  const latest = readDraw(draw.categoryId);
-  if (!latest) return;
-  draw = latest;
-  state = draw.state;
-  render(board.contains(document.activeElement) ? document.activeElement.id : undefined);
-}
-window.addEventListener('storage', event => {
-  if (draw && (event.key === drawKey(draw.categoryId) || event.key?.startsWith(scoreKey(draw.drawId, '')))) refreshDraw();
+reset.addEventListener('click', () => persist(latest => ({
+  ...latest, drawId: crypto.randomUUID(), state: { ...latest.state, winners: {} }, results: {}, epochs: {},
+})));
+startMatch.addEventListener('click', async () => {
+  const chosen = selectedMatch;
+  if (!chosen) return;
+  startMatch.disabled = true;
+  const popup = openDisplayWindow();
+  try {
+    const expected = draw;
+    const score = await changeCategory(category.id, storage => prepareMatch(expected, chosen, storage),
+      { presentation: { tatami, selection: matchSelection } });
+    const url = tatamiUrl('./score.html');
+    for (const [key, value] of Object.entries(matchSelection(score))) url.searchParams.set(key, value);
+    if (!popup) url.searchParams.set('popup', 'blocked');
+    notifyMatch(channel);
+    location.assign(url.href);
+  } catch (error) {
+    startMatch.disabled = selectedMatch !== chosen;
+    status.textContent = error.message;
+  }
 });
+
+async function refreshDraw() {
+  if (!draw) return;
+  try {
+    await syncCategory(draw.categoryId);
+    const storage = categoryStorage(draw.categoryId);
+    if (storage === renderedStorage) return;
+    const latest = readDraw(draw.categoryId, storage);
+    if (!latest) return;
+    draw = latest;
+    updateDrawDetails();
+    render(board.contains(document.activeElement) ? document.activeElement.id : undefined);
+  } catch (error) { renderedStorage = null; status.textContent = error.message; }
+}
 window.addEventListener('pageshow', event => { if (event.persisted) refreshDraw(); });
 channel?.addEventListener('message', refreshDraw);
+setInterval(refreshDraw, 1200);
 document.querySelector('#show-teams').addEventListener('click', () => document.querySelector('#team-roster').showModal());
 document.querySelector('#close-teams').addEventListener('click', () => document.querySelector('#team-roster').close());
 fullscreen.hidden = !document.fullscreenEnabled;
