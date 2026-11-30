@@ -36,18 +36,17 @@ class Access {
 
     void operator(HttpServletRequest request) {
         var session = request.getSession(false);
-        if (matches(operatorKey, bearer(request))
+        if (matchesToken(operatorKey, bearer(request))
             || (session != null && Boolean.TRUE.equals(session.getAttribute(OPERATOR)))) return;
         unauthorized();
     }
 
     void printer(HttpServletRequest request) {
-        if (!matches(printerKey, bearer(request))) unauthorized();
+        if (!matchesToken(printerKey, bearer(request))) unauthorized();
     }
 
     void loginPrintDesk(HttpServletRequest request, String code) {
-        if (printDeskCode.isBlank() || code == null || !MessageDigest.isEqual(
-            printDeskCode.getBytes(StandardCharsets.UTF_8), code.getBytes(StandardCharsets.UTF_8))) unauthorized();
+        if (!matches(printDeskCode, code)) unauthorized();
         request.getSession();
         request.changeSessionId();
         request.getSession().setAttribute("victorycup.print-desk", true);
@@ -59,7 +58,7 @@ class Access {
     }
 
     void importRegistrations(HttpServletRequest request) {
-        if (!matches(registrationKey, bearer(request))) operator(request);
+        if (!matchesToken(registrationKey, bearer(request))) operator(request);
     }
 
     private static String bearer(HttpServletRequest request) {
@@ -67,8 +66,12 @@ class Access {
         return header != null && header.startsWith("Bearer ") ? header.substring(7) : null;
     }
 
+    private static boolean matchesToken(String expected, String supplied) {
+        return expected.length() >= 24 && matches(expected, supplied);
+    }
+
     private static boolean matches(String expected, String supplied) {
-        return expected.length() >= 24 && supplied != null
+        return !expected.isBlank() && supplied != null
             && MessageDigest.isEqual(expected.getBytes(StandardCharsets.UTF_8), supplied.getBytes(StandardCharsets.UTF_8));
     }
 
