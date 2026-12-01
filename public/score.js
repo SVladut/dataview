@@ -1,4 +1,4 @@
-import { SIDES, remainingTime, formatTime } from './score-model.js?v=15';
+import { SIDES, changeScore, remainingTime, formatTime } from './score-model.js?v=15';
 import { athleteDisplayName } from './model.js?v=16';
 import { getCategoryFullName } from './category-names.js?v=10';
 import { podiumPlaces } from './bracket-model.js?v=20';
@@ -26,7 +26,9 @@ const showPodium = document.querySelector('#show-podium');
 if (!audience) setupDiplomaControls();
 let match;
 let available = false;
-let expiring = false;
+let saving = false;
+let finalizing = false;
+const pendingActions = [];
 let display;
 let renderedStorage;
 let pendingPresentation;
@@ -58,6 +60,7 @@ function refreshPodium(draw, categoryName) {
 }
 
 showPodium.addEventListener('click', async () => {
+  if (saving) return;
   refresh();
   if (!podium.key || matchView.hidden) return;
   podium.show();
@@ -116,33 +119,15 @@ function render() {
     text(`name-${side}`, athleteDisplayName(match[side].name));
     text(`club-${side}`, match[side].members.length ? '' : match[side].club || '');
     text(`members-${side}`, match[side].members.map(athleteDisplayName).join(' · '));
-    text(`points-${side}`, String(match.scores[side]));
     document.querySelector(`#fighter-${side}`).classList.toggle('is-winner', match.winner === side);
-    for (const [index, active] of match.penalties[side].entries()) {
-      const pip = document.querySelector(`[data-side="${side}"][data-penalty="${index}"]`);
-      pip.classList.toggle('is-active', active);
-      if (audience) pip.setAttribute('aria-label', `${['K', 'HK', 'H'][Math.floor(index / 2)]}, rândul ${index % 2 + 1}, ${active ? 'activ' : 'inactiv'}`);
-      else { pip.setAttribute('aria-pressed', String(active)); pip.disabled = Boolean(match.winner); }
-    }
   }
-  if (!audience) {
-    const duration = document.querySelector('#duration');
-    duration.value = String(match.durationMs / 1000);
-    duration.disabled = match.running || Boolean(match.winner);
-    const toggle = document.querySelector('#toggle-clock');
-    toggle.textContent = match.running ? 'Stop cronometru' : 'Start cronometru';
-    toggle.disabled = Boolean(match.winner) || remainingTime(match, serverNow()) <= 0;
-    document.querySelectorAll('[data-score], #minus-time, #plus-time').forEach(button => { button.disabled = Boolean(match.winner); });
-    document.querySelectorAll('[data-finish], #reset-match').forEach(button => { button.disabled = false; });
-  }
-  text('score-message', match.winner ? `Câștigător: ${athleteDisplayName(match[match.winner].name)} · Rezultat confirmat`
-    : audience ? 'Meciul curent' : 'Notează scorul și penalizările. La final, confirmă câștigătorul pentru avansarea în bracket.');
+  renderControls();
   const draw = readDraw(categoryId, categoryStorage(categoryId));
   const next = upcomingMatch(draw, matchId);
   refreshPodium(draw, categoryName);
   document.querySelector('#next-pair').hidden = !next;
   document.querySelector('#next-message').hidden = Boolean(next);
-  document.querySelector('#start-next').disabled = !next || !match.winner;
+  document.querySelector('#start-next').disabled = saving || !next || !match.winner;
   document.querySelector('#start-next').hidden = !showPodium.hidden;
   if (next) {
     text('next-round', `${next.roundName} · Meciul ${next.index + 1}`);
@@ -155,6 +140,32 @@ function render() {
     const final = match.roundName === 'Finală';
     text('next-message', final ? (match.winner ? 'Categoria este încheiată.' : 'Ultimul meci al categoriei.') : 'Se stabilesc participanții următorului meci.');
   }
+}
+
+function renderControls() {
+  const controlsDisabled = finalizing || Boolean(match.winner);
+  for (const side of SIDES) {
+    text(`points-${side}`, String(match.scores[side]));
+    for (const [index, active] of match.penalties[side].entries()) {
+      const pip = document.querySelector(`[data-side="${side}"][data-penalty="${index}"]`);
+      pip.classList.toggle('is-active', active);
+      if (audience) pip.setAttribute('aria-label', `${['K', 'HK', 'H'][Math.floor(index / 2)]}, rândul ${index % 2 + 1}, ${active ? 'activ' : 'inactiv'}`);
+      else { pip.setAttribute('aria-pressed', String(active)); pip.disabled = controlsDisabled; }
+    }
+  }
+  if (!audience) {
+    const duration = document.querySelector('#duration');
+    duration.value = String(match.durationMs / 1000);
+    duration.disabled = controlsDisabled || match.running;
+    const toggle = document.querySelector('#toggle-clock');
+    toggle.textContent = match.running ? 'Stop cronometru' : 'Start cronometru';
+    toggle.disabled = controlsDisabled || remainingTime(match, serverNow()) <= 0;
+    document.querySelectorAll('[data-score], #minus-time, #plus-time').forEach(button => { button.disabled = controlsDisabled; });
+    document.querySelectorAll('[data-finish], #reset-match').forEach(button => { button.disabled = finalizing; });
+  }
+  text('score-message', saving ? 'Se salvează modificările…'
+    : match.winner ? `Câștigător: ${athleteDisplayName(match[match.winner].name)} · Rezultat confirmat`
+    : audience ? 'Meciul curent' : 'Notează scorul și penalizările. La final, confirmă câștigătorul pentru avansarea în bracket.');
   paintClock();
 }
 
@@ -197,6 +208,7 @@ function refresh() {
 
 let syncing;
 async function syncAndRefresh(force = false) {
+  if (saving) return;
   if (syncing) {
     if (force) await syncing;
     return;
@@ -214,6 +226,7 @@ async function syncAndRefresh(force = false) {
       }
       const category = audience ? display?.selection?.category : params.get('category');
       if (!audience) await syncCategory(category);
+      if (saving) return;
       const storage = category ? categoryStorage(category) : null;
       if (force || changed || storage !== renderedStorage) {
         refresh();
@@ -224,6 +237,7 @@ async function syncAndRefresh(force = false) {
         pendingPresentation = undefined;
       }
     } catch (error) {
+      if (saving) return;
       renderedStorage = undefined;
       const status = matchView.hidden ? document.querySelector('#course-message') : message;
       status.textContent = error.message;
@@ -232,27 +246,53 @@ async function syncAndRefresh(force = false) {
   return syncing;
 }
 
-async function act(action) {
-  if (audience || !available) return;
-  const expiration = action.type === 'expire';
-  if (expiration && expiring) return;
-  if (expiration) expiring = true;
-  const expected = match;
+function act(action) {
+  if (audience || !available || finalizing) return;
+  const command = action.type === 'toggle-clock' ? { type: match.running ? 'pause' : 'start' } : action;
+  const time = serverNow();
+  const revision = match.revision;
   try {
-    match = await changeCategory(categoryId, (storage, time) => {
-      const latest = currentScore(categoryId, drawId, matchId, storage);
-      if (latest.epoch !== epoch) throw new Error('Meciul a fost modificat. Revino la bracket.');
-      if (['finish', 'reset'].includes(action.type) && latest.revision !== expected.revision) {
-        throw new Error('Scorul s-a schimbat. Verifică meciul și confirmă din nou.');
-      }
-      const command = action.type === 'toggle-clock' ? { type: expected.running ? 'pause' : 'start' } : action;
-      if (action.type === 'toggle-clock' && latest.running !== expected.running) return latest;
-      return updateMatch(categoryId, drawId, matchId, command, storage, time);
-    });
-    notifyMatch(channel);
-    render();
-  } catch (error) { await syncAndRefresh(true); message.textContent = error.message; }
-  finally { if (expiration) expiring = false; }
+    finalizing = command.type === 'finish' || command.type === 'reset';
+    if (!finalizing) {
+      const preview = changeScore(match, command, time);
+      if (preview === match) return;
+      match = preview;
+    }
+    pendingActions.push({ command, time, revision });
+    if (!saving) saveActions();
+    renderControls();
+  } catch (error) { message.textContent = error.message; }
+}
+
+async function saveActions() {
+  saving = true;
+  let failure;
+  try {
+    while (pendingActions.length) {
+      const batch = pendingActions.splice(0);
+      await changeCategory(categoryId, storage => {
+        const latest = currentScore(categoryId, drawId, matchId, storage);
+        if (latest.epoch !== epoch) throw new Error('Meciul a fost modificat. Revino la bracket.');
+        if (latest.revision !== batch[0].revision) throw new Error('Scorul a fost modificat de alt operator.');
+        for (const { command, time } of batch) {
+          updateMatch(categoryId, drawId, matchId, command, storage, time);
+        }
+      });
+      notifyMatch(channel);
+    }
+  } catch (error) {
+    pendingActions.length = 0;
+    finalizing = true;
+    refresh();
+    await syncCategory(categoryId).catch(() => {});
+    failure = error;
+  } finally {
+    saving = false;
+    finalizing = false;
+    refresh();
+    renderedStorage = categoryStorage(categoryId);
+    if (failure) message.textContent = `Salvarea nu a fost confirmată. ${failure.message}`;
+  }
 }
 
 document.querySelector('#back-bracket').href = tatamiUrl(`./bracket.html?category=${encodeURIComponent(categoryId ?? '')}`);
@@ -268,7 +308,7 @@ document.querySelector('#open-public').addEventListener('click', async () => {
 
 if (!audience) {
   document.querySelector('#start-next').addEventListener('click', async () => {
-    if (!available || !match?.winner) return;
+    if (!available || saving || !match?.winner) return;
     const popup = openDisplayWindow();
     try {
       const next = await changeCategory(categoryId, storage => {
@@ -333,7 +373,7 @@ channel?.addEventListener('message', () => syncAndRefresh(true));
 setInterval(syncAndRefresh, 800);
 setInterval(() => {
   paintClock();
-  if (!audience && available && match?.running && remainingTime(match, serverNow()) <= 0) act({ type: 'expire' });
+  if (!audience && !saving && available && match?.running && remainingTime(match, serverNow()) <= 0) act({ type: 'expire' });
 }, 200);
 if (audience) trackDisplayWindow();
 for (const link of document.querySelectorAll('[data-display-link]')) link.href = displayUrl();

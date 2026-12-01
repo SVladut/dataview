@@ -1,4 +1,5 @@
 const $ = id => document.getElementById(id);
+$('open-silent-print').hidden = new URLSearchParams(location.search).get('mod') === 'automat';
 let authenticated = false;
 let automatic = false;
 let refreshing = false;
