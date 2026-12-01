@@ -1,4 +1,4 @@
-import { createBracket, bracketRounds, selectWinner, roundLabel } from './bracket-model.js?v=20';
+import { createBracket, bracketRounds, selectWinner, roundLabel } from './bracket-model.js?v=21';
 import { SIDES, createScore, changeScore } from './score-model.js?v=15';
 import { nameTeams } from './team-names.js?v=1';
 
@@ -13,6 +13,7 @@ export function readDraw(categoryId, storage) {
   const draw = read(drawKey(categoryId), storage);
   if (draw?.version !== 1 || draw.categoryId !== categoryId || typeof draw.drawId !== 'string'
     || !Array.isArray(draw.state?.slots) || !draw.state.winners || !draw.results) return null;
+  if (storage.parentCategoryId) return draw;
   const teams = draw.state.slots.filter(entrant => entrant?.members?.length);
   if (!teams.some(team => team.name === `Echipa ${team.id}`)) return draw;
   if (draw.fingerprint !== fingerprint(draw.state.slots.filter(Boolean))) return draw;

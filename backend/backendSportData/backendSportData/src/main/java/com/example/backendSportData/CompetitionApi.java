@@ -33,6 +33,8 @@ class CompetitionApi {
     record DisplayUpdate(String tatami, Displays.Snapshot snapshot) {}
     record CategoryUpdate(long revision, JsonNode document, DisplayUpdate display) {}
     record DrawReplacement(long revision, JsonNode draw) {}
+    record CategorySplit(long revision, String catalogTag, List<JsonNode> draws) {}
+    record CancelSplit(long revision) {}
     record Statistics(JsonNode athletes, JsonNode categories, JsonNode report) {}
 
     private final Access access;
@@ -62,16 +64,16 @@ class CompetitionApi {
             var document = (ObjectNode) catalog.document();
             document.set("statisticsTotals", catalog.statistics().path("totals"));
             document.set("statisticsCategories", catalog.statistics().path("categoryTotals"));
-            return conditional(request, "overview", catalog.version(), document);
+            return conditional(request, catalog.etag("overview"), document);
         }
-        return conditional(request, "registrations", catalog.version(), catalog.document());
+        return conditional(request, catalog.etag("registrations"), catalog.document());
     }
 
     @GetMapping("/statistics")
     ResponseEntity<Statistics> statistics(WebRequest request) {
         var catalog = registrations.catalog();
         var document = catalog.document();
-        return conditional(request, "statistics", catalog.version(),
+        return conditional(request, catalog.etag("statistics"),
             new Statistics(document.path("athletes"), document.path("categories"), catalog.statistics()));
     }
 
@@ -90,6 +92,24 @@ class CompetitionApi {
     @GetMapping("/brackets")
     ResponseEntity<List<Categories.PublishedDraw>> brackets() {
         return noCache(categories.publishedDraws());
+    }
+
+    @PostMapping(value = "/categories/{id}/split", consumes = MediaType.APPLICATION_JSON_VALUE)
+    @Transactional
+    ResponseEntity<Categories.Snapshot> split(@PathVariable String id, @RequestBody CategorySplit body, HttpServletRequest request) {
+        access.operator(request);
+        var snapshot = categories.split(id, body.revision(), body.catalogTag(), body.draws());
+        displays.clearPreviousDraws(id, null);
+        return noCache(snapshot);
+    }
+
+    @PostMapping(value = "/categories/{id}/cancel-split", consumes = MediaType.APPLICATION_JSON_VALUE)
+    @Transactional
+    ResponseEntity<Categories.Snapshot> cancelSplit(@PathVariable String id, @RequestBody CancelSplit body, HttpServletRequest request) {
+        access.operator(request);
+        var snapshot = categories.cancelSplit(id, body.revision());
+        displays.clearGroupSelections(id);
+        return noCache(snapshot);
     }
 
     @PostMapping(value = "/categories/{id}/redraw", consumes = MediaType.APPLICATION_JSON_VALUE)
@@ -193,8 +213,7 @@ class CompetitionApi {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(body);
     }
 
-    private static <T> ResponseEntity<T> conditional(WebRequest request, String resource, String version, T body) {
-        String etag = "W/\"" + resource + "-" + version + "\"";
+    private static <T> ResponseEntity<T> conditional(WebRequest request, String etag, T body) {
         if (request.checkNotModified(etag)) return ResponseEntity.status(304).eTag(etag).cacheControl(CacheControl.noCache()).build();
         return ResponseEntity.ok().eTag(etag).cacheControl(CacheControl.noCache()).body(body);
     }

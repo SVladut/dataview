@@ -25,6 +25,32 @@ export function shuffleEntrants(entrants, random = Math.random) {
   return result;
 }
 
+export function splitEntrants(entrants, count, random = Math.random) {
+  if (!Number.isSafeInteger(count) || count < 2 || count > entrants.length) {
+    throw new Error('Alege între 2 și numărul de participanți înscriși.');
+  }
+  const clubs = new Map();
+  for (const entrant of shuffleEntrants(entrants, random)) {
+    const club = searchKey(entrant.club).replace(/\s+/g, ' ');
+    if (!clubs.has(club)) clubs.set(club, []);
+    clubs.get(club).push(entrant);
+  }
+  const groups = Array.from({ length: count }, () => []);
+  let position = 0;
+  for (const club of clubs.values()) {
+    for (const entrant of club) groups[position++ % count].push(entrant);
+  }
+  return groups;
+}
+
+export function groupSuffix(index) {
+  let suffix = '';
+  for (let number = index + 1; number > 0; number = Math.floor((number - 1) / 26)) {
+    suffix = String.fromCharCode(65 + (number - 1) % 26) + suffix;
+  }
+  return suffix;
+}
+
 export function createBracket(entrants, random = Math.random) {
   if (new Set(entrants.map(entrant => entrant.id)).size !== entrants.length) throw new Error('Participanți duplicați în bracket.');
   if (!entrants.length) return { slots: [], winners: {} };

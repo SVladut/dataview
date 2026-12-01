@@ -1,4 +1,4 @@
-import { drawKey, scoreKey } from './score-session.js?v=21';
+import { drawKey, scoreKey } from './score-session.js?v=22';
 import { courseKey } from './course-session.js?v=2';
 
 const base = new URL('./api/', import.meta.url);
@@ -86,12 +86,17 @@ export async function operatorRequest(path, options) {
 }
 
 export async function readCatalog(resource = 'registrations', changesOnly = false) {
+  const { data, changed } = await readCatalogWithVersion(resource);
+  return changesOnly && !changed ? null : data;
+}
+
+export async function readCatalogWithVersion(resource = 'registrations') {
   const previous = catalogs.get(resource);
   const response = await request(resource, { headers: previous?.etag ? { 'If-None-Match': previous.etag } : {} });
-  if (response.status === 304) return changesOnly ? null : previous.data;
-  const data = await response.json();
-  catalogs.set(resource, { data, etag: response.headers.get('ETag') });
-  return data;
+  if (response.status === 304) return { ...previous, changed: false };
+  const snapshot = { data: await response.json(), etag: response.headers.get('ETag'), changed: true };
+  catalogs.set(resource, snapshot);
+  return snapshot;
 }
 
 export function serverNow() {
@@ -105,7 +110,7 @@ function synchronizeClock(time, sent) {
   }
 }
 
-function storageFrom(category, document) {
+function storageFrom(category, document, parentCategoryId) {
   const values = new Map();
   if (document.draw) values.set(drawKey(category), JSON.stringify(document.draw));
   if (document.course) values.set(courseKey(category), JSON.stringify(document.course));
@@ -116,6 +121,9 @@ function storageFrom(category, document) {
   }
   return {
     changed: false,
+    parentCategoryId,
+    withdrawn: document.withdrawn === true,
+    groups: document.groups ?? [],
     getItem(key) { return values.get(key) ?? null; },
     setItem(key, value) {
       this.changed ||= values.get(key) !== value;
@@ -142,7 +150,7 @@ function categoryPath(category) {
 function remember(category, snapshot) {
   const previous = snapshots.get(category);
   if (previous && previous.revision >= snapshot.revision) return false;
-  snapshots.set(category, { ...snapshot, storage: storageFrom(category, snapshot.document) });
+  snapshots.set(category, { ...snapshot, storage: storageFrom(category, snapshot.document, snapshot.parentCategoryId) });
   return true;
 }
 
@@ -164,13 +172,25 @@ export async function readBrackets() {
 }
 
 export async function redrawCategory(category, draw, expectedStorage) {
+  await publishCategoryChange(category, 'redraw', { draw }, expectedStorage);
+}
+
+export async function splitCategory(category, draws, catalogTag, expectedStorage) {
+  await publishCategoryChange(category, 'split', { draws, catalogTag }, expectedStorage);
+}
+
+export async function cancelCategorySplit(category, expectedStorage) {
+  await publishCategoryChange(category, 'cancel-split', {}, expectedStorage);
+}
+
+async function publishCategoryChange(category, action, values, expectedStorage) {
   const previous = snapshots.get(category);
   if (!previous || previous.storage !== expectedStorage) {
     throw new ApiError(409, 'Categoria s-a actualizat. Verifică bracketul și confirmă din nou.');
   }
-  const response = await operatorRequest(`categories/${encodeURIComponent(category)}/redraw`, {
+  const response = await operatorRequest(`categories/${encodeURIComponent(category)}/${action}`, {
     method: 'POST',
-    body: JSON.stringify({ revision: previous.revision, draw }),
+    body: JSON.stringify({ revision: previous.revision, ...values }),
   });
   remember(category, await response.json());
 }
@@ -181,7 +201,7 @@ export function changeCategory(category, action, { initialize = false, presentat
     for (let attempt = 0; ; attempt++) {
       const display = presentation ? await readDisplay(presentation.tatami) : null;
       const previous = snapshots.get(category);
-      const storage = storageFrom(category, previous.document);
+      const storage = storageFrom(category, previous.document, previous.parentCategoryId);
       const result = action(storage, serverNow());
       const selection = result && presentation?.selection(result);
       const update = selection ? { tatami: presentation.tatami, snapshot: { revision: display.revision, selection } } : undefined;

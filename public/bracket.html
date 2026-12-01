@@ -6,8 +6,8 @@
     <title>Bracket · VictoryCup</title>
     <script>try{document.documentElement.dataset.theme=localStorage.getItem('victorycup-theme')==='light'?'light':'dark'}catch{}</script>
     <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="./styles.css?v=11"><link rel="stylesheet" href="./bracket.css?v=16">
-    <script src="./bracket.js?v=25" type="module"></script>
+    <link rel="stylesheet" href="./styles.css?v=11"><link rel="stylesheet" href="./bracket.css?v=17">
+    <script src="./bracket.js?v=27" type="module"></script>
   </head>
   <body class="bracket-page">
     <a class="skip-link" href="#bracket-board">Mergi la bracket</a>
@@ -28,6 +28,8 @@
       <div class="bracket-toolbar" role="group" aria-label="Comenzi bracket">
         <button id="start-match" type="button" disabled>Start meci</button>
         <button id="publish-draw" type="button" hidden>Publică tragerea</button>
+        <button id="split-category" type="button" hidden>Împarte în grupe</button>
+        <button id="undo-split" type="button" hidden>Anulează împărțirea</button>
         <button id="redraw" type="button" hidden>Refă tragerea</button>
         <button id="reset-results" type="button" disabled>Resetează rezultatele</button>
         <button id="show-teams" type="button" hidden>Membrii echipelor</button>
@@ -37,6 +39,20 @@
       <p id="bracket-status" class="bracket-status" role="status" aria-live="polite"></p>
       <div id="bracket-board" class="bracket-scroll" role="region" aria-label="Tablou eliminatoriu" tabindex="0" aria-busy="true"><p class="empty-message">Se încarcă sportivii…</p></div>
       <dialog id="team-roster" class="bracket-roster" aria-labelledby="team-title"><div class="roster-heading"><h2 id="team-title">Membrii echipelor</h2><button id="close-teams" type="button">Închide</button></div><div id="team-members"></div></dialog>
+      <dialog id="split-dialog" class="bracket-roster bracket-split" aria-labelledby="split-title">
+        <form id="split-form">
+          <h2 id="split-title">Împarte categoria în grupe</h2>
+          <p>Grupele vor avea trageri independente și vor fi publicate imediat.</p>
+          <label for="group-count">Număr de grupe</label>
+          <input id="group-count" name="groups" type="number" min="2" step="1" required aria-describedby="split-preview">
+          <p id="split-preview" aria-live="polite"></p>
+          <p id="split-status" role="status"></p>
+          <div class="bracket-toolbar">
+            <button type="submit">Publică grupele</button>
+            <button type="button" id="cancel-split">Anulează</button>
+          </div>
+        </form>
+      </dialog>
       <noscript><p>Activează JavaScript pentru a vedea bracketul și a înregistra câștigătorii meciurilor.</p></noscript>
     </main>
   </body>

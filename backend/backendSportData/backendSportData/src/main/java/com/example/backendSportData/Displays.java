@@ -8,6 +8,8 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import tools.jackson.databind.json.JsonMapper;
 
+import java.sql.Types;
+
 @Service
 class Displays {
     record Selection(String category, String draw, String match, Integer epoch, String athlete, Boolean podium) {
@@ -47,8 +49,17 @@ class Displays {
     void clearPreviousDraws(String category, String drawId) {
         jdbc.sql("""
             update victorycup_displays set document = cast('null' as json), revision = revision + 1
-            where document->>'$.category' = :category and document->>'$.draw' <> :draw
-            """).param("category", category).param("draw", drawId).update();
+            where document->>'$.category' = :category and (:draw is null or document->>'$.draw' <> :draw)
+            """).param("category", category).param("draw", drawId, Types.VARCHAR).update();
+    }
+
+    void clearGroupSelections(String parent) {
+        jdbc.sql("""
+            update victorycup_displays set document = cast('null' as json), revision = revision + 1
+            where document->>'$.category' in (
+                select category_id from victorycup_category_state where parent_category_id = :parent
+            )
+            """).param("parent", parent).update();
     }
 
     @Transactional

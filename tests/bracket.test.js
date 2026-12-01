@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { bracketEntrants, shuffleEntrants, createBracket, bracketRounds, selectWinner, podiumPlaces } from '../public/bracket-model.js';
+import { bracketEntrants, shuffleEntrants, createBracket, bracketRounds, selectWinner, podiumPlaces, splitEntrants, groupSuffix } from '../public/bracket-model.js';
 
 const entrants = count => Array.from({ length: count }, (_, i) => ({ id: `athlete-${i}`, name: `Sportiv ${i}`, club: 'Club', members: [] }));
 
@@ -47,6 +47,20 @@ function clubEntrants(counts) {
   return counts.flatMap((count, club) => entrants(count).map(person => ({ ...person,
     id: `${club}-${person.id}`, club: `Club ${club}` })));
 }
+
+test('balances split sizes and keeps clubmates in different groups wherever possible', () => {
+  const people = clubEntrants([9, 5, 3, 3]);
+  const groups = splitEntrants(people, 4, seededRandom(12));
+  assert.deepEqual(groups.map(group => group.length), [5, 5, 5, 5]);
+  assert.deepEqual(groups.flat().map(person => person.id).sort(), people.map(person => person.id).sort());
+  for (const club of new Set(people.map(person => person.club))) {
+    const sizes = groups.map(group => group.filter(person => person.club === club).length);
+    assert.ok(Math.max(...sizes) - Math.min(...sizes) <= 1);
+  }
+  assert.deepEqual(splitEntrants(people.slice(0, 19), 4).map(group => group.length), [5, 5, 5, 4]);
+  assert.throws(() => splitEntrants(people, 21));
+  assert.deepEqual([0, 3, 25, 26, 51, 52].map(groupSuffix), ['A', 'D', 'Z', 'AA', 'AZ', 'BA']);
+});
 
 function meetingRound(first, second) {
   // Două poziții se întâlnesc în primul tur în care au același meci părinte.

@@ -1,7 +1,7 @@
 // Integrare cu instanța locală de test. Suprascrie catalogul de înscrieri al acestei instanțe.
 import assert from 'node:assert/strict';
 import { buildCompetition } from '../public/model.js';
-import { bracketEntrants } from '../public/bracket-model.js';
+import { bracketEntrants, bracketRounds, groupSuffix, splitEntrants } from '../public/bracket-model.js';
 import { drawKey, newDraw, prepareMatch, scoreKey, updateMatch } from '../public/score-session.js';
 import { courseKey, restoreCourse, updateCourse } from '../public/course-session.js';
 
@@ -236,7 +236,171 @@ try {
   assert.deepEqual(listed, [{ categoryId: teams.id, categoryName: winningDraw.categoryName }]);
   const files = await (await expect(await api('operator/diplomas', { cookie }), 200)).json();
   assert.equal(files.some(file => file.id === first.job.id && file.active), false);
-  console.log('API online: statistici, înscrieri, trageri oficiale, salvări concurente, ecrane independente, timpi, diplome și confirmarea printării.');
+
+  const roster = Array.from({ length: 20 }, (_, i) => ({ id: `kata-${i}`, name: `Sportiv Kata ${i}`, club: `Club ${i % 3}` }));
+  const expanded = {
+    ...sample, athletes: [...sample.athletes, ...roster],
+    categories: [...sample.categories, { id: 'FKAT5', name: 'FKAT5' }],
+    registrations: [...sample.registrations, ...roster.map(person => ({ athleteId: person.id, categoryId: 'FKAT5' }))],
+  };
+  await expect(await api('registrations', { method: 'PUT', body: expanded, cookie }), 204);
+  const kata = buildCompetition(expanded).categories.find(category => category.id === 'FKAT5');
+  const kataEntrants = bracketEntrants(kata);
+  const kataDraw = newDraw(kata, kataEntrants);
+  await upload(kata.id, { draw: kataDraw, scores: {}, course: null });
+  const readState = async id => (await expect(await api(`categories/${id}/state`), 200)).json();
+  const readBrackets = async () => (await expect(await api('brackets'), 200)).json();
+  const oldKata = await readState(kata.id);
+  const createGroups = (category, count) => splitEntrants(bracketEntrants(category), count).map((people, index) => {
+    const suffix = groupSuffix(index);
+    return newDraw({ id: category.id + suffix, fullName: `${category.fullName} · Grupa ${suffix}` }, people);
+  });
+  const registrationTag = async () => (await expect(await api('registrations'), 200)).headers.get('etag');
+  let catalogTag = await registrationTag();
+  const split = (id, session, revision, draws, tag = catalogTag) => api(`categories/${id}/split`, {
+    method: 'POST', cookie: session, body: { revision, draws, catalogTag: tag },
+  });
+  const groups = createGroups(kata, 4);
+  const codes = ['FKAT5A', 'FKAT5B', 'FKAT5C', 'FKAT5D'];
+  await expect(await split(kata.id, undefined, oldKata.revision, groups), 401);
+  await expect(await split(course.id, cookie, 1, groups), 400);
+  await expect(await split(kata.id, cookie, oldKata.revision, groups, 'old catalog'), 409);
+  const duplicate = structuredClone(groups);
+  duplicate.at(-1).state.slots[duplicate.at(-1).state.slots.findIndex(Boolean)] = groups[0].state.slots.find(Boolean);
+  await expect(await split(kata.id, cookie, oldKata.revision, duplicate), 409);
+  const rolledBack = await readState(kata.id);
+  assert.equal(rolledBack.revision, oldKata.revision);
+  assert.deepEqual(rolledBack.document, oldKata.document);
+  for (const id of codes) await expect(await api(`categories/${id}/state`), 404);
+  const create = await Promise.all([cookie, otherDevice].map(session => split(kata.id, session, oldKata.revision, groups)));
+  assert.deepEqual(create.map(response => response.status).sort(), [200, 409]);
+  const divided = await readState(kata.id);
+  assert.equal(divided.revision, oldKata.revision + 1);
+  assert.equal(divided.document.draw, undefined);
+  assert.deepEqual(divided.document.groups.map(group => [group.categoryId, group.participantCount]), codes.map(code => [code, 5]));
+  assert.deepEqual((await readBrackets()).filter(draw => draw.categoryId.startsWith(kata.id)), groups.map(draw => ({
+    categoryId: draw.categoryId, categoryName: draw.categoryName, parentCategoryId: kata.id,
+  })));
+  await expect(await api(`categories/${kata.id}/state`, { method: 'PUT', cookie, body: {
+    revision: divided.revision, document: { draw: kataDraw, scores: {}, course: null },
+  } }), 409);
+  await expect(await split(codes[0], cookie, 1, groups), 409);
+
+  const childStates = await Promise.all(codes.map(readState));
+  assert.deepEqual(childStates.map(child => child.document.draw), groups);
+  assert.ok(childStates.every(child => child.parentCategoryId === kata.id));
+  const rosterOf = draw => draw.state.slots.filter(Boolean);
+  const groupStorage = storage();
+  const groupB = groups[1];
+  groupStorage.setItem(drawKey(groupB.categoryId), JSON.stringify(groupB));
+  const groupMatch = bracketRounds(groupB.state).flat().find(match => match.ready && !match.automatic);
+  prepareMatch(groupB, groupMatch.id, groupStorage);
+  const scored = updateMatch(groupB.categoryId, groupB.drawId, groupMatch.id, { type: 'score', side: 'red', amount: 1 }, groupStorage);
+  await upload(groupB.categoryId, { draw: groupB, course: null, scores: { [groupMatch.id]: scored } });
+  const scoredB = (await readState(groupB.categoryId)).document;
+
+  const changedRegistrations = { ...expanded, registrations: expanded.registrations.filter(entry => entry.athleteId !== roster[0].id) };
+  await expect(await api('registrations', { method: 'PUT', body: changedRegistrations, cookie }), 204);
+  catalogTag = await registrationTag();
+  const groupA = groups[0];
+  const newGroupDraw = newDraw({ id: groupA.categoryId, fullName: groupA.categoryName }, rosterOf(groupA));
+  const redrawGroup = draw => api(`categories/${groupA.categoryId}/redraw`, {
+    method: 'POST', cookie: otherDevice, body: { revision: childStates[0].revision, draw },
+  });
+  const wrongRoster = [...rosterOf(groupA).slice(1), rosterOf(groupB)[0]];
+  await expect(await redrawGroup(newDraw({ id: groupA.categoryId, fullName: groupA.categoryName }, wrongRoster)), 409);
+  await expect(await redrawGroup(newGroupDraw), 200);
+  assert.deepEqual((await readState(groupA.categoryId)).document.draw, newGroupDraw);
+  assert.deepEqual((await readState(groupB.categoryId)).document, scoredB);
+  assert.deepEqual((await readState(codes[2])).document, childStates[2].document);
+  assert.deepEqual((await readState(codes[3])).document, childStates[3].document);
+
+  const currentTeams = await readState(teams.id);
+  const teamGroups = createGroups(teams, 2);
+  const opened = storage();
+  opened.setItem(drawKey(teams.id), JSON.stringify(currentTeams.document.draw));
+  const openScore = prepareMatch(currentTeams.document.draw, '0-0', opened);
+  await upload(teams.id, { ...currentTeams.document, scores: { '0-0': openScore } });
+  await expect(await split(teams.id, cookie, currentTeams.revision + 1, teamGroups), 409);
+  await expect(await api('displays/tatami-test', { method: 'PUT', cookie, body: {
+    revision: (await view('tatami-test')).display.revision,
+    selection: { category: teams.id, draw: currentTeams.document.draw.drawId, match: '0-0', epoch: openScore.epoch },
+  } }), 200);
+  await upload(teams.id, { ...currentTeams.document, scores: {} });
+  await expect(await split(teams.id, cookie, currentTeams.revision + 2, teamGroups), 200);
+  assert.equal((await view('tatami-test')).display.selection, null);
+  assert.equal((await view('alt-tatami')).display.selection.category, course.id);
+  const splitTeams = await Promise.all(teamGroups.map(draw => readState(draw.categoryId)));
+  assert.deepEqual(splitTeams.map(child => child.document.draw), teamGroups);
+  assert.ok(splitTeams.flatMap(child => rosterOf(child.document.draw)).every(team => team.members.length === 2));
+  const [teamA, teamB] = teamGroups;
+  async function finishTeamFinal(draw) {
+    const local = storage();
+    const key = drawKey(draw.categoryId);
+    local.setItem(key, JSON.stringify(draw));
+    prepareMatch(draw, '0-0', local);
+    const score = updateMatch(draw.categoryId, draw.drawId, '0-0', { type: 'finish', side: 'red' }, local);
+    await upload(draw.categoryId, { draw: JSON.parse(local.getItem(key)), scores: { '0-0': score }, course: null });
+  }
+  await finishTeamFinal(teamA);
+  const groupAward = await claim();
+  assert.equal(groupAward.job.categoryId, teamA.categoryId);
+  await expect(await api(`print/${groupAward.job.id}/complete`, groupAward.options), 204);
+  assert.deepEqual((await readState(teamB.categoryId)).document.draw, teamB);
+  const cancelSplit = (id, revision, session) => api(`categories/${id}/cancel-split`, {
+    method: 'POST', cookie: session, body: { revision },
+  });
+  await expect(await cancelSplit(kata.id, divided.revision), 401);
+  await expect(await cancelSplit(kata.id, oldKata.revision, cookie), 409);
+  await expect(await cancelSplit(groupA.categoryId, (await readState(groupA.categoryId)).revision, cookie), 409);
+  const screen = await view('tatami-test');
+  await expect(await api('displays/tatami-test', { method: 'PUT', cookie, body: {
+    revision: screen.display.revision, selection: { category: groupB.categoryId, draw: groupB.drawId, match: groupMatch.id, epoch: scored.epoch },
+  } }), 200);
+  const cancellations = await Promise.all([cookie, otherDevice].map(session => cancelSplit(kata.id, divided.revision, session)));
+  assert.deepEqual(cancellations.map(response => response.status).sort(), [200, 409]);
+  const restored = await readState(kata.id);
+  assert.deepEqual(restored.document, oldKata.document);
+  assert.equal((await view('tatami-test')).display.selection, null);
+  assert.equal((await view('alt-tatami')).display.selection.category, course.id);
+  assert.deepEqual((await readBrackets()).filter(draw => draw.categoryId.startsWith(kata.id)).map(draw => draw.categoryId), [kata.id]);
+  const withdrawn = await readState(groupB.categoryId);
+  assert.equal(withdrawn.document.withdrawn, true);
+  await expect(await api(`categories/${groupB.categoryId}/state`, { method: 'PUT', cookie,
+    body: { revision: withdrawn.revision, document: scoredB } }), 409);
+  const newKata = buildCompetition(changedRegistrations).categories.find(category => category.id === kata.id);
+  const repartition = createGroups(newKata, 2);
+  await expect(await split(kata.id, cookie, restored.revision, repartition), 200);
+  const reused = await readState(groupB.categoryId);
+  assert.ok(reused.revision > withdrawn.revision);
+  assert.deepEqual(reused.document.draw, repartition[1]);
+  assert.equal((await readState(codes[3])).document.withdrawn, true);
+  await expect(await api(`categories/${groupB.categoryId}/state`, { method: 'PUT', cookie,
+    body: { revision: withdrawn.revision - 1, document: scoredB } }), 409);
+
+  await finishTeamFinal(teamB);
+  assert.ok((await (await api('operator/diplomas', { cookie })).json()).some(file => file.categoryId === teamB.categoryId && file.active));
+  await expect(await cancelSplit(teams.id, (await readState(teams.id)).revision, cookie), 200);
+  await expect(await api('print/claim', { method: 'POST', key: printer }), 204);
+  assert.deepEqual((await readState(teams.id)).document, currentTeams.document);
+  const repeatedTeams = teamGroups.map(draw => ({ ...draw, drawId: crypto.randomUUID() }));
+  await expect(await split(teams.id, cookie, (await readState(teams.id)).revision, repeatedTeams), 200);
+  await finishTeamFinal(repeatedTeams[0]);
+  const newAward = await claim();
+  assert.equal(newAward.job.categoryId, groupAward.job.categoryId);
+  assert.notEqual(newAward.job.id, groupAward.job.id);
+
+  const unpublished = { ...newKata, id: 'FKAT6' };
+  await expect(await api('registrations', { method: 'PUT', cookie, body: { ...changedRegistrations,
+    categories: [...changedRegistrations.categories, { id: unpublished.id, name: unpublished.id }],
+    registrations: [...changedRegistrations.registrations, ...newKata.participants.map(person => ({ athleteId: person.id, categoryId: unpublished.id }))],
+  } }), 204);
+  await expect(await split(unpublished.id, cookie, 0, createGroups(unpublished, 3), await registrationTag()), 200);
+  await expect(await cancelSplit(unpublished.id, 1, cookie), 200);
+  const pending = await readState(unpublished.id);
+  assert.ok(!pending.document.groups && !pending.document.draw);
+  assert.ok(!(await readBrackets()).some(draw => draw.categoryId.startsWith(unpublished.id)));
+  console.log('API online: statistici, înscrieri, trageri și subgrupe oficiale, salvări concurente, ecrane independente, timpi, diplome și confirmarea printării.');
 } finally {
   await expect(await api('registrations', { method: 'PUT', body: originalCatalog, cookie }), 204);
 }

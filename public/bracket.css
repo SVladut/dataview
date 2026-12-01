@@ -26,6 +26,12 @@
 .bracket-status { color: var(--muted); font-size: .875rem; margin: 0; min-height: 22px; }
 .bracket-status.has-champion { color: var(--male); font-weight: 700; }
 .bracket-scroll { min-width: 0; min-height: 0; overflow: hidden; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.bracket-scroll.shows-groups { overflow: auto; }
+.bracket-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 12px; list-style: none; padding: 0; margin: 0; }
+.bracket-groups a { display: grid; gap: 4px; padding: 18px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); text-decoration: none; }
+.bracket-groups a:hover { background: var(--surface-hover); border-color: var(--male); }
+.bracket-groups strong { font-size: 1.125rem; color: var(--male); }
+.bracket-groups span { font-size: .875rem; color: var(--muted); }
 .bracket-canvas { position: relative; isolation: isolate; }
 .bracket-round { position: absolute; top: 0; height: 100%; }
 .bracket-round h2 { margin: 0; font-size: var(--heading-size); color: var(--muted); font-weight: 650; line-height: 1.15; }
@@ -67,6 +73,14 @@ button.bracket-slot:active:not(:disabled) { background: var(--surface-2); }
 .roster-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .roster-heading h2 { font-size: 1.125rem; margin: 0; }
 .bracket-roster p span { display: block; color: var(--muted); }
+.bracket-split h2 { margin: 0; font-size: 1.25rem; }
+.bracket-split p { font-size: .875rem; color: var(--muted); }
+.bracket-split label { display: block; margin-top: 20px; font-size: .875rem; font-weight: 700; }
+.bracket-split input { width: 7rem; margin-top: 6px; padding: 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); font: inherit; }
+.bracket-split [type=submit] { background: var(--ink); color: var(--primary-text); border-color: var(--ink); }
+.bracket-split [type=submit]:hover:not(:disabled) { background: var(--male); color: var(--primary-text); }
+.bracket-split #split-status { color: var(--female); }
+.bracket-split #split-status:empty { display: none; }
 @media (max-width: 680px) {
   .bracket-page .header-inner { padding-inline: 12px; min-height: 48px; }
   .bracket-main { padding: 8px; gap: 6px; }

@@ -41,7 +41,7 @@ class Diplomas {
             supersede(category);
             return;
         }
-        String key = signature(result);
+        String key = signature(category, result);
         var previous = jdbc.sql("select podium_key from victorycup_diplomas where category_id = :category and active")
             .param("category", category).query(String.class).optional();
         if (previous.filter(key::equals).isPresent()) return;
@@ -70,8 +70,14 @@ class Diplomas {
             """).param("category", category).update();
     }
 
-    private String signature(Standings.Result result) {
+    private String signature(String category, Standings.Result result) {
         String identity = json.writeValueAsString(List.of(result.categoryName(), result.pages()));
+        // O grupă recreată are diplome proprii chiar dacă podiumul coincide cu cel retras.
+        var lastWithdrawal = jdbc.sql("""
+            select h.revision from victorycup_split_history h join victorycup_category_state s using (category_id)
+            where h.category_id = :category and s.parent_category_id is not null order by h.revision desc limit 1
+            """).param("category", category).query(Long.class).optional();
+        if (lastWithdrawal.isPresent()) identity = lastWithdrawal.get() + ":" + identity;
         try {
             return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(identity.getBytes(StandardCharsets.UTF_8)));
         } catch (NoSuchAlgorithmException error) {

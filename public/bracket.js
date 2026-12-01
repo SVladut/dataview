@@ -1,15 +1,23 @@
 import './theme.js?v=8';
 import { athleteDisplayName, buildCompetition } from './model.js?v=16';
-import { bracketEntrants, bracketRounds, roundLabel } from './bracket-model.js?v=20';
+import { bracketEntrants, bracketRounds, groupSuffix, roundLabel, splitEntrants } from './bracket-model.js?v=21';
 import { getCategoryFullName } from './category-names.js?v=10';
-import { newDraw, saveDraw, readDraw, scoreKey, bracketMatchScores, prepareMatch, channelName, notifyMatch } from './score-session.js?v=21';
+import { newDraw, saveDraw, readDraw, scoreKey, bracketMatchScores, prepareMatch, channelName, notifyMatch } from './score-session.js?v=22';
 import { SIDES } from './score-model.js?v=15';
-import { categoryStorage, changeCategory, readCatalog, redrawCategory, syncCategory } from './competition-api.js?v=4';
+import { cancelCategorySplit, categoryStorage, changeCategory, readCatalog, readCatalogWithVersion, redrawCategory, splitCategory, syncCategory } from './competition-api.js?v=6';
 import { matchSelection, openDisplayWindow, tatami, tatamiUrl } from './display.js?v=1';
 
 const board = document.querySelector('#bracket-board');
 const status = document.querySelector('#bracket-status');
 const publish = document.querySelector('#publish-draw');
+const split = document.querySelector('#split-category');
+const undoSplit = document.querySelector('#undo-split');
+const splitDialog = document.querySelector('#split-dialog');
+const splitForm = document.querySelector('#split-form');
+const groupCount = document.querySelector('#group-count');
+const splitSubmit = splitForm.querySelector('[type=submit]');
+const splitCancel = document.querySelector('#cancel-split');
+const splitStatus = document.querySelector('#split-status');
 const redraw = document.querySelector('#redraw');
 const reset = document.querySelector('#reset-results');
 const fullscreen = document.querySelector('#fullscreen');
@@ -27,6 +35,7 @@ let renderedStorage;
 let selectedMatch = null;
 let refreshing = false;
 let redrawing = false;
+let splitDraft;
 
 function node(tag, className, text) {
   const result = document.createElement(tag);
@@ -157,8 +166,13 @@ async function load() {
       return;
     }
     await syncCategory(id);
-    draw = readDraw(id, categoryStorage(id));
-    if (publicView || draw) {
+    renderedStorage = categoryStorage(id);
+    if (renderedStorage.withdrawn) {
+      location.replace(tatamiUrl(categoryLink(renderedStorage.parentCategoryId)));
+      return;
+    }
+    draw = readDraw(id, renderedStorage);
+    if (publicView || draw || renderedStorage.groups.length) {
       category = { id, name: id, fullName: draw?.categoryName ?? getCategoryFullName(id) ?? id,
         facets: { format: /^[MF]KTEAM/.test(id) || draw?.state.slots.some(entrant => entrant?.members?.length) ? 'team' : 'individual' } };
     } else {
@@ -170,8 +184,14 @@ async function load() {
     document.title = `Bracket ${category.name} · VictoryCup`;
     document.querySelector('#bracket-category').textContent = `${category.name} · ${category.fullName}`;
     const back = document.querySelector('#back-category');
-    back.href = tatamiUrl(publicView ? './brackets.html' : `./?q=${encodeURIComponent(category.name)}&scope=category#categories`);
-    back.textContent = publicView ? 'Înapoi la Brackets' : `Înapoi la ${category.name}`;
+    const parent = renderedStorage.parentCategoryId;
+    back.href = tatamiUrl(publicView ? './brackets.html' : parent ? categoryLink(parent)
+      : `./?q=${encodeURIComponent(category.name)}&scope=category#categories`);
+    back.textContent = publicView ? 'Înapoi la Brackets' : parent ? `Înapoi la ${parent}` : 'Înapoi la înscrieri';
+    if (renderedStorage.groups.length) {
+      renderGroups(renderedStorage.groups);
+      return;
+    }
     if (!draw && publicView) {
       showMessage('Tragerea la sorți este în așteptare.');
       return;
@@ -184,6 +204,7 @@ async function load() {
     }
     if (!draw) {
       publish.hidden = false;
+      split.hidden = entrants.length < 2;
       showMessage('Tragerea la sorți este în așteptare.');
       status.textContent = 'Tragerea apare în Brackets imediat după salvare.';
       return;
@@ -203,11 +224,43 @@ async function load() {
   }
 }
 
+function categoryLink(code) {
+  return `./bracket.html?category=${encodeURIComponent(code)}${publicView ? '&view=public' : ''}`;
+}
+
+function renderGroups(groups) {
+  draw = state = null;
+  selectedMatch = null;
+  for (const control of [publish, split, redraw, reset, startMatch, document.querySelector('#show-teams')]) control.hidden = true;
+  undoSplit.hidden = publicView;
+  document.querySelector('#bracket-count').textContent = `${groups.length} grupe publicate`;
+  document.querySelector('.bracket-legend').hidden = true;
+  status.classList.remove('has-champion');
+  status.textContent = 'Alege grupa pentru a deschide tragerea ei oficială.';
+  const list = node('ul', 'bracket-groups');
+  list.setAttribute('aria-label', 'Grupe publicate');
+  const team = category.facets.format === 'team';
+  for (const group of groups) {
+    const item = node('li');
+    const link = node('a');
+    link.href = tatamiUrl(categoryLink(group.categoryId));
+    const count = group.participantCount;
+    link.append(node('strong', '', group.categoryId),
+      node('span', '', `${count} ${team ? (count === 1 ? 'echipă' : 'echipe') : (count === 1 ? 'sportiv' : 'sportivi')}`));
+    item.append(link);
+    list.append(item);
+  }
+  board.classList.add('shows-groups');
+  board.setAttribute('aria-label', 'Grupele categoriei');
+  board.replaceChildren(list);
+}
+
 function updateDrawDetails() {
   state = draw.state;
   publish.hidden = true;
   redraw.hidden = publicView;
   renderedStorage = categoryStorage(category.id);
+  split.hidden = publicView || Boolean(renderedStorage.parentCategoryId);
   const drawn = state.slots.filter(Boolean);
   const byes = drawn.length === 1 ? 0 : state.slots.length - drawn.length;
   const team = category.facets.format === 'team';
@@ -238,13 +291,20 @@ async function persist(createNext) {
   } catch (error) { status.textContent = error.message; }
 }
 
-async function newCategoryDraw() {
-  const catalog = buildCompetition(await readCatalog());
+async function registeredEntrants() {
+  const { data, etag } = await readCatalogWithVersion();
+  const catalog = buildCompetition(data);
   const latest = catalog.categories.find(row => row.id === id);
   if (!latest) throw new Error('Categoria nu mai există în lista de înscrieri.');
   const participants = bracketEntrants(latest);
   if (!participants.length) throw new Error('Nu sunt participanți pentru tragerea la sorți.');
-  return newDraw(latest, participants);
+  return { category: latest, participants, etag };
+}
+
+async function newCategoryDraw() {
+  if (renderedStorage.parentCategoryId) return newDraw(category, draw.state.slots.filter(Boolean));
+  const latest = await registeredEntrants();
+  return newDraw(latest.category, latest.participants);
 }
 
 publish.addEventListener('click', async () => {
@@ -258,6 +318,79 @@ publish.addEventListener('click', async () => {
     render();
   } catch (error) { status.textContent = error.message; }
   finally { publish.disabled = false; }
+});
+
+split.addEventListener('click', async () => {
+  if (split.hidden || redrawing) return;
+  const expectedStorage = renderedStorage;
+  split.disabled = true;
+  try {
+    const latest = await registeredEntrants();
+    if (latest.participants.length < 2) throw new Error('Sunt necesari cel puțin doi participanți pentru împărțire.');
+    if (expectedStorage !== renderedStorage) throw new Error('Categoria s-a actualizat. Verifică bracketul și încearcă din nou.');
+    splitDraft = { ...latest, expectedStorage };
+    groupCount.max = String(latest.participants.length);
+    groupCount.value = '2';
+    splitStatus.textContent = '';
+    updateSplitPreview();
+    splitDialog.showModal();
+    groupCount.focus();
+  } catch (error) { status.textContent = error.message; }
+  finally { split.disabled = false; }
+});
+
+function updateSplitPreview() {
+  const preview = document.querySelector('#split-preview');
+  const count = groupCount.valueAsNumber;
+  if (!groupCount.validity.valid || !splitDraft) {
+    preview.textContent = '';
+    return;
+  }
+  const total = splitDraft.participants.length;
+  const size = Math.floor(total / count);
+  const unit = splitDraft.category.facets.format === 'team' ? (total === 1 ? 'echipă' : 'echipe') : 'sportivi';
+  preview.textContent = `${total} ${unit} · ${size}${total % count ? `–${size + 1}` : ''} în fiecare grupă.`;
+}
+
+groupCount.addEventListener('input', updateSplitPreview);
+undoSplit.addEventListener('click', async () => {
+  if (publicView || undoSplit.disabled || !renderedStorage?.groups.length) return;
+  const expectedStorage = renderedStorage;
+  if (!window.confirm(`Anulezi împărțirea categoriei ${id}? Grupele și rezultatele lor vor fi retrase din Brackets, iar diplomele în așteptare vor ieși din coada de printare. Dacă exista o tragere înainte de împărțire, aceasta va fi republicată.`)) return;
+  undoSplit.disabled = true;
+  try {
+    await cancelCategorySplit(id, expectedStorage);
+    notifyMatch(channel);
+    location.reload();
+  } catch (error) {
+    await refreshDraw();
+    status.textContent = error.message;
+  } finally { undoSplit.disabled = false; }
+});
+splitCancel.addEventListener('click', () => splitDialog.close());
+splitDialog.addEventListener('cancel', event => { if (splitSubmit.disabled) event.preventDefault(); });
+splitForm.addEventListener('submit', async event => {
+  event.preventDefault();
+  if (splitSubmit.disabled || !splitDraft) return;
+  splitSubmit.disabled = splitCancel.disabled = groupCount.disabled = true;
+  splitStatus.textContent = '';
+  try {
+    const { category: source, participants, etag, expectedStorage } = splitDraft;
+    const groups = splitEntrants(participants, groupCount.valueAsNumber);
+    const draws = groups.map((group, index) => {
+      const suffix = groupSuffix(index);
+      return newDraw({ id: id + suffix, fullName: `${source.fullName} · Grupa ${suffix}` }, group);
+    });
+    await splitCategory(id, draws, etag, expectedStorage);
+    renderedStorage = categoryStorage(id);
+    renderGroups(renderedStorage.groups);
+    splitDialog.close();
+    notifyMatch(channel);
+  } catch (error) {
+    await refreshDraw();
+    if (renderedStorage?.groups.length) splitDialog.close();
+    splitStatus.textContent = error.message;
+  } finally { splitSubmit.disabled = splitCancel.disabled = groupCount.disabled = false; }
 });
 
 redraw.addEventListener('click', async () => {
@@ -319,6 +452,19 @@ async function refreshDraw() {
     await syncCategory(category.id);
     const storage = categoryStorage(category.id);
     if (storage === renderedStorage) return;
+    if (storage.withdrawn) {
+      location.replace(tatamiUrl(categoryLink(storage.parentCategoryId)));
+      return;
+    }
+    if (storage.groups.length) {
+      renderedStorage = storage;
+      renderGroups(storage.groups);
+      return;
+    }
+    if (board.classList.contains('shows-groups')) {
+      location.reload();
+      return;
+    }
     const latest = readDraw(category.id, storage);
     if (!latest) return;
     if (latest.drawId !== draw?.drawId) selectedMatch = null;

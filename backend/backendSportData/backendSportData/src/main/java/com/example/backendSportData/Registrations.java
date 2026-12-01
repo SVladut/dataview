@@ -14,7 +14,11 @@ import java.util.Optional;
 
 @Service
 class Registrations implements ApplicationRunner {
-    record Catalog(String version, JsonNode document, JsonNode statistics) {}
+    record Catalog(String version, JsonNode document, JsonNode statistics) {
+        String etag(String resource) {
+            return "W/\"" + resource + "-" + version + "\"";
+        }
+    }
     private record ImportedCatalog(long revision, JsonNode document, JsonNode statistics) {}
 
     private final JdbcClient jdbc;

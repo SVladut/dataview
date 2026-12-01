@@ -61,7 +61,11 @@ Zona „Urmează”, vizibilă operatorului și publicului, arată numele și cl
 
 În panoul operatorului, `Space` pornește sau oprește cronometrul, `←` scade o secundă, iar `→` adaugă o secundă. Pentru albastru, `Z` adaugă un punct și `X` scade un punct. Pentru roșu, `,` adaugă un punct și `.` scade un punct. Avertismentele se bifează și se debifează de la stânga la dreapta cu `Q W E` și `A S D` pentru albastru, respectiv `I O P` și `J K L` pentru roșu.
 
-Tragerea, rezultatele și meciurile în lucru sunt comune tuturor dispozitivelor. Fiecare salvare verifică revizia categoriei. Dacă doi operatori salvează din aceeași revizie, serverul acceptă prima modificare, iar celălalt operator reîncarcă starea și poate repeta acțiunea. Cronometrele se raportează la ceasul serverului. O tragere salvată își păstrează componența până când operatorul o reface.
+În bracketul unei categorii eliminatorii, operatorul poate alege **Împarte în grupe** înainte de a deschide meciurile. Participanții sunt distribuiți cât mai egal, iar sportivii sau echipele aceluiași club sunt răspândiți între grupe. De exemplu, 20 de sportivi la FKAT5 pot forma FKAT5A–FKAT5D, cu câte cinci sportivi. Componența și toate tragerile se salvează în aceeași tranzacție MySQL și apar în **Setări → Brackets**. Când operatorul apasă **Refă tragerea** într-o subgrupă, numai ordinea din acea grupă se reface, folosind componența salvată. Fiecare grupă are propriile scoruri, rezultate și diplome.
+
+Din lista grupelor, **Anulează împărțirea** retrage grupele după confirmarea operatorului. Se republică tragerea categoriei de dinainte de împărțire, dacă a fost salvată. În lipsa ei, categoria revine în așteptarea tragerii. Tragerile și scorurile subgrupelor sunt arhivate în MySQL, iar diplomele lor în așteptare ies din coada de tipărire. Operatorul poate împărți din nou categoria cu alt număr de grupe.
+
+Tragerea, rezultatele și meciurile în lucru sunt comune tuturor dispozitivelor. Fiecare salvare verifică revizia categoriei. Dacă doi operatori salvează din aceeași revizie, serverul acceptă prima modificare, iar celălalt operator reîncarcă starea și poate repeta acțiunea. Cronometrele se raportează la ceasul serverului.
 
 „Link public” deschide afișajul și pe alt dispozitiv. Afișajul urmărește implicit Tatami 1. Pentru un al doilea tatami, pornește navigarea operatorului cu `/?tatami=2` și deschide `/score.html?view=public&tatami=2` pentru spectatori.
 

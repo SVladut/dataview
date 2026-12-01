@@ -2,11 +2,11 @@ import { SIDES, changeScore, remainingTime, formatTime } from './score-model.js?
 import { athleteDisplayName } from './model.js?v=16';
 import { getCategoryFullName } from './category-names.js?v=10';
 import { podiumPlaces } from './bracket-model.js?v=20';
-import { currentScore, updateMatch, channelName, notifyMatch, readDraw, upcomingMatch, prepareMatch } from './score-session.js?v=21';
-import { setupCourseScore } from './course-score.js?v=4';
+import { currentScore, updateMatch, channelName, notifyMatch, readDraw, upcomingMatch, prepareMatch } from './score-session.js?v=22';
+import { setupCourseScore } from './course-score.js?v=5';
 import { createPodium } from './podium.js?v=4';
 import { setupDiplomaControls } from './diploma-controls.js?v=3';
-import { categoryStorage, changeCategory, readDisplayView, selectDisplay, serverNow, syncCategory } from './competition-api.js?v=2';
+import { categoryStorage, changeCategory, readDisplayView, selectDisplay, serverNow, syncCategory } from './competition-api.js?v=5';
 import { displayUrl, matchSelection, openDisplayWindow, tatami, tatamiUrl, trackDisplayWindow } from './display.js?v=1';
 
 const params = new URL(location.href).searchParams;
