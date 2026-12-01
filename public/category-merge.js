@@ -1,6 +1,7 @@
 import { buildCompetition, sortCategories } from './model.js?v=20';
 import { mergeCategories, readCatalogWithVersion, readCategoryState } from './competition-api.js?v=7';
 import { channelName, notifyMatch } from './score-session.js?v=22';
+import { createCategoryPicker } from './category-picker.js?v=1';
 
 function format(category) {
   return category.facets.family === 't' ? 'course' : category.facets.format;
@@ -13,8 +14,8 @@ function label(category) {
 export function setupCategoryMerge(onMerge) {
   const dialog = document.querySelector('#category-merge');
   const form = dialog.querySelector('form');
-  const source = dialog.querySelector('#merge-source');
-  const destination = dialog.querySelector('#merge-destination');
+  const source = createCategoryPicker(dialog.querySelector('#merge-source'), { label: 'Categoria sursă', onChange: chooseDestinations });
+  const destination = createCategoryPicker(dialog.querySelector('#merge-destination'), { label: 'Categoria destinație', onChange: showDirection });
   const submit = form.querySelector('[type=submit]');
   const close = dialog.querySelector('#merge-close');
   const summary = dialog.querySelector('#merge-summary');
@@ -23,13 +24,9 @@ export function setupCategoryMerge(onMerge) {
   let categories = [];
   let catalogTag;
   let busy = false;
+  let loadId = 0;
 
   const category = select => categories.find(item => item.id === select.value);
-
-  function setOptions(select, list, placeholder) {
-    select.replaceChildren(new Option(placeholder, ''), ...list.map(item =>
-      new Option(`${label(item)} (${item.athleteCount})`, item.id)));
-  }
 
   function showDirection() {
     const from = category(source);
@@ -39,41 +36,42 @@ export function setupCategoryMerge(onMerge) {
     const count = from?.athleteCount;
     summary.textContent = from && to
       ? `${from.id} → ${to.id}. ${count} ${count === 1 ? 'sportiv din categoria sursă' : 'sportivi din categoria sursă'}.`
-      : 'Alege mai întâi categoria din care muți sportivii.';
+      : from ? `${from.id} · ${count} ${count === 1 ? 'sportiv de mutat' : 'sportivi de mutat'}. Alege categoria destinație.`
+        : 'Alege mai întâi categoria din care muți sportivii.';
   }
 
   function chooseDestinations() {
     const from = category(source);
     const choices = from ? categories.filter(item => item.id !== from.id && format(item) === format(from)) : [];
-    setOptions(destination, choices, 'Alege destinația');
-    destination.disabled = !choices.length;
+    destination.setCategories(choices, from ? 'Nu există o categorie destinație compatibilă.' : 'Alege categoria sursă pentru a vedea destinațiile compatibile.');
     status.textContent = '';
     showDirection();
   }
 
   async function open() {
     if (dialog.open) return;
-    dialog.showModal();
-    source.disabled = true;
-    setOptions(source, [], 'Se încarcă…');
+    const opened = ++loadId;
+    categories = [];
+    source.setCategories([], 'Se încarcă categoriile…');
     chooseDestinations();
+    dialog.showModal();
     try {
       const { data, etag } = await readCatalogWithVersion();
+      if (opened !== loadId || !dialog.open) return;
       catalogTag = etag;
       categories = sortCategories(buildCompetition(data).categories.filter(item => !item.mergedInto && item.detailsPublished !== false));
       const sources = categories.filter(item => item.athleteCount > 0);
-      setOptions(source, sources, 'Alege sursa');
-      source.disabled = !sources.length;
-      if (!sources.length) status.textContent = 'Nu există categorii cu sportivi de mutat.';
+      source.setCategories(sources, 'Nu există categorii cu sportivi de mutat.');
+      if (sources.length) source.focus();
     } catch (error) {
+      if (opened !== loadId || !dialog.open) return;
+      source.setCategories([], 'Categoriile nu au putut fi încărcate. Redeschide fereastra pentru a reîncerca.');
       status.textContent = error.message;
     }
   }
 
   menu?.addEventListener('click', event => { event.preventDefault(); open(); });
   if (new URL(location.href).searchParams.get('manage') === 'merges') open();
-  source.addEventListener('change', chooseDestinations);
-  destination.addEventListener('change', showDirection);
   close.addEventListener('click', () => dialog.close());
   dialog.addEventListener('cancel', event => { if (busy) event.preventDefault(); });
   form.addEventListener('submit', async event => {
@@ -96,15 +94,15 @@ export function setupCategoryMerge(onMerge) {
         channel.close();
       }
       categories = [];
-      setOptions(source, [], 'Alege sursa');
-      setOptions(destination, [], 'Alege destinația');
+      source.setCategories([], 'Comasarea a fost finalizată. Redeschide fereastra pentru o nouă comasare.');
+      destination.setCategories([], 'Sportivii se află acum în categoria destinație.');
       status.textContent = `Participanții au fost mutați din ${label(from)} în ${label(to)}.`;
     } catch (error) {
       status.textContent = error.message;
     } finally {
       busy = close.disabled = false;
-      source.disabled = !categories.length;
-      destination.disabled = !category(source);
+      source.disabled = !categories.some(item => item.athleteCount > 0);
+      destination.disabled = !category(source) || !categories.some(item => item.id !== source.value && format(item) === format(category(source)));
       showDirection();
     }
   });

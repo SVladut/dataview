@@ -16,11 +16,12 @@
     <link rel="icon" href="./favicon.svg" type="image/svg+xml">
     <link rel="preload" href="./fonts/Manrope.ttf" as="font" type="font/ttf" crossorigin>
     <link rel="preload" href="./fonts/BarlowCondensed-Bold.ttf" as="font" type="font/ttf" crossorigin>
-    <link rel="stylesheet" href="./styles.css?v=18">
+    <link rel="stylesheet" href="./styles.css?v=19">
+    <link rel="stylesheet" href="./category-picker.css?v=1">
     <link rel="stylesheet" href="./game-stats.css?v=9">
     <link rel="stylesheet" href="./bottom-menu.css?v=2">
     <script src="./game-stats.js?v=5" type="module"></script>
-    <script src="./app.js?v=28" type="module"></script>
+    <script src="./app.js?v=29" type="module"></script>
   </head>
   <body>
     <a class="skip-link" href="#categories">Mergi la categorii</a>
@@ -86,11 +87,18 @@
         </section>
       </div>
     </main>
-    <dialog id="athlete-adjustment" class="operator-login" aria-labelledby="athlete-adjustment-title">
+    <dialog id="athlete-adjustment" class="operator-login category-dialog" aria-labelledby="athlete-adjustment-title">
       <form>
+        <p class="dialog-kicker">GESTIONARE ÎNSCRIERI</p>
         <h2 id="athlete-adjustment-title"></h2>
-        <p id="adjustment-athlete"></p>
-        <label id="adjustment-destination-field">În categoria destinație<select id="adjustment-destination"></select></label>
+        <p id="adjustment-athlete" class="dialog-description"></p>
+        <section id="adjustment-destination-field" class="category-picker-panel" aria-labelledby="adjustment-destination-title">
+          <div class="category-picker-heading">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M14 4h6v16h-6M3 12h12m-4-4 4 4-4 4"/></svg>
+            <div><h3 id="adjustment-destination-title">Categoria destinație</h3><p>Alege unde muți sportivul.</p></div>
+          </div>
+          <div id="adjustment-destination"></div>
+        </section>
         <div id="adjustment-fields">
           <label>Nume sportiv<input id="adjustment-name" maxlength="240" autocomplete="off"></label>
           <label>Club<input id="adjustment-club" maxlength="240" autocomplete="off"></label>
@@ -103,17 +111,26 @@
         </div>
       </form>
     </dialog>
-    <dialog id="category-merge" class="operator-login category-merge" aria-labelledby="category-merge-title">
+    <dialog id="category-merge" class="operator-login category-dialog category-merge" aria-labelledby="category-merge-title">
       <form>
+        <p class="dialog-kicker">ORGANIZARE COMPETIȚIE</p>
         <h2 id="category-merge-title">Comasează categorii</h2>
+        <p class="dialog-description">Două categorii, o singură listă. Alege sursa, apoi destinația sportivilor.</p>
         <div class="merge-pair">
-          <label>Din categoria sursă
-            <select id="merge-source" required></select>
-          </label>
-          <span class="merge-arrow" aria-hidden="true">→</span>
-          <label>În categoria destinație
-            <select id="merge-destination" required></select>
-          </label>
+          <section class="category-picker-panel" aria-labelledby="merge-source-title">
+            <div class="category-picker-heading">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M10 4H4v16h6m-2-8h13m-4-4 4 4-4 4"/></svg>
+              <div><h3 id="merge-source-title">Categoria sursă</h3><p>Muți toți sportivii din această categorie.</p></div>
+            </div>
+            <div id="merge-source"></div>
+          </section>
+          <section class="category-picker-panel" aria-labelledby="merge-destination-title">
+            <div class="category-picker-heading">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M14 4h6v16h-6M3 12h12m-4-4 4 4-4 4"/></svg>
+              <div><h3 id="merge-destination-title">Categoria destinație</h3><p>Aici se reunesc sportivii.</p></div>
+            </div>
+            <div id="merge-destination"></div>
+          </section>
         </div>
         <p id="merge-summary" aria-live="polite"></p>
         <p id="merge-status" role="status"></p>

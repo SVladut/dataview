@@ -17,11 +17,6 @@ button { color: inherit; }
 .operator-login h2 { margin: 0 0 16px; font: 700 1.8rem/1 'Barlow Condensed', sans-serif; }
 .operator-login input { display: block; width: 100%; margin-top: 6px; padding: 9px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); }
 .operator-login button { padding: 8px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface-2); color: var(--ink); }
-.category-merge { width: min(720px, calc(100% - 32px)); }
-.merge-pair { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: end; gap: 12px; }
-.merge-pair label { display: grid; gap: 7px; color: var(--ink); font-size: .875rem; font-weight: 700; }
-.merge-pair select { width: 100%; padding: 10px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); font: inherit; }
-.merge-arrow { color: var(--male); padding-bottom: 8px; }
 #merge-summary, #merge-status { margin-block: 14px; font-size: .875rem; }
 #merge-status:empty { display: none; }
 .merge-actions { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -30,13 +25,8 @@ button { color: inherit; }
 .athlete-actions button { min-width: 32px; min-height: 32px; padding: 2px 6px; border: 1px solid var(--line); border-radius: 5px; background: var(--surface-2); color: var(--ink); font-size: 1rem; line-height: 1; }
 .athlete-actions button:hover { border-color: var(--muted); background: var(--surface-hover); }
 #athlete-adjustment label { display: block; margin-block: 10px; font-size: .875rem; }
-#adjustment-destination { display: block; width: 100%; margin-top: 6px; padding: 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); font: inherit; }
 #adjustment-direction, #adjustment-status { font-size: .875rem; }
 #adjustment-status:empty { display: none; }
-@media (max-width: 600px) {
-  .merge-pair { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-  .merge-arrow { justify-self: center; padding: 0; transform: rotate(90deg); }
-}
 ::selection { background: var(--male-badge); color: var(--ink); }
 .container { max-width: 1300px; padding-inline: 38px; margin-inline: auto; }
 .site-header { position: sticky; top: 0; z-index: 20; background: var(--header); border-bottom: 1px solid var(--soft-line); backdrop-filter: blur(14px); }

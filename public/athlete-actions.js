@@ -1,6 +1,7 @@
 import { athleteDisplayName, buildCompetition, categoriesWithGroups, sortCategories } from './model.js?v=20';
 import { adjustAthlete, readCatalog, readCatalogWithVersion, readCategoryState } from './competition-api.js?v=7';
 import { channelName, newDraw, notifyMatch } from './score-session.js?v=22';
+import { createCategoryPicker } from './category-picker.js?v=1';
 
 const parentId = category => category.parentCategoryId ?? category.id;
 const label = category => category.id === category.fullName ? category.id : `${category.id} · ${category.fullName}`;
@@ -24,7 +25,7 @@ function changeGroupDraw(category, draw, athlete, adding) {
 export function setupAthleteActions(onChange) {
   const dialog = document.querySelector('#athlete-adjustment');
   const form = dialog.querySelector('form');
-  const destination = dialog.querySelector('#adjustment-destination');
+  const destination = createCategoryPicker(dialog.querySelector('#adjustment-destination'), { label: 'Categoria destinație', onChange: showDirection });
   const name = dialog.querySelector('#adjustment-name');
   const club = dialog.querySelector('#adjustment-club');
   const submit = form.querySelector('[type=submit]');
@@ -37,11 +38,10 @@ export function setupAthleteActions(onChange) {
   function showDirection() {
     if (!context?.moving) return;
     const target = context.destinations.get(destination.value);
-    direction.textContent = target ? `${context.category.id} → ${target.id}` : '';
+    direction.textContent = target ? `${context.category.id} → ${target.id} · ${athleteDisplayName(context.athlete.name)}` : '';
     submit.disabled = busy || !target;
   }
 
-  destination.addEventListener('change', showDirection);
   close.addEventListener('click', () => dialog.close());
   dialog.addEventListener('cancel', event => { if (busy) event.preventDefault(); });
   form.addEventListener('submit', async event => {
@@ -73,7 +73,11 @@ export function setupAthleteActions(onChange) {
       status.textContent = error.message;
     } finally {
       busy = close.disabled = false;
-      if (!saved) submit.disabled = destination.disabled = name.disabled = club.disabled = false;
+      if (!saved) {
+        destination.disabled = !context.destinations.size;
+        name.disabled = club.disabled = false;
+        submit.disabled = moving && !destination.value;
+      }
     }
   });
 
@@ -92,7 +96,7 @@ export function setupAthleteActions(onChange) {
     submit.textContent = moving ? 'Confirmă transferul' : 'Salvează';
     direction.textContent = moving ? `Din ${category.id}` : 'Modifici numele și clubul din această înscriere.';
     status.textContent = '';
-    destination.replaceChildren(new Option('Alege destinația', ''));
+    destination.setCategories([], 'Se încarcă destinațiile compatibile…');
     dialog.showModal();
     try {
       const { data: registrations, etag } = await readCatalogWithVersion();
@@ -120,12 +124,12 @@ export function setupAthleteActions(onChange) {
         .flatMap(row => row.subgroups ?? [row]).filter(row => row.id !== category.id));
       for (const candidate of compatible) {
         opened.destinations.set(candidate.id, candidate);
-        destination.add(new Option(label(candidate), candidate.id));
       }
-      destination.disabled = !compatible.length;
-      if (!compatible.length) status.textContent = 'Nu există o categorie destinație disponibilă pentru acest sportiv.';
-      else destination.focus();
+      destination.setCategories(compatible, 'Nu există o categorie destinație disponibilă pentru acest sportiv.');
+      if (compatible.length) destination.focus();
     } catch (error) {
+      if (context !== opened || !dialog.open) return;
+      destination.setCategories([], 'Categoriile nu au putut fi încărcate. Redeschide fereastra pentru a reîncerca.');
       status.textContent = error.message;
     }
   };

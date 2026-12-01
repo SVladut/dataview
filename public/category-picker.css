@@ -1,0 +1,70 @@
+.category-dialog { width: min(640px, calc(100% - 32px)); max-height: calc(100dvh - 40px); padding: 0; border-radius: 20px; box-shadow: 0 28px 100px #0005; overflow: auto; }
+.category-dialog::backdrop { background: #070b14b8; backdrop-filter: blur(7px); }
+.category-dialog form { padding: 28px; }
+.category-dialog.category-merge { width: min(1040px, calc(100% - 40px)); }
+.category-dialog .dialog-kicker { margin: 0 0 10px; color: var(--male); font-size: .75rem; font-weight: 800; letter-spacing: .14em; }
+.category-dialog h2 { margin: 0 0 10px; font-size: 2.25rem; line-height: 1.1; }
+.category-dialog .dialog-description { margin: 0 0 24px; color: var(--muted); font-size: .9375rem; }
+.category-dialog #adjustment-athlete { padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--ink); overflow-wrap: anywhere; }
+.category-dialog .merge-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 20px; }
+.category-picker-panel { min-width: 0; padding: 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); }
+.category-picker-heading { display: flex; gap: 12px; align-items: center; margin-bottom: 18px; }
+.category-picker-heading > svg { flex: 0 0 38px; width: 38px; height: 38px; padding: 9px; border-radius: 10px; color: var(--male); background: var(--male-badge); }
+.category-picker-panel:first-child .category-picker-heading > svg { color: var(--muted); background: var(--surface-2); }
+.category-picker-heading h3 { margin: 0; font-size: 1rem; font-weight: 800; }
+.category-picker-heading p { margin: 3px 0 0; color: var(--muted); font-size: .8125rem; }
+.category-picker-fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.category-dialog .category-picker-search { display: flex; align-items: center; gap: 10px; padding: 0 13px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.category-picker-search:focus-within { border-color: var(--male); box-shadow: 0 0 0 3px var(--male-wash); }
+.category-picker-search > svg { flex: 0 0 19px; width: 19px; height: 19px; color: var(--muted); }
+.category-dialog .category-picker-search input { width: 100%; min-width: 0; height: 48px; margin: 0; padding: 0; border: 0; border-radius: 0; outline: 0; box-shadow: none; background: transparent; font-size: .875rem; }
+.category-picker-search input::-webkit-search-cancel-button { display: none; }
+.category-dialog .category-picker-clear { min-width: 28px; min-height: 28px; padding: 0; border: 0; background: transparent; color: var(--muted); font-size: 1.35rem; }
+.category-picker-filters { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 10px; }
+.category-dialog .category-picker-filters select { width: 100%; min-width: 0; min-height: 40px; padding: 8px 26px 8px 10px; border: 1px solid var(--line); border-radius: 8px; appearance: none; background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%238f9bad' stroke-width='1.5'%3E%3Cpath d='m3 4 3 3 3-3'/%3E%3C/svg%3E") no-repeat right 10px center; color: var(--ink); font-size: .8125rem; }
+.category-picker-topline { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 38px; color: var(--muted); font-size: .75rem; }
+.category-dialog .category-picker-reset { padding: 2px 0; border: 0; background: transparent; color: var(--male); font-size: .75rem; }
+.category-picker-results { display: grid; align-content: start; gap: 6px; max-height: 265px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line) transparent; padding: 3px; margin: -3px; }
+.category-dialog .category-picker-option { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 76px; padding: 13px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); text-align: left; }
+.category-dialog .category-picker-option:hover, .category-dialog .category-picker-option.is-active, .category-dialog .category-picker-option[aria-selected=true] { border-color: var(--male); background: var(--surface-hover); }
+.category-picker-copy { display: grid; gap: 5px; min-width: 0; flex: 1; }
+.category-picker-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.category-picker-code { color: var(--male); font-size: .875rem; letter-spacing: .025em; }
+[data-gender=female] .category-picker-code { color: var(--female); }
+.category-picker-count { padding: 2px 7px; border-radius: 5px; background: var(--surface-2); color: var(--muted); font-size: .75rem; font-weight: 500; }
+.category-picker-name { color: var(--ink); font-size: .875rem; line-height: 1.5; overflow-wrap: anywhere; }
+.category-picker-group { color: var(--muted); font-size: .75rem; }
+.category-picker-option-mark { display: grid; place-items: center; flex: 0 0 26px; width: 26px; height: 26px; border: 1px solid var(--line); border-radius: 50%; color: var(--muted); font-size: 1rem; }
+.category-picker-option:hover .category-picker-option-mark, .category-picker-option.is-active .category-picker-option-mark { color: var(--male); border-color: var(--male); }
+.category-picker-empty { display: grid; place-content: center; min-height: 162px; margin: 0; padding: 24px 12px; border: 1px dashed var(--line); border-radius: 10px; color: var(--muted); font-size: .875rem; text-align: center; line-height: 1.8; }
+.category-picker.is-disabled .category-picker-search { opacity: .55; }
+.category-picker-selection { display: flex; align-items: flex-start; gap: 10px; padding: 14px; margin-bottom: 12px; border: 1px solid var(--male); border-radius: 10px; background: var(--male-wash); }
+.category-picker-selection:last-child { margin-bottom: 0; }
+.category-picker-check { display: grid; place-items: center; flex: 0 0 22px; width: 22px; height: 22px; border-radius: 50%; background: var(--male-badge); color: var(--male); font-size: .8125rem; }
+.category-picker-selected-copy { flex: 1; min-width: 0; }
+.category-dialog .category-picker-change { padding: 2px 0; border: 0; background: transparent; color: var(--male); font-size: .8125rem; font-weight: 700; }
+.category-dialog #merge-summary, .category-dialog #adjustment-direction { margin: 20px 0; padding: 13px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--muted); font-size: .875rem; overflow-wrap: anywhere; }
+.category-dialog #adjustment-direction:empty { display: none; }
+.category-dialog .merge-actions { justify-content: flex-end; gap: 10px; padding-top: 18px; margin-top: 20px; border-top: 1px solid var(--line); }
+.category-dialog .merge-actions button { min-height: 44px; padding: 10px 18px; border-radius: 9px; font-size: .875rem; font-weight: 700; }
+.category-dialog .merge-actions [type=button] { order: -1; background: transparent; }
+.category-dialog .merge-actions [type=submit]:not(:disabled) { background: var(--male); border-color: var(--male); color: var(--bg); }
+.category-dialog button:disabled { cursor: default; opacity: .45; }
+.category-dialog #merge-status, .category-dialog #adjustment-status { color: var(--ink); overflow-wrap: anywhere; }
+@media (max-width: 760px) {
+  .category-dialog.category-merge { width: min(600px, calc(100% - 24px)); }
+  .category-dialog .merge-pair { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+}
+@media (max-width: 480px) {
+  .category-dialog { width: calc(100% - 20px); max-height: calc(100dvh - 24px); border-radius: 16px; }
+  .category-dialog form { padding: 20px 16px; }
+  .category-dialog h2 { font-size: 2rem; }
+  .category-dialog .dialog-description { margin-bottom: 18px; }
+  .category-picker-panel { padding: 13px; }
+  .category-picker-heading { margin-bottom: 13px; }
+  .category-picker-results { max-height: 230px; }
+  .category-picker-selection { flex-wrap: wrap; }
+  .category-picker-selection .category-picker-change { margin-left: 32px; }
+  .category-dialog .merge-actions { flex-direction: column; }
+  .category-dialog .merge-actions [type=button] { order: 1; }
+}

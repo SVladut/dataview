@@ -3,8 +3,8 @@ import './bottom-menu.js?v=4';
 import { groupTeams } from './team-names.js?v=1';
 import { readCatalog } from './competition-api.js?v=7';
 import { tatamiUrl } from './display.js?v=1';
-import { setupCategoryMerge } from './category-merge.js?v=1';
-import { setupAthleteActions } from './athlete-actions.js?v=1';
+import { setupCategoryMerge } from './category-merge.js?v=2';
+import { setupAthleteActions } from './athlete-actions.js?v=2';
 
 const list = document.querySelector('#category-list');
 const search = document.querySelector('#search');
