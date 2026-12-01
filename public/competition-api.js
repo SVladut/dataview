@@ -163,6 +163,18 @@ export async function readBrackets() {
   return (await request('brackets')).json();
 }
 
+export async function redrawCategory(category, draw, expectedStorage) {
+  const previous = snapshots.get(category);
+  if (!previous || previous.storage !== expectedStorage) {
+    throw new ApiError(409, 'Categoria s-a actualizat. Verifică bracketul și confirmă din nou.');
+  }
+  const response = await operatorRequest(`categories/${encodeURIComponent(category)}/redraw`, {
+    method: 'POST',
+    body: JSON.stringify({ revision: previous.revision, draw }),
+  });
+  remember(category, await response.json());
+}
+
 export function changeCategory(category, action, { initialize = false, presentation } = {}) {
   const job = (writes.get(category) ?? Promise.resolve()).catch(() => {}).then(async () => {
     if (!snapshots.has(category) || initialize) await syncCategory(category);

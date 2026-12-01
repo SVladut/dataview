@@ -59,6 +59,26 @@ class Categories {
 
     @Transactional
     Snapshot write(String id, Snapshot input) {
+        return write(id, input, false);
+    }
+
+    @Transactional
+    Snapshot redraw(String id, long revision, JsonNode draw) {
+        if (draw == null || !draw.isObject()
+            || !draw.path("state").path("winners").isObject() || !draw.path("state").path("winners").isEmpty()
+            || !draw.path("results").isObject() || !draw.path("results").isEmpty()
+            || !draw.path("epochs").isObject() || !draw.path("epochs").isEmpty()
+            || draw.path("state").path("slots").valueStream().noneMatch(JsonNode::isObject)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Refacerea necesită o tragere nouă, fără rezultate.");
+        }
+        var document = json.createObjectNode();
+        document.set("draw", draw);
+        document.putNull("course");
+        document.putObject("scores");
+        return write(id, new Snapshot(revision, document), true);
+    }
+
+    private Snapshot write(String id, Snapshot input, boolean redraw) {
         registrations.requireCategory(id);
         if (input.document() == null || input.revision() < 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Datele categoriei sunt invalide.");
@@ -77,7 +97,11 @@ class Categories {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Categoria a fost modificată de alt operator.");
         }
         var official = saved.document().path("draw");
-        if (official.isObject() && !sameDraw(official, input.document().path("draw"))) {
+        var proposed = input.document().path("draw");
+        if (redraw && (!official.isObject() || official.path("drawId").equals(proposed.path("drawId")))) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Categoria trebuie să aibă o tragere oficială pentru a o reface.");
+        }
+        if (!redraw && official.isObject() && !sameDraw(official, proposed)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Tragerea oficială este deja publicată.");
         }
         var result = Standings.from(id, input.document());

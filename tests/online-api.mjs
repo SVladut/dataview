@@ -214,6 +214,28 @@ try {
   assert.equal((await deskFile()).printed, false);
   await expect(await api(`print-desk/files/${job.id}/resolve`, { ...options, method: 'POST', body: { printed: true } }), 204);
   assert.equal((await deskFile()).printed, true);
+
+  const completed = await (await expect(await api(path), 200)).json();
+  const redrawPath = `categories/${teams.id}/redraw`;
+  const redraw = (session, proposed, revision = completed.revision) =>
+    api(redrawPath, { method: 'POST', cookie: session, body: { revision, draw: proposed } });
+  const replacement = newDraw(teams, bracketEntrants(teams));
+  await expect(await redraw(undefined, replacement), 401);
+  await expect(await redraw(cookie, completed.document.draw), 400);
+  await expect(await redraw(cookie, replacement, completed.revision - 1), 409);
+  const competing = newDraw(teams, bracketEntrants(teams));
+  const published = await Promise.all([redraw(cookie, replacement), redraw(otherDevice, competing)]);
+  assert.deepEqual(published.map(response => response.status).sort(), [200, 409]);
+  const winningDraw = published[0].status === 200 ? replacement : competing;
+  const current = await (await expect(await api(path), 200)).json();
+  assert.equal(current.revision, completed.revision + 1);
+  assert.deepEqual(current.document, { draw: winningDraw, course: null, scores: {} });
+  assert.equal((await view('tatami-test')).display.selection, null);
+  assert.equal((await view('alt-tatami')).display.selection.category, course.id);
+  const listed = (await (await expect(await api('brackets'), 200)).json()).filter(row => row.categoryId === teams.id);
+  assert.deepEqual(listed, [{ categoryId: teams.id, categoryName: winningDraw.categoryName }]);
+  const files = await (await expect(await api('operator/diplomas', { cookie }), 200)).json();
+  assert.equal(files.some(file => file.id === first.job.id && file.active), false);
   console.log('API online: statistici, înscrieri, trageri oficiale, salvări concurente, ecrane independente, timpi, diplome și confirmarea printării.');
 } finally {
   await expect(await api('registrations', { method: 'PUT', body: originalCatalog, cookie }), 204);

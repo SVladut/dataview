@@ -44,6 +44,13 @@ class Displays {
         return new View(display, state);
     }
 
+    void clearPreviousDraws(String category, String drawId) {
+        jdbc.sql("""
+            update victorycup_displays set document = cast('null' as json), revision = revision + 1
+            where document->>'$.category' = :category and document->>'$.draw' <> :draw
+            """).param("category", category).param("draw", drawId).update();
+    }
+
     @Transactional
     Snapshot publish(String tatami, Snapshot input) {
         validateTatami(tatami);

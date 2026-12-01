@@ -32,6 +32,7 @@ class CompetitionApi {
     record Review(boolean printed) {}
     record DisplayUpdate(String tatami, Displays.Snapshot snapshot) {}
     record CategoryUpdate(long revision, JsonNode document, DisplayUpdate display) {}
+    record DrawReplacement(long revision, JsonNode draw) {}
     record Statistics(JsonNode athletes, JsonNode categories, JsonNode report) {}
 
     private final Access access;
@@ -89,6 +90,15 @@ class CompetitionApi {
     @GetMapping("/brackets")
     ResponseEntity<List<Categories.PublishedDraw>> brackets() {
         return noCache(categories.publishedDraws());
+    }
+
+    @PostMapping(value = "/categories/{id}/redraw", consumes = MediaType.APPLICATION_JSON_VALUE)
+    @Transactional
+    ResponseEntity<Categories.Snapshot> redraw(@PathVariable String id, @RequestBody DrawReplacement body, HttpServletRequest request) {
+        access.operator(request);
+        var snapshot = categories.redraw(id, body.revision(), body.draw());
+        displays.clearPreviousDraws(id, snapshot.document().path("draw").path("drawId").asText());
+        return noCache(snapshot);
     }
 
     @PutMapping(value = "/categories/{id}/state", consumes = MediaType.APPLICATION_JSON_VALUE)
