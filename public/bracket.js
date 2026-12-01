@@ -4,7 +4,7 @@ import { bracketEntrants, bracketRounds, groupSuffix, roundLabel, splitEntrants 
 import { getCategoryFullName } from './category-names.js?v=10';
 import { newDraw, saveDraw, readDraw, scoreKey, bracketMatchScores, prepareMatch, channelName, notifyMatch } from './score-session.js?v=22';
 import { SIDES } from './score-model.js?v=15';
-import { cancelCategorySplit, categoryStorage, changeCategory, readCatalog, readCatalogWithVersion, redrawCategory, splitCategory, syncCategory } from './competition-api.js?v=6';
+import { cancelCategorySplit, categoryStorage, changeCategory, readCatalog, readCatalogWithVersion, redrawCategory, splitCategory, syncCategory } from './competition-api.js?v=7';
 import { matchSelection, openDisplayWindow, tatami, tatamiUrl } from './display.js?v=1';
 
 const board = document.querySelector('#bracket-board');
@@ -167,8 +167,8 @@ async function load() {
     }
     await syncCategory(id);
     renderedStorage = categoryStorage(id);
-    if (renderedStorage.withdrawn) {
-      location.replace(tatamiUrl(categoryLink(renderedStorage.parentCategoryId)));
+    if (renderedStorage.mergedInto || renderedStorage.withdrawn) {
+      location.replace(tatamiUrl(categoryLink(renderedStorage.mergedInto ?? renderedStorage.parentCategoryId)));
       return;
     }
     draw = readDraw(id, renderedStorage);
@@ -452,8 +452,8 @@ async function refreshDraw() {
     await syncCategory(category.id);
     const storage = categoryStorage(category.id);
     if (storage === renderedStorage) return;
-    if (storage.withdrawn) {
-      location.replace(tatamiUrl(categoryLink(storage.parentCategoryId)));
+    if (storage.mergedInto || storage.withdrawn) {
+      location.replace(tatamiUrl(categoryLink(storage.mergedInto ?? storage.parentCategoryId)));
       return;
     }
     if (storage.groups.length) {
@@ -461,7 +461,7 @@ async function refreshDraw() {
       renderGroups(storage.groups);
       return;
     }
-    if (board.classList.contains('shows-groups')) {
+    if (storage.mergePending || board.classList.contains('shows-groups')) {
       location.reload();
       return;
     }

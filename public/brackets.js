@@ -1,4 +1,4 @@
-import './bottom-menu.js?v=3';
+import './bottom-menu.js?v=4';
 import { getCategoryFullName } from './category-names.js?v=10';
 import { categoryFacets, searchKey } from './model.js?v=16';
 import { readBrackets, readCatalog } from './competition-api.js?v=5';
@@ -50,7 +50,7 @@ async function refresh() {
     const [catalog, saved] = await Promise.all([readCatalog(), readBrackets()]);
     const official = new Map(saved.map(draw => [draw.categoryId, draw.categoryName]));
     const divided = new Set(saved.map(draw => draw.parentCategoryId).filter(Boolean));
-    const byId = new Map(catalog.categories.filter(category => categoryFacets(category).family !== 't' && !divided.has(category.id))
+    const byId = new Map(catalog.categories.filter(category => !category.mergedInto && categoryFacets(category).family !== 't' && !divided.has(category.id))
       .map(category => [category.id, getCategoryFullName(category.id) ?? category.name]));
     for (const [id, name] of official) if (!byId.has(id)) byId.set(id, name ?? id);
     const collator = new Intl.Collator('ro', { numeric: true });

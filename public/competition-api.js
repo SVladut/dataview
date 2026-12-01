@@ -122,6 +122,8 @@ function storageFrom(category, document, parentCategoryId) {
   return {
     changed: false,
     parentCategoryId,
+    mergedInto: document.mergedInto,
+    mergePending: document.mergePending === true,
     withdrawn: document.withdrawn === true,
     groups: document.groups ?? [],
     getItem(key) { return values.get(key) ?? null; },
@@ -165,6 +167,18 @@ export async function syncCategory(category) {
   const snapshot = await response.json();
   synchronizeClock(snapshot.serverTime, sent);
   return remember(category, snapshot);
+}
+
+export async function readCategoryState(category) {
+  return (await request(categoryPath(category))).json();
+}
+
+export async function mergeCategories(transfer) {
+  await operatorRequest('categories/merge', { method: 'POST', body: JSON.stringify(transfer) });
+}
+
+export async function adjustAthlete(change) {
+  await operatorRequest('athletes/adjust', { method: 'POST', body: JSON.stringify(change) });
 }
 
 export async function readBrackets() {

@@ -1,8 +1,10 @@
-import { athleteDisplayName, buildCompetition, categoriesWithGroups, categoryTabCounts, filterCategories, searchKey, sortCategories } from './model.js?v=19';
-import './bottom-menu.js?v=3';
+import { athleteDisplayName, buildCompetition, categoriesWithGroups, categoryTabCounts, filterCategories, searchKey, sortCategories } from './model.js?v=20';
+import './bottom-menu.js?v=4';
 import { groupTeams } from './team-names.js?v=1';
-import { readCatalog } from './competition-api.js?v=2';
+import { readCatalog } from './competition-api.js?v=7';
 import { tatamiUrl } from './display.js?v=1';
+import { setupCategoryMerge } from './category-merge.js?v=1';
+import { setupAthleteActions } from './athlete-actions.js?v=1';
 
 const list = document.querySelector('#category-list');
 const search = document.querySelector('#search');
@@ -25,6 +27,7 @@ const controls = [
 const expandAll = document.querySelector('#expand-all');
 let competition;
 let visibleCategories = [];
+const openAthleteAction = setupAthleteActions(() => load(true));
 
 
 function currentFilters() {
@@ -183,7 +186,8 @@ function participantTable(category) {
         const person = element('span', 'athlete-person');
         const initials = athlete.name.split(/\s+/).filter(Boolean).slice(0, 2).map(part => part[0]).join('').toLocaleUpperCase('ro');
         const avatar = element('span', 'athlete-avatar', initials); avatar.setAttribute('aria-hidden', 'true');
-        person.append(avatar, element('span', '', athleteDisplayName(athlete.name))); cell.append(person);
+        person.append(avatar, element('span', '', athleteDisplayName(athlete.name)), athleteActions(athlete, category));
+        cell.append(person);
       } else cell.textContent = column.value(athlete, index);
       row.append(cell);
     }
@@ -192,6 +196,22 @@ function participantTable(category) {
   table.append(head, body);
   wrapper.append(table);
   return wrapper;
+}
+
+function athleteActions(athlete, category) {
+  const actions = element('span', 'athlete-actions');
+  const choices = category.facets.format === 'team'
+    ? [['edit', '✎', 'Editează sportivul']]
+    : [['move', '⇄', 'Mută sportivul'], ['edit', '✎', 'Editează sportivul']];
+  for (const [action, icon, label] of choices) {
+    const button = element('button', '', icon);
+    button.type = 'button';
+    button.title = label;
+    button.setAttribute('aria-label', `${label} ${athlete.name}`);
+    button.addEventListener('click', () => openAthleteAction(action, athlete, category));
+    actions.append(button);
+  }
+  return actions;
 }
 
 function bracketLink(category) {
@@ -384,5 +404,6 @@ function refreshCatalog() {
 }
 
 load();
+setupCategoryMerge(() => load(true));
 setInterval(refreshCatalog, 12000);
 document.addEventListener('visibilitychange', refreshCatalog);

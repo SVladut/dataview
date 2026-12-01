@@ -116,7 +116,14 @@ export function categoriesWithGroups(categories, groups = []) {
     if (!byParent.has(group.parentCategoryId)) byParent.set(group.parentCategoryId, []);
     byParent.get(group.parentCategoryId).push(group);
   }
-  return categories.map(category => {
+  const aliases = new Map();
+  for (const { id, mergedInto } of categories) {
+    if (mergedInto) aliases.set(mergedInto, [aliases.get(mergedInto), id].filter(Boolean).join(' '));
+  }
+  return categories.filter(category => !category.mergedInto).map(category => {
+    const formerCodes = aliases.get(category.id);
+    if (formerCodes) category = { ...category, categorySearch: `${category.categorySearch} ${searchKey(formerCodes)}`,
+      search: `${category.search} ${searchKey(formerCodes)}` };
     const savedGroups = byParent.get(category.id);
     if (!savedGroups || category.detailsPublished === false) return category;
     const subgroups = savedGroups.map(group => subgroupCategory(category, group));
@@ -157,7 +164,7 @@ function subgroupCategory(parent, group) {
   }
   const categorySearch = searchKey([id, fullName, parent.id, parent.categorySearch].join(' '));
   const athleteSearch = participants.map(athlete => searchKey([athlete.name, athlete.club].join(' ')));
-  return { ...parent, id, name: id, fullName, participants, teams,
+  return { ...parent, id, name: id, fullName, parentCategoryId: parent.id, participants, teams,
     athleteCount: new Set(participants.map(athlete => athlete.id)).size,
     registrationCount: participants.length, teamCount: teams?.length ?? 0,
     categorySearch, athleteSearch, search: [categorySearch, ...athleteSearch].join(' ') };

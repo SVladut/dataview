@@ -6,15 +6,26 @@ import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.DigestUtils;
 import org.springframework.web.server.ResponseStatusException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ObjectNode;
 
+import java.nio.charset.StandardCharsets;
+import java.util.Comparator;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @Service
 class Registrations implements ApplicationRunner {
-    record Catalog(String version, JsonNode document, JsonNode statistics) {
+    record EntryKey(String categoryId, String athleteId, String teamId) {}
+    private record Adjustment(EntryKey key, String destination, String name, String club) {}
+    record Catalog(String version, JsonNode document, JsonNode statistics, Map<EntryKey, List<EntryKey>> origins) {
         String etag(String resource) {
             return "W/\"" + resource + "-" + version + "\"";
         }
@@ -47,10 +58,97 @@ class Registrations implements ApplicationRunner {
     Catalog catalog() {
         if (source.isPresent()) {
             var live = source.get().read();
-            return new Catalog(live.version(), live.document(), json.valueToTree(ClubStatistics.calculate(live.document())));
+            return effectiveCatalog(live.version(), live.document(), null);
         }
         var imported = importedCatalog(false);
-        return new Catalog(Long.toString(imported.revision()), imported.document(), imported.statistics());
+        return effectiveCatalog(Long.toString(imported.revision()), (ObjectNode) imported.document(), imported.statistics());
+    }
+
+    private Catalog effectiveCatalog(String version, ObjectNode document, JsonNode statistics) {
+        var merges = new LinkedHashMap<String, String>();
+        jdbc.sql("""
+            select category_id, document->>'$.mergedInto' from victorycup_category_state
+            where json_type(document->'$.mergedInto') = 'STRING' order by category_id
+            """).query((rs, row) -> Map.entry(rs.getString(1), rs.getString(2)))
+            .list().forEach(merge -> merges.put(merge.getKey(), merge.getValue()));
+        var adjustments = new LinkedHashMap<EntryKey, Adjustment>();
+        jdbc.sql("""
+            select category_id, athlete_id, team_id, destination_id, name, club from victorycup_athlete_adjustments
+            order by category_id, athlete_id, team_id
+            """).query((rs, row) -> new Adjustment(new EntryKey(rs.getString(1), rs.getString(2), rs.getString(3)),
+                rs.getString(4), rs.getString(5), rs.getString(6)))
+            .list().forEach(adjustment -> adjustments.put(adjustment.key(), adjustment));
+
+        var destinations = new LinkedHashMap<String, String>();
+        for (String sourceId : merges.keySet()) {
+            String destinationId = merges.get(sourceId);
+            while (merges.containsKey(destinationId)) destinationId = merges.get(destinationId);
+            destinations.put(sourceId, destinationId);
+        }
+        for (var category : document.path("categories")) {
+            String destination = destinations.get(category.path("id").asText());
+            if (destination != null) ((ObjectNode) category).put("mergedInto", destination);
+        }
+        var seen = new HashSet<EntryKey>();
+        var entries = json.createArrayNode();
+        var origins = new LinkedHashMap<EntryKey, List<EntryKey>>();
+        // Înscrierea existentă în destinație are prioritate când sportivul este în ambele categorii.
+        var original = document.path("registrations").valueStream().sorted(Comparator.comparing(entry -> {
+            var key = entryKey(entry);
+            var adjustment = adjustments.get(key);
+            return destinations.containsKey(key.categoryId()) || (adjustment != null && adjustment.destination() != null);
+        })).toList();
+        for (var node : original) {
+            var entry = (ObjectNode) node;
+            var originalKey = entryKey(entry);
+            var adjustment = adjustments.get(originalKey);
+            String assigned = adjustment != null && adjustment.destination() != null ? adjustment.destination() : originalKey.categoryId();
+            String destination = destinations.getOrDefault(assigned, assigned);
+            if (!destination.equals(originalKey.categoryId())) {
+                entry.put("categoryId", destination);
+                if (entry.path("team").isIntegralNumber()) entry.put("team", originalKey.categoryId() + ":" + originalKey.teamId());
+            }
+            if (adjustment != null && adjustment.name() != null) {
+                entry.put("name", adjustment.name());
+                entry.put("club", adjustment.club());
+            }
+            var effectiveKey = entryKey(entry);
+            origins.computeIfAbsent(effectiveKey, key -> new ArrayList<>()).add(originalKey);
+            if (seen.add(effectiveKey)) entries.add(entry);
+        }
+        if (merges.isEmpty() && adjustments.isEmpty()) {
+            return new Catalog(version, document, statistics == null ? json.valueToTree(ClubStatistics.calculate(document)) : statistics, origins);
+        }
+        document.set("registrations", entries);
+        String adjustmentVersion = DigestUtils.md5DigestAsHex(json.writeValueAsString(List.of(merges, List.copyOf(adjustments.values())))
+            .getBytes(StandardCharsets.UTF_8));
+        return new Catalog(version + "-" + adjustmentVersion, document, json.valueToTree(ClubStatistics.calculate(document, true)), origins);
+    }
+
+    static EntryKey entryKey(JsonNode entry) {
+        return new EntryKey(entry.path("categoryId").asText(), entry.path("athleteId").asText(), entry.path("team").asText(""));
+    }
+
+    void moveAthlete(List<EntryKey> origins, String destination) {
+        for (var key : origins) {
+            jdbc.sql("""
+                insert into victorycup_athlete_adjustments (category_id, athlete_id, team_id, destination_id)
+                values (:category, :athlete, :team, :destination) as incoming
+                on duplicate key update destination_id = incoming.destination_id
+                """).param("category", key.categoryId()).param("athlete", key.athleteId()).param("team", key.teamId())
+                .param("destination", destination).update();
+        }
+    }
+
+    void editAthlete(List<EntryKey> origins, String name, String club) {
+        for (var key : origins) {
+            jdbc.sql("""
+                insert into victorycup_athlete_adjustments (category_id, athlete_id, team_id, name, club)
+                values (:category, :athlete, :team, :name, :club) as incoming
+                on duplicate key update name = incoming.name, club = incoming.club
+                """).param("category", key.categoryId()).param("athlete", key.athleteId()).param("team", key.teamId())
+                .param("name", name).param("club", club).update();
+        }
     }
 
     private ImportedCatalog importedCatalog(boolean lock) {

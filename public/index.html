@@ -16,11 +16,11 @@
     <link rel="icon" href="./favicon.svg" type="image/svg+xml">
     <link rel="preload" href="./fonts/Manrope.ttf" as="font" type="font/ttf" crossorigin>
     <link rel="preload" href="./fonts/BarlowCondensed-Bold.ttf" as="font" type="font/ttf" crossorigin>
-    <link rel="stylesheet" href="./styles.css?v=16">
+    <link rel="stylesheet" href="./styles.css?v=18">
     <link rel="stylesheet" href="./game-stats.css?v=9">
     <link rel="stylesheet" href="./bottom-menu.css?v=2">
     <script src="./game-stats.js?v=5" type="module"></script>
-    <script src="./app.js?v=26" type="module"></script>
+    <script src="./app.js?v=28" type="module"></script>
   </head>
   <body>
     <a class="skip-link" href="#categories">Mergi la categorii</a>
@@ -86,6 +86,43 @@
         </section>
       </div>
     </main>
+    <dialog id="athlete-adjustment" class="operator-login" aria-labelledby="athlete-adjustment-title">
+      <form>
+        <h2 id="athlete-adjustment-title"></h2>
+        <p id="adjustment-athlete"></p>
+        <label id="adjustment-destination-field">În categoria destinație<select id="adjustment-destination"></select></label>
+        <div id="adjustment-fields">
+          <label>Nume sportiv<input id="adjustment-name" maxlength="240" autocomplete="off"></label>
+          <label>Club<input id="adjustment-club" maxlength="240" autocomplete="off"></label>
+        </div>
+        <p id="adjustment-direction" aria-live="polite"></p>
+        <p id="adjustment-status" role="status"></p>
+        <div class="merge-actions">
+          <button type="submit">Salvează</button>
+          <button type="button" id="adjustment-close">Închide</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="category-merge" class="operator-login category-merge" aria-labelledby="category-merge-title">
+      <form>
+        <h2 id="category-merge-title">Comasează categorii</h2>
+        <div class="merge-pair">
+          <label>Din categoria sursă
+            <select id="merge-source" required></select>
+          </label>
+          <span class="merge-arrow" aria-hidden="true">→</span>
+          <label>În categoria destinație
+            <select id="merge-destination" required></select>
+          </label>
+        </div>
+        <p id="merge-summary" aria-live="polite"></p>
+        <p id="merge-status" role="status"></p>
+        <div class="merge-actions">
+          <button type="submit" disabled>Confirmă comasarea</button>
+          <button type="button" id="merge-close">Închide</button>
+        </div>
+      </form>
+    </dialog>
     <dialog id="game-stats" class="game-stats" aria-labelledby="game-stats-title">
       <div class="game-stats-stage">
         <div class="game-stats-background" aria-hidden="true"></div>

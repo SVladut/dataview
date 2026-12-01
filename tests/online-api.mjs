@@ -413,7 +413,127 @@ try {
   const pending = await readState(unpublished.id);
   assert.ok(!pending.document.groups && !pending.document.draw);
   assert.ok(!(await readBrackets()).some(draw => draw.categoryId.startsWith(unpublished.id)));
-  console.log('API online: statistici, înscrieri, trageri și subgrupe oficiale, salvări concurente, ecrane independente, timpi, diplome și confirmarea printării.');
+
+  const transferCatalog = {
+    ...sample, categories: [...sample.categories,
+      ...['FKAT1', 'FKAT2', 'FKAT3', 'FKAT8', 'FKAT9', 'MKTEAM2', 'MKTEAM3', 'FT2', 'FT3'].map(id => ({ id, name: id }))],
+    registrations: [...sample.registrations,
+      ...[['FKAT1', ['a0', 'a1']], ['FKAT2', ['a1', 'a2']], ['FKAT3', ['a3']],
+        ['FKAT8', ['a0', 'a1', 'a2', 'a3']], ['FKAT9', ['a4']],
+        ['MKTEAM2', ['a0', 'a1']], ['MKTEAM3', ['a2', 'a3']], ['FT2', ['a4']], ['FT3', ['a5']]]
+        .flatMap(([categoryId, ids]) => ids.map(athleteId => ({
+          athleteId, categoryId, ...(categoryId.startsWith('MKTEAM') ? { team: 1 } : {}),
+        })))],
+  };
+  await expect(await api('registrations', { method: 'PUT', body: transferCatalog, cookie }), 204);
+  const available = buildCompetition(transferCatalog).categories;
+  const fk1 = available.find(category => category.id === 'FKAT1');
+  const fk2 = available.find(category => category.id === 'FKAT2');
+  const splitSource = createGroups(fk1, 2);
+  await expect(await split(fk1.id, cookie, 0, splitSource, await registrationTag()), 200);
+  const originalDestination = newDraw(fk2, bracketEntrants(fk2));
+  await upload(fk2.id, { draw: originalDestination, course: null, scores: {} });
+
+  const mergeRequest = async (sourceId, destinationId) => ({
+    sourceId, destinationId, catalogTag: await registrationTag(),
+    sourceRevision: (await readState(sourceId)).revision, destinationRevision: (await readState(destinationId)).revision,
+  });
+  const merge = (body, session = cookie) => api('categories/merge', { method: 'POST', cookie: session, body });
+  const request = await mergeRequest(fk1.id, fk2.id);
+  const originalVersion = await registrationTag();
+  await expect(await merge(request, null), 401);
+  await expect(await merge({ ...request, destinationId: fk1.id }), 400);
+  await expect(await merge({ ...request, sourceRevision: request.sourceRevision - 1 }), 409);
+  await expect(await merge({ ...request, catalogTag: 'vechi' }), 409);
+  await expect(await merge(await mergeRequest(fk1.id, 'MKTEAM3')), 400);
+  await expect(await merge(await mergeRequest('FT2', 'FT1')), 409);
+  const simultaneousMerges = await Promise.all([merge(request), merge(request, otherDevice)]);
+  assert.deepEqual(simultaneousMerges.map(response => response.status).sort(), [204, 409]);
+  const effective = await (await expect(await api('registrations', { requestHeaders: { 'If-None-Match': originalVersion } }), 200)).json();
+  assert.equal(effective.categories.find(category => category.id === fk1.id).mergedInto, fk2.id);
+  assert.ok(!effective.registrations.some(entry => entry.categoryId === fk1.id));
+  const fk2Entries = effective.registrations.filter(entry => entry.categoryId === fk2.id);
+  assert.deepEqual(fk2Entries.map(entry => entry.athleteId).sort(), ['a0', 'a1', 'a2']);
+  const stale = await readState(fk2.id);
+  assert.equal(stale.document.mergePending, true);
+  assert.ok(!(await readBrackets()).some(draw => [fk2.id, ...splitSource.map(group => group.categoryId)].includes(draw.categoryId)));
+  assert.equal((await readState('FKAT1A')).document.withdrawn, true);
+  await expect(await api(`categories/${fk1.id}/state`, { method: 'PUT', cookie, body: {
+    revision: (await readState(fk1.id)).revision, document: { scores: {} },
+  } }), 409);
+  await expect(await api(`categories/${fk2.id}/state`, { method: 'PUT', cookie, body: {
+    revision: stale.revision, document: { draw: originalDestination, course: null, scores: {} },
+  } }), 409);
+  const updatedDestination = buildCompetition(effective).categories.find(category => category.id === fk2.id);
+  await upload(fk2.id, { draw: newDraw(updatedDestination, bracketEntrants(updatedDestination)), course: null, scores: {} });
+  await expect(await merge(await mergeRequest(fk2.id, 'FKAT3')), 204);
+  const chained = await (await expect(await api('registrations'), 200)).json();
+  assert.equal(chained.categories.find(category => category.id === fk1.id).mergedInto, 'FKAT3');
+  assert.deepEqual(chained.registrations.filter(entry => entry.categoryId === 'FKAT3').map(entry => entry.athleteId).sort(), ['a0', 'a1', 'a2', 'a3']);
+
+  await expect(await merge(await mergeRequest('MKTEAM2', 'MKTEAM3')), 204);
+  const transferredTeams = await (await expect(await api('registrations?withTotals=true'), 200)).json();
+  assert.deepEqual(transferredTeams.statisticsCategories.MKTEAM3, { athleteCount: 4, registrationCount: 4, teamCount: 2 });
+  const combinedTeam = buildCompetition(transferredTeams).categories.find(category => category.id === 'MKTEAM3');
+  const teamEntrants = bracketEntrants(combinedTeam);
+  assert.deepEqual(teamEntrants.map(team => team.id).sort(), ['1', 'MKTEAM2:1']);
+  await upload(combinedTeam.id, { draw: newDraw(combinedTeam, teamEntrants), course: null, scores: {} });
+  await expect(await merge(await mergeRequest('FT2', 'FT3')), 204);
+  const combinedCourses = await (await expect(await api('registrations'), 200)).json();
+  const combinedCourse = buildCompetition(combinedCourses).categories.find(category => category.id === 'FT3');
+  assert.equal(combinedCourse.athleteCount, 2);
+  const mergedCourseStorage = storage();
+  const restoredCourse = restoreCourse(combinedCourse, mergedCourseStorage);
+  await upload(combinedCourse.id, { draw: null, course: restoredCourse, scores: {} });
+
+  const grouped = available.find(category => category.id === 'FKAT8');
+  const splitDraws = createGroups(grouped, 2);
+  await upload(grouped.id, { draw: newDraw(grouped, bracketEntrants(grouped)), course: null, scores: {} });
+  await expect(await split(grouped.id, cookie, 1, splitDraws, await registrationTag()), 200);
+  const [firstGroup, secondGroup] = splitDraws;
+  const selected = rosterOf(firstGroup)[0];
+  const ref = async (categoryId, groupId) => ({
+    categoryId, revision: (await readState(categoryId)).revision, groupId,
+    groupRevision: groupId ? (await readState(groupId)).revision : undefined,
+  });
+  const adjust = (body, session = cookie) => api('athletes/adjust', { method: 'POST', cookie: session, body });
+  const personPatch = { source: await ref(grouped.id, firstGroup.categoryId), athleteId: selected.id, catalogTag: await registrationTag(),
+    name: 'Sportiv corectat', club: 'Club corectat' };
+  await expect(await adjust(personPatch, null), 401);
+  await expect(await adjust(personPatch), 204);
+  await expect(await adjust(personPatch), 409);
+  const correctDraw = (await readState(firstGroup.categoryId)).document.draw;
+  const corrected = rosterOf(correctDraw).find(entrant => entrant.id === selected.id);
+  assert.deepEqual(corrected, { ...selected, name: personPatch.name, club: personPatch.club });
+  assert.deepEqual((await readState(secondGroup.categoryId)).document.draw, secondGroup);
+  const editedCatalog = await (await expect(await api('registrations'), 200)).json();
+  assert.equal(editedCatalog.registrations.find(entry => entry.categoryId === grouped.id && entry.athleteId === selected.id).name, personPatch.name);
+  assert.equal(editedCatalog.athletes.find(athlete => athlete.id === selected.id).name, selected.name);
+
+  const changeDraw = (draw, entrants) => newDraw({ id: draw.categoryId, fullName: draw.categoryName }, entrants);
+  const left = rosterOf(correctDraw).filter(entrant => entrant.id !== selected.id);
+  const transfer = { source: await ref(grouped.id, firstGroup.categoryId), destination: await ref(grouped.id, secondGroup.categoryId),
+    athleteId: selected.id, catalogTag: await registrationTag(), sourceDraw: changeDraw(correctDraw, left),
+    destinationDraw: changeDraw(secondGroup, [...rosterOf(secondGroup), corrected]) };
+  await expect(await adjust({ ...transfer, sourceDraw: changeDraw(correctDraw, [corrected]) }), 409);
+  await expect(await adjust(transfer), 204);
+  assert.deepEqual(rosterOf((await readState(firstGroup.categoryId)).document.draw), left);
+  const movedGroup = (await readState(secondGroup.categoryId)).document.draw;
+  assert.equal(rosterOf(movedGroup).length, 3);
+  await expect(await adjust({ source: await ref(grouped.id, secondGroup.categoryId), destination: await ref('FKAT9'),
+    athleteId: selected.id, catalogTag: await registrationTag(),
+    sourceDraw: changeDraw(movedGroup, rosterOf(movedGroup).filter(entrant => entrant.id !== selected.id)),
+  }), 204);
+  await expect(await adjust({ source: await ref(grouped.id, firstGroup.categoryId), destination: await ref('FKAT9'),
+    athleteId: left[0].id, catalogTag: await registrationTag(), sourceDraw: null,
+  }), 204);
+  assert.equal((await readState(firstGroup.categoryId)).document.withdrawn, true);
+  const finalRoster = await (await expect(await api('registrations'), 200)).json();
+  assert.equal(finalRoster.registrations.find(entry => entry.categoryId === 'FKAT9' && entry.athleteId === selected.id).name, personPatch.name);
+  assert.equal(finalRoster.registrations.filter(entry => entry.categoryId === grouped.id).length, 2);
+  await expect(await cancelSplit(grouped.id, (await readState(grouped.id)).revision, cookie), 200);
+  assert.equal((await readState(grouped.id)).document.draw, undefined);
+  console.log('API online: statistici, înscrieri, trageri și subgrupe oficiale, comasare, salvări concurente, ecrane independente, timpi și diplome.');
 } finally {
   await expect(await api('registrations', { method: 'PUT', body: originalCatalog, cookie }), 204);
 }

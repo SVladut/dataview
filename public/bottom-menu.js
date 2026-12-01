@@ -40,6 +40,7 @@ class CompetitionMenu extends HTMLElement {
       <section id="menu-settings" class="bottom-settings" popover aria-labelledby="menu-settings-title">
         <h2 id="menu-settings-title">Setări</h2>
         <a data-brackets class="theme-toggle">Brackets</a>
+        <a data-merge-categories class="theme-toggle">Comasează categorii</a>
         <button id="theme-toggle" class="theme-toggle" type="button" autofocus>
           <span id="theme-label"></span>
         </button>
@@ -49,6 +50,7 @@ class CompetitionMenu extends HTMLElement {
     this.querySelector('[data-statistics]').href = tatamiUrl('./statistici.html');
     this.querySelector('[data-live]').href = tatamiUrl('./live.html');
     this.querySelector('[data-brackets]').href = tatamiUrl('./brackets.html');
+    this.querySelector('[data-merge-categories]').href = tatamiUrl('./?manage=merges#categories');
     setupThemeToggle(this.querySelector('#theme-toggle'));
   }
 }

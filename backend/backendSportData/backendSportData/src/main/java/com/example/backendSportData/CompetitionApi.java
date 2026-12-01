@@ -102,6 +102,28 @@ class CompetitionApi {
         return noCache(categories.publishedDraws());
     }
 
+    @PostMapping(value = "/categories/merge", consumes = MediaType.APPLICATION_JSON_VALUE)
+    @Transactional
+    ResponseEntity<Void> merge(@RequestBody Categories.MergeRequest body, HttpServletRequest request) {
+        access.operator(request);
+        categories.merge(body);
+        displays.clearPreviousDraws(body.sourceId(), null);
+        displays.clearPreviousDraws(body.destinationId(), null);
+        displays.clearGroupSelections(body.sourceId());
+        displays.clearGroupSelections(body.destinationId());
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping(value = "/athletes/adjust", consumes = MediaType.APPLICATION_JSON_VALUE)
+    @Transactional
+    ResponseEntity<Void> adjustAthlete(@RequestBody Categories.AthleteChange body, HttpServletRequest request) {
+        access.operator(request);
+        categories.adjustAthlete(body);
+        displays.clearPreviousDraws(Categories.playedCode(body.source()), null);
+        if (body.destination() != null) displays.clearPreviousDraws(Categories.playedCode(body.destination()), null);
+        return ResponseEntity.noContent().build();
+    }
+
     @PostMapping(value = "/categories/{id}/split", consumes = MediaType.APPLICATION_JSON_VALUE)
     @Transactional
     ResponseEntity<Categories.Snapshot> split(@PathVariable String id, @RequestBody CategorySplit body, HttpServletRequest request) {

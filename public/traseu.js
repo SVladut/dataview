@@ -1,7 +1,7 @@
 import { athleteDisplayName, buildCompetition } from './model.js?v=16';
 import { courseRanking, courseRun, courseTime, formatCourseTime } from './course-model.js?v=1';
 import { readCourse, restoreCourse } from './course-session.js?v=2';
-import { categoryStorage, changeCategory, readCatalog, selectDisplay, syncCategory } from './competition-api.js?v=2';
+import { categoryStorage, changeCategory, readCatalog, selectDisplay, syncCategory } from './competition-api.js?v=7';
 import { courseSelection, openDisplayWindow, tatami, tatamiUrl } from './display.js?v=1';
 
 const categoryId = new URLSearchParams(location.search).get('category');
@@ -85,7 +85,16 @@ function render() {
 async function refresh() {
   try {
     if (!await syncCategory(categoryId)) return;
-    const latest = readCourse(categoryId, categoryStorage(categoryId));
+    const storage = categoryStorage(categoryId);
+    if (storage.mergedInto) {
+      location.replace(tatamiUrl(`./traseu.html?category=${encodeURIComponent(storage.mergedInto)}`));
+      return;
+    }
+    if (storage.mergePending) {
+      location.reload();
+      return;
+    }
+    const latest = readCourse(categoryId, storage);
     if (latest) {
       course = latest;
       render();
@@ -96,9 +105,13 @@ async function refresh() {
 continueButton.addEventListener('click', () => { if (nextId) openRun(nextId); });
 window.addEventListener('pageshow', event => { if (event.persisted) refresh(); });
 
-try {
+async function load() {
   const category = buildCompetition(await readCatalog()).categories.find(row => row.id === categoryId);
   if (category?.facets.family !== 't') throw new Error('Selectează o categorie Traseu din lista de categorii.');
+  if (category.mergedInto) {
+    location.replace(tatamiUrl(`./traseu.html?category=${encodeURIComponent(category.mergedInto)}`));
+    return;
+  }
   document.querySelector('#list-category').textContent = category.fullName;
   const back = tatamiUrl('./#categories');
   back.searchParams.set('q', category.name);
@@ -116,4 +129,6 @@ try {
   course ??= { athletes: [], runs: {} };
   render();
   setInterval(refresh, 1400);
-} catch (error) { status.textContent = error.message; }
+}
+
+load().catch(error => { status.textContent = error.message; });

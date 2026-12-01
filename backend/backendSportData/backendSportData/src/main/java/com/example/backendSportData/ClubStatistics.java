@@ -38,13 +38,17 @@ final class ClubStatistics {
 
     private static final class CategoryEntries {
         final Set<String> athletes = new HashSet<>();
-        final Set<Long> teams = new HashSet<>();
+        final Set<String> teams = new HashSet<>();
         int registrations;
     }
 
     private ClubStatistics() {}
 
     static Report calculate(JsonNode catalog) {
+        return calculate(catalog, false);
+    }
+
+    static Report calculate(JsonNode catalog, boolean adjustedRegistrations) {
         require(catalog.isObject() && catalog.path("categories").isArray() && catalog.path("athletes").isArray()
             && catalog.path("registrations").isArray());
         var updated = catalog.path("updatedAt");
@@ -74,13 +78,14 @@ final class ClubStatistics {
             var team = entry.path("team");
             var roster = categories.get(category);
             require(athletes.containsKey(athlete) && roster != null && (team.isMissingNode() || team.isNull()
-                || (team.isIntegralNumber() && team.canConvertToLong() && team.asLong() > 0 && team.asLong() <= 9_007_199_254_740_991L)));
+                || (team.isIntegralNumber() && team.canConvertToLong() && team.asLong() > 0 && team.asLong() <= 9_007_199_254_740_991L)
+                || (adjustedRegistrations && team.isString() && team.asText().matches("[A-Za-z0-9_-]{1,40}:[1-9][0-9]*"))));
             if (!entries.add(List.of(athlete, category, team.asText("")))) continue;
             registered.add(athlete);
             roster.athletes.add(athlete);
-            if (team.isIntegralNumber()) roster.teams.add(team.asLong());
+            if (!team.isMissingNode() && !team.isNull()) roster.teams.add(team.asText());
             roster.registrations++;
-            String name = athletes.get(athlete);
+            String name = adjustedRegistrations ? entry.path("club").asText(athletes.get(athlete)) : athletes.get(athlete);
             clubs.computeIfAbsent(key(name), ignored -> new Roster(name)).athletes
                 .computeIfAbsent(athlete, ignored -> new LinkedHashSet<>()).add(category);
         }
