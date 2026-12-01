@@ -16,17 +16,33 @@
     <link rel="icon" href="./favicon.svg" type="image/svg+xml">
     <link rel="preload" href="./fonts/Manrope.ttf" as="font" type="font/ttf" crossorigin>
     <link rel="preload" href="./fonts/BarlowCondensed-Bold.ttf" as="font" type="font/ttf" crossorigin>
-    <link rel="stylesheet" href="./styles.css?v=13">
-    <link rel="stylesheet" href="./game-stats.css?v=7">
+    <link rel="stylesheet" href="./styles.css?v=14">
+    <link rel="stylesheet" href="./game-stats.css?v=8">
     <script src="./game-stats.js?v=5" type="module"></script>
     <script src="./app.js?v=21" type="module"></script>
   </head>
   <body>
     <a class="skip-link" href="#categories">Mergi la categorii</a>
-    <header class="site-header">
+    <header class="site-header competition-header">
       <div class="container header-inner">
-        <a class="brand" href="./" aria-label="VictoryCup, pagina principală">VICTORY<span>CUP</span><i aria-hidden="true">.</i></a>
-        <nav class="header-nav" aria-label="Navigare principală"><a href="#categories" class="nav-current" aria-current="page">Înscrieri</a><a href="./statistici.html">Statistici</a><a class="print-action" href="victorycup-print:open">Printează diplome</a><span class="edition-label">Ediția de iarnă</span></nav>
+        <a class="brand" href="./" aria-label="VictoryCup, pagina principală">
+          <svg class="brand-tatami" viewBox="39 -55 522 382" fill="none" aria-hidden="true">
+            <text class="game-stats-preview-title" x="300" y="18" text-anchor="middle">GAME <tspan>STATS</tspan></text>
+            <g class="game-stats-preview-tatami">
+              <use href="./tatami.svg#mat"/>
+              <use href="./tatami.svg#orbit-ao" class="game-stats-edge game-stats-edge-orbit game-stats-edge-ao"/>
+              <use href="./tatami.svg#orbit-aka" class="game-stats-edge game-stats-edge-orbit game-stats-edge-aka"/>
+            </g>
+          </svg>
+          VICTORY<span>CUP</span><i aria-hidden="true">.</i>
+        </a>
+        <nav class="header-nav" aria-label="Navigare principală">
+          <div class="nav-pages">
+            <a href="#categories" aria-current="page">Înscrieri</a>
+            <a href="./statistici.html">Statistici</a>
+          </div>
+          <a class="print-action" href="victorycup-print:open"><span class="printer-icon" aria-hidden="true"></span>Printează diplome</a>
+        </nav>
         <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Activează tema deschisă" title="Activează tema deschisă"><svg class="sun-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg><svg class="moon-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20.5 14a8.5 8.5 0 0 1-10.5-10.5A8.5 8.5 0 1 0 20.5 14Z"/></svg><span id="theme-label">Temă deschisă</span></button>
       </div>
     </header>
@@ -35,7 +51,6 @@
       <section class="hero" aria-labelledby="page-title"><div class="container hero-inner">
         <div class="intro"><p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>KARATE <span class="eyebrow-divider" aria-hidden="true">/</span> EDIȚIA DE IARNĂ</p>
           <h1 id="page-title">VICTORY<span>CUP</span><b>.</b></h1>
-          <a class="primary-link" href="#categories"><svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="5" height="5" rx="1"/><rect x="12" y="3" width="5" height="5" rx="1"/><rect x="3" y="12" width="5" height="5" rx="1"/><rect x="12" y="12" width="5" height="5" rx="1"/></svg>Explorează categoriile</a>
         </div>
         <button class="hero-art" type="button" id="open-game-stats" aria-label="Deschide GAME STATS" aria-haspopup="dialog" aria-controls="game-stats">
           <span class="art-grid"></span><span class="art-cross cross-top">+</span><span class="art-cross cross-bottom">+</span>
@@ -43,21 +58,9 @@
             <text class="game-stats-preview-title" x="300" y="31" text-anchor="middle">GAME <tspan>STATS</tspan></text>
             <path d="m70 210 230 115 230-115" class="arena-ground"/>
             <g class="game-stats-preview-tatami">
-              <path d="m60 178 240 120v16L60 194z" class="arena-side-left"/>
-              <path d="m300 298 240-120v16L300 314z" class="arena-side-right"/>
-              <g transform="matrix(1 .5 -1 .5 300 58)">
-                <rect width="240" height="240" rx="3" class="arena-surface"/>
-                <rect x="26" y="26" width="188" height="188" rx="1" class="arena-inner"/>
-                <path d="M30 0v240M60 0v240M90 0v240M120 0v240M150 0v240M180 0v240M210 0v240M0 30h240M0 60h240M0 90h240M0 120h240M0 150h240M0 180h240M0 210h240" class="arena-grid"/>
-                <rect x="52" y="52" width="136" height="136" class="arena-boundary"/>
-                <path d="M75 110v20M165 110v20" class="arena-start"/>
-                <rect x="64" y="111" width="16" height="18" rx="1" fill="#e55570"/>
-                <rect x="160" y="111" width="16" height="18" rx="1" fill="#4b96ef"/>
-                <path d="M0 1h100" stroke="#ef7187" stroke-width="3"/><path d="M140 239h100" stroke="#8abfff" stroke-width="3"/>
-              </g>
-              <path d="m60 178 240 120" stroke="#e55570" stroke-opacity=".65"/><path d="m300 298 240-120" stroke="#72b1ff" stroke-opacity=".7"/>
-              <path d="M300 58 540 178 300 298 60 178 Z" pathLength="1" class="game-stats-edge game-stats-edge-orbit game-stats-edge-ao"/>
-              <path d="M300 298 60 178 300 58 540 178 Z" pathLength="1" class="game-stats-edge game-stats-edge-orbit game-stats-edge-aka"/>
+              <use href="./tatami.svg#mat"/>
+              <use href="./tatami.svg#orbit-ao" class="game-stats-edge game-stats-edge-orbit game-stats-edge-ao"/>
+              <use href="./tatami.svg#orbit-aka" class="game-stats-edge game-stats-edge-orbit game-stats-edge-aka"/>
             </g>
           </svg>
           <span class="art-caption" aria-hidden="true"><span><i class="aka-line"></i>AKA</span><span>KARATE · VICTORYCUP</span><span>AO<i class="ao-line"></i></span></span>

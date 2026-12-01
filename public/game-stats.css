@@ -1,4 +1,4 @@
-#open-game-stats, .game-stats {
+#open-game-stats, .game-stats, .brand-tatami {
   --aka-light: #ff7190;
   --ao-light: #83c4ff;
   --float-duration: 3.6s;
@@ -13,8 +13,8 @@
   background: transparent;
   color: inherit;
 }
-#open-game-stats:hover .arena-surface,
-#open-game-stats:focus-visible .arena-surface { stroke: var(--male); }
+#open-game-stats:hover,
+#open-game-stats:focus-visible { --tatami-outline: var(--male); }
 #open-game-stats:hover .tatami-art { filter: drop-shadow(0 0 12px var(--male-wash)); }
 .game-stats-preview-title {
   fill: var(--ink);
@@ -22,10 +22,13 @@
   letter-spacing: -.025em;
 }
 .game-stats-preview-title tspan { fill: var(--male); }
-.game-stats-preview-tatami { transform-origin: center; }
-@media (max-width: 430px) {
-  #open-game-stats { margin-top: 8px; }
+.brand-tatami {
+  --float-delay: 0s;
+  --float-lift: 18px;
 }
+.brand-tatami .game-stats-preview-title { font-size: 74px; }
+.brand-tatami .game-stats-edge { stroke-width: 6; }
+.game-stats-preview-tatami { transform-origin: center; }
 
 html:has(.game-stats[open]) { overflow: hidden; }
 .game-stats-loading body > :not(#game-stats) { visibility: hidden; }
@@ -162,6 +165,7 @@ html:has(.game-stats[open]) { overflow: hidden; }
   .game-stats[open]:not(.is-intro) .game-stats-background { animation: game-stats-fade .48s ease-out both; }
   .game-stats.is-intro[open] .game-stats-background::after { animation: game-stats-grid 1.3s ease-out both; }
   #open-game-stats .game-stats-preview-tatami,
+  .brand-tatami .game-stats-preview-tatami,
   .game-stats[open] .game-stats-tatami {
     animation: game-stats-float var(--float-duration) ease-in-out var(--float-delay) infinite;
   }
@@ -173,6 +177,7 @@ html:has(.game-stats[open]) { overflow: hidden; }
     animation: game-stats-trace calc(var(--float-delay) - .32s) cubic-bezier(.3,.04,.18,1) .32s both;
   }
   #open-game-stats .game-stats-edge-orbit,
+  .brand-tatami .game-stats-edge-orbit,
   .game-stats[open] .game-stats-edge-orbit {
     animation: game-stats-orbit calc(2 * var(--float-duration)) ease-in-out var(--float-delay) infinite;
   }
