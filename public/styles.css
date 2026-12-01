@@ -27,6 +27,8 @@ button { color: inherit; }
 .header-nav { display: flex; align-items: center; gap: 25px; margin-left: auto; font-size: .875rem; }
 .header-nav > a { color: var(--muted); text-decoration: none; }
 .header-nav > a[aria-current=page] { color: var(--ink); font-weight: 700; }
+.header-nav > .print-action { white-space: nowrap; padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px; color: var(--ink); font-weight: 700; }
+.print-action:hover { background: var(--surface-hover); }
 .nav-current { text-decoration: none; font-weight: 700; color: var(--ink); }
 .nav-current:hover { color: var(--female); }
 .edition-label { color: var(--muted); padding-left: 25px; border-left: 1px solid var(--line); }
@@ -241,8 +243,6 @@ tbody tr:last-child td { border-bottom: 0; }
 .footer-separator { margin-inline: 10px; color: var(--line); }
 .site-footer > a:last-child { text-decoration: none; }
 .site-footer > a:last-child:hover { color: var(--ink); }
-.print-links { display: flex; flex-wrap: wrap; gap: 8px 20px; }
-.print-links a:last-child { color: var(--ink); font-weight: 700; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 .skip-link { position: fixed; top: -100px; left: 20px; padding: 10px 16px; color: var(--primary-text); background: var(--ink); z-index: 30; }
 .skip-link:focus { top: 15px; }
@@ -257,6 +257,11 @@ tbody tr:last-child td { border-bottom: 0; }
   .filter-field select, .filter-field input { min-height: 38px; line-height: 1.4; padding-block: 7px; }
   .filter-help { padding-top: 10px; margin-top: 2px; }
   .filter-help p { line-height: 1.5; }
+}
+@media (min-width: 681px) and (max-width: 850px) {
+  .header-inner:has(.print-action) { gap: 20px; }
+  .header-nav:has(.print-action) { gap: 16px; }
+  .header-nav:has(.print-action) .edition-label { display: none; }
 }
 @media (max-width: 680px) {
   html { scroll-padding-top: 90px; }
@@ -365,6 +370,12 @@ tbody tr:last-child td { border-bottom: 0; }
   .club-bill strong { font-size: .8125rem; }
   .club-athlete-table { min-width: 580px; }
   .team-card { padding-inline: 10px; }
+}
+@media (max-width: 480px) {
+  html:has(.print-action) { scroll-padding-top: 114px; }
+  .header-inner:has(.print-action) { flex-wrap: wrap; row-gap: 6px; padding-block: 10px; }
+  .header-inner:has(.print-action) .theme-toggle { margin-left: auto; }
+  .header-nav:has(.print-action) { order: 1; flex-basis: 100%; margin-left: 0; justify-content: space-between; }
 }
 @media (max-width: 360px) { .header-inner { gap: 8px; } .brand { font-size: 1.4rem; } .header-nav { gap: 9px; } .theme-toggle { width: 34px; flex-basis: 34px; } }
 @media (prefers-reduced-motion: no-preference) { button, input, select, .category summary { transition: background-color .16s ease, border-color .16s ease, color .16s ease; } .primary-link { transition: opacity .16s ease; } }

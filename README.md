@@ -14,9 +14,9 @@ Proiectul Spring Boot este în `backend/backendSportData/backendSportData`. Apli
 
 ### Printarea din browser
 
-Deschide **Lista diplomelor** din subsolul paginii principale, sau accesează direct `/printare.html`. Codul inițial este `1234` și poate fi schimbat prin `PRINT_DESK_CODE` pe Render. Această sesiune are acces doar la diplome.
+Codul de acces inițial pentru fereastra de printare este `1234` și poate fi schimbat prin `PRINT_DESK_CODE` pe Render. Această sesiune are acces doar la diplome.
 
-Pe calculatorul configurat pentru printare, apasă **Printează diplome** în subsolul site-ului sau în panoul de scor. În lista diplomelor, poți folosi **Deschide fereastra de imprimare fără dialog**. Apasă **Pornește preluarea** în fereastra VictoryCup și las-o deschisă. La fiecare trei secunde, pagina consultă MySQL prin API. Fiecare document este rezervat unei singure ferestre și este imprimat din PDF-ul salvat, cu toate paginile sale. Fișierele trimise browserului așteaptă confirmarea exemplarului în listă. Poți repune în coadă documentele care nu au ajuns la imprimantă.
+Pe calculatorul configurat pentru printare, apasă **Printează diplome** în bara de navigare sau în panoul de scor. Apasă **Pornește preluarea** în fereastra VictoryCup și las-o deschisă. La fiecare trei secunde, pagina consultă MySQL prin API. Fiecare document este rezervat unei singure ferestre și este imprimat din PDF-ul salvat, cu toate paginile sale. Fișierele trimise browserului așteaptă confirmarea exemplarului în listă. Poți repune în coadă documentele care nu au ajuns la imprimantă.
 
 Fila standard permite consultarea listei și descărcarea PDF-urilor. Fereastra de printare pornește Microsoft Edge cu un profil dedicat și cu `--kiosk-printing`. Scurtătura **VictoryCup – Printare** și asocierea Windows `victorycup-print:` deschid `/printare.html?mod=automat` cu `--app`. Configurarea se face o dată pe fiecare calculator de printare.
 
