@@ -8,8 +8,12 @@ import org.springframework.web.server.ResponseStatusException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
+import java.util.List;
+
 @Service
 class Categories {
+    record PublishedDraw(String categoryId, String categoryName) {}
+
     record Snapshot(long revision, JsonNode document, long serverTime) {
         Snapshot(long revision, JsonNode document) {
             this(revision, document, System.currentTimeMillis());
@@ -44,6 +48,15 @@ class Categories {
             });
     }
 
+    List<PublishedDraw> publishedDraws() {
+        return jdbc.sql("""
+            select category_id, document->>'$.draw.categoryName'
+            from victorycup_category_state
+            where json_type(json_extract(document, '$.draw')) = 'OBJECT'
+            order by category_id
+            """).query((rs, row) -> new PublishedDraw(rs.getString(1), rs.getString(2))).list();
+    }
+
     @Transactional
     Snapshot write(String id, Snapshot input) {
         registrations.requireCategory(id);
@@ -58,10 +71,14 @@ class Categories {
             insert into victorycup_category_state (category_id, document) values (:id, json_object())
             on duplicate key update category_id = :id
             """).param("id", id).update();
-        long revision = jdbc.sql("select revision from victorycup_category_state where category_id = :id for update")
-            .param("id", id).query(Long.class).single();
-        if (revision != input.revision()) {
+        var saved = jdbc.sql("select revision, document from victorycup_category_state where category_id = :id for update")
+            .param("id", id).query((rs, row) -> new Snapshot(rs.getLong(1), json.readTree(rs.getString(2)))).single();
+        if (saved.revision() != input.revision()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Categoria a fost modificată de alt operator.");
+        }
+        var official = saved.document().path("draw");
+        if (official.isObject() && !sameDraw(official, input.document().path("draw"))) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Tragerea oficială este deja publicată.");
         }
         var result = Standings.from(id, input.document());
         jdbc.sql("""
@@ -69,6 +86,17 @@ class Categories {
             where category_id = :id
             """).param("id", id).param("data", serialized).update();
         diplomas.synchronize(id, result);
-        return new Snapshot(revision + 1, input.document());
+        return new Snapshot(saved.revision() + 1, input.document());
+    }
+
+    private static boolean sameDraw(JsonNode official, JsonNode proposed) {
+        var slots = official.path("state").path("slots");
+        var next = proposed.path("state").path("slots");
+        if (!official.path("drawId").equals(proposed.path("drawId")) || !next.isArray() || slots.size() != next.size()) return false;
+        for (int i = 0; i < slots.size(); i++) {
+            if (slots.get(i).isNull() != next.get(i).isNull() ||
+                !slots.get(i).path("id").equals(next.get(i).path("id"))) return false;
+        }
+        return true;
     }
 }

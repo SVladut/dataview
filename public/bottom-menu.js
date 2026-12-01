@@ -33,12 +33,13 @@ class CompetitionMenu extends HTMLElement {
         <a class="bottom-menu-item bottom-menu-live" data-live${current('live')}${liveTarget}>
           ${icon('live')}<span>Live</span>
         </a>
-        <button type="button" class="bottom-menu-item" popovertarget="menu-settings">
+        <button type="button" class="bottom-menu-item" popovertarget="menu-settings"${current('brackets')}>
           ${icon('settings')}<span>Setări</span>
         </button>
       </nav>
       <section id="menu-settings" class="bottom-settings" popover aria-labelledby="menu-settings-title">
         <h2 id="menu-settings-title">Setări</h2>
+        <a data-brackets class="theme-toggle">Brackets</a>
         <button id="theme-toggle" class="theme-toggle" type="button" autofocus>
           <span id="theme-label"></span>
         </button>
@@ -47,6 +48,7 @@ class CompetitionMenu extends HTMLElement {
     this.querySelector('[data-registrations]').href = page === 'registrations' ? '#categories' : tatamiUrl('./#categories');
     this.querySelector('[data-statistics]').href = tatamiUrl('./statistici.html');
     this.querySelector('[data-live]').href = tatamiUrl('./live.html');
+    this.querySelector('[data-brackets]').href = tatamiUrl('./brackets.html');
     setupThemeToggle(this.querySelector('#theme-toggle'));
   }
 }

@@ -34,8 +34,8 @@
 .bracket-slot { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: .35em; width: 100%; height: var(--slot-height); padding: 0 var(--slot-padding); text-align: left; background: var(--slot-wash); border: 0; border-left: 3px solid var(--slot-accent); font-size: var(--name-size); }
 .bracket-slot.aka { --slot-accent: var(--female); --slot-wash: var(--female-wash); }
 .bracket-slot.ao { --slot-accent: var(--male); --slot-wash: var(--male-wash); border-top: 1px solid var(--line); }
-.bracket-slot:hover:not(:disabled), .bracket-slot.is-winner { background: var(--surface-hover); }
-.bracket-slot:active:not(:disabled) { background: var(--surface-2); }
+button.bracket-slot:hover:not(:disabled), .bracket-slot.is-winner { background: var(--surface-hover); }
+button.bracket-slot:active:not(:disabled) { background: var(--surface-2); }
 .bracket-slot:focus-visible { outline-offset: -4px; }
 .bracket-slot:disabled { cursor: default; }
 .bracket-slot:disabled:not(.is-winner) { color: var(--muted); }

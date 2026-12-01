@@ -115,6 +115,7 @@ try {
   scores['0-0'] = JSON.parse(teamsStorage.getItem(scoreKey(draw.drawId, '0-0')));
   const path = `categories/${teams.id}/state`;
   const initial = await (await expect(await api(path), 200)).json();
+  assert.ok(!(await (await expect(await api('brackets'), 200)).json()).some(row => row.categoryId === teams.id));
   const idle = await view('tatami-test');
   assert.equal(idle.display.selection, null);
   const firstSelection = { category: teams.id, draw: draw.drawId, match: '0-0', epoch: firstScore.epoch };
@@ -129,6 +130,21 @@ try {
   const firstDisplay = await view('tatami-test');
   assert.equal(firstDisplay.display.selection.match, '0-0');
   assert.equal(firstDisplay.state.document.draw.drawId, draw.drawId);
+  const official = (await (await expect(await api('brackets'), 200)).json()).find(row => row.categoryId === teams.id);
+  assert.deepEqual(official, { categoryId: teams.id, categoryName: draw.categoryName });
+  const publicDraw = (await (await expect(await api(path), 200)).json()).document.draw;
+  assert.deepEqual(publicDraw, draw);
+  await expect(await api(path, { method: 'PUT', cookie: otherDevice, body: {
+    revision: firstDisplay.state.revision,
+    document: { ...firstDisplay.state.document, draw: { ...draw, drawId: crypto.randomUUID() } },
+  } }), 409);
+  await expect(await api(path, { method: 'PUT', cookie: otherDevice, body: {
+    revision: firstDisplay.state.revision,
+    document: { ...firstDisplay.state.document, draw: { ...draw, state: { ...draw.state, slots: [...draw.state.slots].reverse() } } },
+  } }), 409);
+  await expect(await api(path, { method: 'PUT', cookie: otherDevice, body: {
+    revision: firstDisplay.state.revision, document: { ...firstDisplay.state.document, draw: null },
+  } }), 409);
   assert.ok(Math.abs(firstDisplay.state.serverTime - Date.now()) < 10000);
   assert.equal((await view('alt-tatami')).display.selection, null);
   const scoreRed = structuredClone(firstDisplay.state.document);
@@ -198,7 +214,7 @@ try {
   assert.equal((await deskFile()).printed, false);
   await expect(await api(`print-desk/files/${job.id}/resolve`, { ...options, method: 'POST', body: { printed: true } }), 204);
   assert.equal((await deskFile()).printed, true);
-  console.log('API online: statistici, înscrieri, salvări concurente, ecrane independente, timpi, diplome și confirmarea printării.');
+  console.log('API online: statistici, înscrieri, trageri oficiale, salvări concurente, ecrane independente, timpi, diplome și confirmarea printării.');
 } finally {
   await expect(await api('registrations', { method: 'PUT', body: originalCatalog, cookie }), 204);
 }

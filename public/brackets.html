@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ro" data-theme="dark">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0b0e14">
+    <title>Brackets · VictoryCup</title>
+    <script>try{document.documentElement.dataset.theme=localStorage.getItem('victorycup-theme')==='light'?'light':'dark'}catch{}</script>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="./styles.css?v=15">
+    <link rel="stylesheet" href="./bottom-menu.css?v=2">
+    <link rel="stylesheet" href="./brackets.css?v=1">
+    <script src="./brackets.js?v=1" type="module"></script>
+  </head>
+  <body>
+    <main class="container brackets-main">
+      <h1>Brackets<span>.</span></h1>
+      <p class="brackets-intro">Tragerile oficiale pentru categoriile eliminatorii.</p>
+      <div class="toolbar">
+        <label class="search-box">
+          <span class="sr-only">Caută o categorie</span>
+          <input id="brackets-search" type="search" placeholder="Caută după cod sau categorie…" autocomplete="off">
+        </label>
+        <label class="populated-filter"><input id="brackets-published" type="checkbox"> Doar trageri publicate</label>
+      </div>
+      <p id="brackets-status" role="status">Se încarcă tragerile…</p>
+      <ul id="brackets-list" class="brackets-list" aria-label="Categorii"></ul>
+    </main>
+    <competition-menu page="brackets"></competition-menu>
+  </body>
+</html>

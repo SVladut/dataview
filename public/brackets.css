@@ -1,0 +1,21 @@
+.brackets-main { max-width: 1000px; padding-block: 36px; }
+.brackets-main h1 { font-size: clamp(3rem, 9vw, 5rem); }
+.brackets-main h1 span { color: var(--female); -webkit-text-stroke: 0; }
+.brackets-intro, #brackets-status { color: var(--muted); }
+.brackets-main .search-box input { padding-inline: 16px; }
+.brackets-list { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; }
+.brackets-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 20px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.brackets-row code { color: var(--muted); font-size: .75rem; }
+.brackets-category { margin: 2px 0 0; font-size: .93rem; }
+.brackets-row a { color: var(--male); font-weight: 700; text-underline-offset: 4px; }
+.brackets-row span { color: var(--muted); font-size: .8125rem; }
+@media (max-width: 480px) { .brackets-row { grid-template-columns: 1fr; } }

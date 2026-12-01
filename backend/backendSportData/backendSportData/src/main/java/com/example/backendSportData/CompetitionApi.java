@@ -86,6 +86,11 @@ class CompetitionApi {
         return noCache(categories.read(id));
     }
 
+    @GetMapping("/brackets")
+    ResponseEntity<List<Categories.PublishedDraw>> brackets() {
+        return noCache(categories.publishedDraws());
+    }
+
     @PutMapping(value = "/categories/{id}/state", consumes = MediaType.APPLICATION_JSON_VALUE)
     @Transactional
     ResponseEntity<Categories.Snapshot> category(@PathVariable String id, @RequestBody CategoryUpdate body, HttpServletRequest request) {

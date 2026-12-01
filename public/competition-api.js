@@ -121,6 +121,9 @@ function storageFrom(category, document) {
       this.changed ||= values.get(key) !== value;
       values.set(key, value);
     },
+    removeItem(key) {
+      if (values.delete(key)) this.changed = true;
+    },
     document() {
       const draw = JSON.parse(this.getItem(drawKey(category)));
       const course = JSON.parse(this.getItem(courseKey(category)));
@@ -154,6 +157,10 @@ export async function syncCategory(category) {
   const snapshot = await response.json();
   synchronizeClock(snapshot.serverTime, sent);
   return remember(category, snapshot);
+}
+
+export async function readBrackets() {
+  return (await request('brackets')).json();
 }
 
 export function changeCategory(category, action, { initialize = false, presentation } = {}) {
