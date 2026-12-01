@@ -251,6 +251,9 @@ try {
   const readState = async id => (await expect(await api(`categories/${id}/state`), 200)).json();
   const readBrackets = async () => (await expect(await api('brackets'), 200)).json();
   const oldKata = await readState(kata.id);
+  const overviewPath = 'registrations?withTotals=true';
+  const beforeSplit = await expect(await api(overviewPath), 200);
+  const overviewTag = beforeSplit.headers.get('etag');
   const createGroups = (category, count) => splitEntrants(bracketEntrants(category), count).map((people, index) => {
     const suffix = groupSuffix(index);
     return newDraw({ id: category.id + suffix, fullName: `${category.fullName} · Grupa ${suffix}` }, people);
@@ -275,6 +278,14 @@ try {
   const create = await Promise.all([cookie, otherDevice].map(session => split(kata.id, session, oldKata.revision, groups)));
   assert.deepEqual(create.map(response => response.status).sort(), [200, 409]);
   const divided = await readState(kata.id);
+  const splitOverview = await expect(await api(overviewPath, { requestHeaders: { 'If-None-Match': overviewTag } }), 200);
+  const splitOverviewTag = splitOverview.headers.get('etag');
+  const groupedCatalog = await splitOverview.json();
+  assert.deepEqual(groupedCatalog.categoryGroups.filter(group => group.parentCategoryId === kata.id), groups.map(draw => ({
+    categoryId: draw.categoryId, parentCategoryId: kata.id, categoryName: draw.categoryName, slots: draw.state.slots,
+  })));
+  assert.deepEqual(groupedCatalog.statisticsTotals, (await beforeSplit.json()).statisticsTotals);
+  await expect(await api(overviewPath, { requestHeaders: { 'If-None-Match': splitOverviewTag } }), 304);
   assert.equal(divided.revision, oldKata.revision + 1);
   assert.equal(divided.document.draw, undefined);
   assert.deepEqual(divided.document.groups.map(group => [group.categoryId, group.participantCount]), codes.map(code => [code, 5]));
@@ -360,6 +371,8 @@ try {
   const cancellations = await Promise.all([cookie, otherDevice].map(session => cancelSplit(kata.id, divided.revision, session)));
   assert.deepEqual(cancellations.map(response => response.status).sort(), [200, 409]);
   const restored = await readState(kata.id);
+  const cancelledOverview = await (await expect(await api(overviewPath), 200)).json();
+  assert.ok(!cancelledOverview.categoryGroups.some(group => group.parentCategoryId === kata.id));
   assert.deepEqual(restored.document, oldKata.document);
   assert.equal((await view('tatami-test')).display.selection, null);
   assert.equal((await view('alt-tatami')).display.selection.category, course.id);

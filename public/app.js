@@ -1,4 +1,4 @@
-import { athleteDisplayName, buildCompetition, categoryTabCounts, filterCategories, searchKey, sortCategories } from './model.js?v=17';
+import { athleteDisplayName, buildCompetition, categoriesWithGroups, categoryTabCounts, filterCategories, searchKey, sortCategories } from './model.js?v=19';
 import './bottom-menu.js?v=3';
 import { groupTeams } from './team-names.js?v=1';
 import { readCatalog } from './competition-api.js?v=2';
@@ -135,7 +135,7 @@ function participantTable(category) {
   if (!category.participants.length) return element('p', 'empty-message', 'Nu există sportivi înscriși în această categorie.');
   if (category.facets.format === 'team' && !category.teamGroup && category.participants.some(athlete => athlete.team != null)) {
     const wrapper = element('div', 'team-groups');
-    for (const { name, members } of groupTeams(category.participants)) {
+    for (const { name, members } of category.teams ?? groupTeams(category.participants)) {
       if (document.querySelector('#search-scope').value === 'athlete' && search.value.trim() && !members.some(nameMatches)) continue;
       const group = element('section', 'team-card');
       const header = element('div', 'team-heading');
@@ -194,6 +194,28 @@ function participantTable(category) {
   return wrapper;
 }
 
+function bracketLink(category) {
+  const course = category.facets.family === 't';
+  const bracket = element('a', 'bracket-link', course ? 'Listă de start' : 'Bracket');
+  bracket.href = tatamiUrl(`./${course ? 'traseu' : 'bracket'}.html?category=${encodeURIComponent(category.id)}`);
+  bracket.setAttribute('aria-label', `${bracket.textContent} pentru ${category.name}`);
+  return bracket;
+}
+
+function subgroupList(subgroups) {
+  const list = element('div', 'category-subgroups');
+  for (const group of subgroups) {
+    const section = element('section', 'category-subgroup');
+    const header = element('header', 'category-subgroup-heading');
+    const title = element('h3', '', group.name);
+    const count = group.athleteCount;
+    header.append(title, element('span', '', `${number.format(count)} ${count === 1 ? 'sportiv' : 'sportivi'}`), bracketLink(group));
+    section.append(header, participantTable(group));
+    list.append(section);
+  }
+  return list;
+}
+
 function categoryRow(category) {
   const details = element('details', 'category');
   details.dataset.family = category.facets.family;
@@ -205,12 +227,7 @@ function categoryRow(category) {
   if (category.fullName !== category.name) name.append(element('span', 'category-full-name', category.fullName));
   const meta = element('span', 'category-meta', category.facets.labels.filter(label => label !== 'Open' && label !== 'Standard').join(' · '));
   if (category.facets.division === 'open') meta.append(element('span', 'open-tag', 'OPEN'));
-  name.append(meta);
-  const course = category.facets.family === 't';
-  const bracket = element('a', 'bracket-link', course ? 'Listă de start' : 'Bracket');
-  bracket.href = tatamiUrl(`./${course ? 'traseu' : 'bracket'}.html?category=${encodeURIComponent(category.id)}`);
-  bracket.setAttribute('aria-label', `${bracket.textContent} pentru ${category.name}`);
-  name.append(bracket);
+  name.append(meta, bracketLink(category));
   const mark = element('span', 'category-mark', { kata: 'K', kumite: 'KU', mm: 'MM', t: 'T', other: 'V' }[category.facets.family]);
   mark.setAttribute('aria-hidden', 'true');
   const count = category.athleteCount;
@@ -221,7 +238,7 @@ function categoryRow(category) {
   let populated = false;
   const populate = () => {
     if (!populated && details.open) {
-      content.append(participantTable(category));
+      content.append(category.subgroups ? subgroupList(category.subgroups) : participantTable(category));
       populated = true;
     }
   };
@@ -269,7 +286,8 @@ function render() {
     ? `${number.format(categories.length)} din ${number.format(competition.categories.length)} categorii`
     : 'Nicio actualizare disponibilă';
   document.querySelector('#visible-results').textContent = `${number.format(categories.length)} ${categories.length === 1 ? 'categorie găsită' : 'categorii găsite'}`;
-  const athleteIds = new Set(categories.flatMap(category => category.participants.map(athlete => athlete.id)));
+  const athleteIds = new Set(categories.flatMap(category => (category.subgroups ?? [category])
+    .flatMap(row => row.participants.map(athlete => athlete.id))));
   document.querySelector('#filtered-athletes').textContent = competition.detailsPublished
     ? `${number.format(athleteIds.size)} sportivi în categoriile afișate`
     : `${number.format(categories.reduce((sum, category) => sum + category.athleteCount, 0))} participări în categoriile afișate`;
@@ -287,7 +305,8 @@ async function load(background = false) {
   try {
     const data = await readCatalog('registrations?withTotals=true', background && Boolean(competition));
     if (!data) return;
-    competition = buildCompetition(data);
+    const catalog = buildCompetition(data);
+    competition = { ...catalog, categories: categoriesWithGroups(catalog.categories, data.categoryGroups) };
     const totals = data.statisticsTotals;
     document.querySelector('#athlete-count').textContent = number.format(totals.athleteCount);
     document.querySelector('#category-count').textContent = number.format(totals.populatedCategoryCount);

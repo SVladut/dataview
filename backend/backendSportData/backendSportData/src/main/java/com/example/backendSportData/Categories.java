@@ -73,6 +73,22 @@ class Categories {
             """).query((rs, row) -> new PublishedDraw(rs.getString(1), rs.getString(2), rs.getString(3))).list();
     }
 
+    JsonNode publishedGroups() {
+        var groups = json.createArrayNode();
+        jdbc.sql("""
+            select category_id, parent_category_id, document->>'$.draw.categoryName', document->'$.draw.state.slots'
+            from victorycup_category_state
+            where parent_category_id is not null and json_type(document->'$.draw') = 'OBJECT'
+            order by category_id
+            """).query((rs, row) -> {
+                var group = json.createObjectNode().put("categoryId", rs.getString(1))
+                    .put("parentCategoryId", rs.getString(2)).put("categoryName", rs.getString(3));
+                group.set("slots", json.readTree(rs.getString(4)));
+                return group;
+            }).list().forEach(groups::add);
+        return groups;
+    }
+
     @Transactional
     Snapshot write(String id, Snapshot input) {
         return write(id, input, false);

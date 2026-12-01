@@ -177,6 +177,12 @@ summary::-webkit-details-marker { display: none; }
 .category[data-gender=male] .count-badge { color: var(--male); }
 .category .count-badge.is-empty { color: var(--muted); opacity: .65; }
 .category-content { border-top: 1px solid var(--line); padding: 3px 20px 16px 73px; background: var(--bg); }
+.category-subgroups { display: grid; gap: 12px; padding-top: 12px; }
+.category-subgroup { min-width: 0; padding: 12px 14px 4px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); }
+.category-subgroup-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 7px 12px; }
+.category-subgroup-heading h3 { margin: 0; font-size: 1rem; }
+.category-subgroup-heading span { flex: 1; color: var(--muted); font-size: .75rem; }
+.category-subgroup-heading .bracket-link { margin: 0; }
 .table-scroll { overflow-x: auto; }
 table { width: 100%; min-width: 740px; border-collapse: collapse; text-align: left; font-size: 1rem; }
 table.names-table { min-width: 0; }

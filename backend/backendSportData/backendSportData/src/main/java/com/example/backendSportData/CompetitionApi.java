@@ -8,6 +8,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.DigestUtils;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -22,6 +23,7 @@ import org.springframework.web.server.ResponseStatusException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ObjectNode;
 
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.UUID;
 
@@ -64,6 +66,12 @@ class CompetitionApi {
             var document = (ObjectNode) catalog.document();
             document.set("statisticsTotals", catalog.statistics().path("totals"));
             document.set("statisticsCategories", catalog.statistics().path("categoryTotals"));
+            if (document.path("detailsPublished").asBoolean(true)) {
+                var groups = categories.publishedGroups();
+                document.set("categoryGroups", groups);
+                String groupVersion = DigestUtils.md5DigestAsHex(groups.toString().getBytes(StandardCharsets.UTF_8));
+                return conditional(request, catalog.etag("overview-" + groupVersion), document);
+            }
             return conditional(request, catalog.etag("overview"), document);
         }
         return conditional(request, catalog.etag("registrations"), catalog.document());

@@ -110,12 +110,74 @@ export function buildCompetition(data) {
   };
 }
 
+export function categoriesWithGroups(categories, groups = []) {
+  const byParent = new Map();
+  for (const group of groups) {
+    if (!byParent.has(group.parentCategoryId)) byParent.set(group.parentCategoryId, []);
+    byParent.get(group.parentCategoryId).push(group);
+  }
+  return categories.map(category => {
+    const savedGroups = byParent.get(category.id);
+    if (!savedGroups || category.detailsPublished === false) return category;
+    const subgroups = savedGroups.map(group => subgroupCategory(category, group));
+    const participants = subgroups.flatMap(group => group.participants);
+    return { ...category, subgroups, participants, athleteCount: new Set(participants.map(person => person.id)).size };
+  });
+}
+
+function subgroupCategory(parent, group) {
+  const { categoryId: id, categoryName: fullName } = group;
+  const entrants = group.slots.filter(Boolean);
+  const individuals = parent.facets.format !== 'team';
+  let participants;
+  let teams;
+  if (individuals) {
+    const byId = new Map(parent.participants.map(person => [person.id, person]));
+    participants = entrants.map(({ id: athleteId, name, club }) =>
+      ({ ...byId.get(athleteId), id: athleteId, categoryId: id, name, club }));
+  } else {
+    const byTeam = new Map();
+    for (const person of parent.participants) {
+      const team = String(person.team);
+      if (!byTeam.has(team)) byTeam.set(team, []);
+      byTeam.get(team).push(person);
+    }
+    teams = entrants.map(entrant => {
+      const roster = [...(byTeam.get(entrant.id) ?? [])];
+      const members = entrant.members.map((name, index) => {
+        const club = entrant.memberClubs?.[index] ?? entrant.club;
+        const match = roster.findIndex(person => person.name === name && (person.club ?? '') === club);
+        const [registered] = match === -1 ? [] : roster.splice(match, 1);
+        return { ...registered, id: registered?.id ?? JSON.stringify([parent.id, entrant.id, name, club, index]),
+          categoryId: id, team: entrant.id, name, club };
+      });
+      return { id: entrant.id, name: entrant.name, club: entrant.club, members };
+    });
+    participants = teams.flatMap(team => team.members);
+  }
+  const categorySearch = searchKey([id, fullName, parent.id, parent.categorySearch].join(' '));
+  const athleteSearch = participants.map(athlete => searchKey([athlete.name, athlete.club].join(' ')));
+  return { ...parent, id, name: id, fullName, participants, teams,
+    athleteCount: new Set(participants.map(athlete => athlete.id)).size,
+    registrationCount: participants.length, teamCount: teams?.length ?? 0,
+    categorySearch, athleteSearch, search: [categorySearch, ...athleteSearch].join(' ') };
+}
+
 export function filterCategories(categories, query, options = false) {
   const filters = typeof options === 'boolean' ? { populatedOnly: options } : options;
-  const terms = searchKey(query).split(/\s+/).filter(Boolean);
+  const normalized = searchKey(query);
+  const terms = normalized.split(/\s+/).filter(Boolean);
+  const exactCategory = filters.scope === 'category' && categories.find(category => category.subgroups &&
+    (searchKey(category.id) === normalized || category.subgroups.some(group => searchKey(group.id) === normalized)));
   const minimum = filters.minAthletes === '' || filters.minAthletes == null ? 0 : Number(filters.minAthletes);
   const maximum = filters.maxAthletes === '' || filters.maxAthletes == null ? Infinity : Number(filters.maxAthletes);
-  return categories.filter(category => {
+  const matchesSearch = category => {
+    if (filters.scope === 'category') return terms.every(term => category.categorySearch.includes(term));
+    if (filters.scope === 'athlete') return !terms.length || category.athleteSearch.some(value => terms.every(term => value.includes(term)));
+    return terms.every(term => category.search.includes(term));
+  };
+  const eligible = categories.filter(category => {
+    if (exactCategory && category !== exactCategory) return false;
     const count = category.athleteCount;
     if (filters.populatedOnly && !count) return false;
     if (filters.family && category.facets.family !== filters.family) return false;
@@ -124,9 +186,13 @@ export function filterCategories(categories, query, options = false) {
     if (filters.division && category.facets.division !== filters.division) return false;
     if (filters.status === 'populated' && !count || filters.status === 'empty' && count || filters.status === 'single' && count !== 1 || filters.status === 'contested' && count < 2) return false;
     if (count < minimum || count > maximum || Number.isNaN(minimum) || Number.isNaN(maximum)) return false;
-    if (filters.scope === 'category') return terms.every(term => category.categorySearch.includes(term));
-    if (filters.scope === 'athlete') return !terms.length || category.athleteSearch.some(value => terms.every(term => value.includes(term)));
-    return terms.every(term => category.search.includes(term));
+    return true;
+  });
+  return eligible.flatMap(category => {
+    if (!category.subgroups) return matchesSearch(category) ? [category] : [];
+    const exactGroup = exactCategory && category.subgroups.find(group => searchKey(group.id) === normalized);
+    const subgroups = exactGroup ? [exactGroup] : category.subgroups.filter(matchesSearch);
+    return subgroups.length ? [{ ...category, subgroups }] : [];
   });
 }
 

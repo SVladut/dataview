@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildCompetition, categoryFacets, categoryTabCounts, filterCategories, sortCategories } from '../public/model.js';
+import { buildCompetition, categoriesWithGroups, categoryFacets, categoryTabCounts, filterCategories, sortCategories } from '../public/model.js';
 
 function fixture() {
   return {
@@ -40,6 +40,48 @@ test('searches categories, names and clubs without diacritics and combines filte
   assert.equal(filterCategories(categories, 'bucuresti', false).length, 1);
   assert.equal(filterCategories(categories, '', true).length, 2);
   assert.equal(filterCategories(categories, '8 ani', true).length, 0);
+});
+
+test('the category list nests saved subgroups and searches their codes and athletes', () => {
+  const data = fixture();
+  data.categories.push({ id: 'FKAT1', name: 'FKAT1' }, { id: 'FKAT10', name: 'FKAT10' });
+  data.registrations.push({ athleteId: '1', categoryId: 'FKAT1', age: 9 }, { athleteId: '3', categoryId: 'FKAT1' });
+  const catalog = buildCompetition(data);
+  const groups = [
+    { categoryId: 'FKAT1A', parentCategoryId: 'FKAT1', categoryName: 'Kata · Grupa A', slots: [null, data.athletes[0]] },
+    { categoryId: 'FKAT1B', parentCategoryId: 'FKAT1', categoryName: 'Kata · Grupa B', slots: [data.athletes[1], null] },
+  ];
+  const categories = categoriesWithGroups(catalog.categories, groups);
+  assert.equal(categories.length, catalog.categories.length);
+  assert.ok(!categories.some(category => category.id === 'FKAT1A' || category.id === 'FKAT1B'));
+  const selected = filterCategories(categories, 'fkat1', { scope: 'category' });
+  assert.deepEqual(selected.map(category => category.id), ['FKAT1']);
+  const [parent] = selected;
+  assert.equal(parent.athleteCount, 2);
+  assert.deepEqual(parent.subgroups.map(group => [group.id, group.athleteCount]), [['FKAT1A', 1], ['FKAT1B', 1]]);
+  assert.deepEqual(parent.subgroups[0].participants.map(person => [person.name, person.age]), [['Ștefan Pop', 9]]);
+  assert.deepEqual(parent.subgroups[1].participants.map(person => person.name), ['Ana Stan']);
+  const [byAthlete] = filterCategories(selected, 'ana', { scope: 'athlete' });
+  assert.deepEqual(byAthlete.subgroups.map(group => group.id), ['FKAT1B']);
+  const [byCode] = filterCategories(categories, 'FKAT1B', { scope: 'category' });
+  assert.equal(byCode.id, 'FKAT1');
+  assert.deepEqual(byCode.subgroups.map(group => group.id), ['FKAT1B']);
+  assert.ok(catalog.categories.some(category => category.id === 'FKAT1'));
+});
+
+test('a team subgroup uses the saved team names and members after the source registrations change', () => {
+  const data = fixture();
+  data.categories.push({ id: 'MKTEAM1', name: 'MKTEAM1', kind: 'team' });
+  data.registrations.push({ athleteId: '1', categoryId: 'MKTEAM1', team: 12, rank: '8 KYU' });
+  const groups = [{ categoryId: 'MKTEAM1A', parentCategoryId: 'MKTEAM1', categoryName: 'Kata echipe · Grupa A', slots: [
+    null, { id: '12', name: 'Club Brașov 2', club: 'Club Brașov', members: ['Ștefan Pop', 'Fost membru'],
+      memberClubs: ['Club Brașov', 'Club Brașov'] },
+  ] }];
+  const teamCategory = categoriesWithGroups(buildCompetition(data).categories, groups).find(category => category.id === 'MKTEAM1');
+  const [teamGroup] = teamCategory.subgroups;
+  assert.equal(teamGroup.teams[0].name, 'Club Brașov 2');
+  assert.equal(teamGroup.athleteCount, 2);
+  assert.deepEqual(teamGroup.participants.map(person => [person.name, person.rank]), [['Ștefan Pop', '8 KYU'], ['Fost membru', undefined]]);
 });
 
 test('keeps separate athletes sharing a name and sorts category numbers naturally', () => {
