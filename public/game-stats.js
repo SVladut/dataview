@@ -5,13 +5,12 @@ const title = document.querySelector('#game-stats-title');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const tatami = preview.cloneNode(true);
 tatami.classList.replace('tatami-art', 'game-stats-tatami');
+tatami.querySelector('.game-stats-preview-title').remove();
 // Ambele viewBox-uri au centrul (300, 190), punctul de ancorare al zoomului.
 tatami.setAttribute('viewBox', '45 48 510 284');
 for (const [classes, corners] of [
   ['game-stats-edge-aka', 'M300 58 60 178 300 298'],
   ['game-stats-edge-ao', 'M300 58 540 178 300 298'],
-  ['game-stats-edge-orbit game-stats-edge-ao', 'M300 58 540 178 300 298 60 178 Z'],
-  ['game-stats-edge-orbit game-stats-edge-aka', 'M300 298 60 178 300 58 540 178 Z'],
 ]) {
   const edge = document.createElementNS('http://www.w3.org/2000/svg', 'path');
   edge.setAttribute('class', `game-stats-edge ${classes}`);

@@ -1,4 +1,11 @@
+#open-game-stats, .game-stats {
+  --aka-light: #ff7190;
+  --ao-light: #83c4ff;
+  --float-duration: 3.6s;
+}
 #open-game-stats {
+  --float-delay: 0s;
+  --float-lift: 10px;
   display: block;
   appearance: none;
   border: 0;
@@ -9,14 +16,22 @@
 #open-game-stats:hover .arena-surface,
 #open-game-stats:focus-visible .arena-surface { stroke: var(--male); }
 #open-game-stats:hover .tatami-art { filter: drop-shadow(0 0 12px var(--male-wash)); }
+.game-stats-preview-title {
+  fill: var(--ink);
+  font: 700 46px 'Barlow Condensed', sans-serif;
+  letter-spacing: -.025em;
+}
+.game-stats-preview-title tspan { fill: var(--male); }
+.game-stats-preview-tatami { transform-origin: center; }
+@media (max-width: 430px) {
+  #open-game-stats { margin-top: 8px; }
+}
 
 html:has(.game-stats[open]) { overflow: hidden; }
 .game-stats-loading body > :not(#game-stats) { visibility: hidden; }
 .game-stats {
-  --aka-light: #ff7190;
-  --ao-light: #83c4ff;
-  --float-duration: 3.6s;
   --float-delay: .74s;
+  --float-lift: clamp(8px, 2vh, 20px);
   --prompt-reveal: .58s;
   position: fixed;
   inset: 0;
@@ -146,6 +161,7 @@ html:has(.game-stats[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: no-preference) {
   .game-stats[open]:not(.is-intro) .game-stats-background { animation: game-stats-fade .48s ease-out both; }
   .game-stats.is-intro[open] .game-stats-background::after { animation: game-stats-grid 1.3s ease-out both; }
+  #open-game-stats .game-stats-preview-tatami,
   .game-stats[open] .game-stats-tatami {
     animation: game-stats-float var(--float-duration) ease-in-out var(--float-delay) infinite;
   }
@@ -156,6 +172,7 @@ html:has(.game-stats[open]) { overflow: hidden; }
   .game-stats[open] .game-stats-edge:not(.game-stats-edge-orbit) {
     animation: game-stats-trace calc(var(--float-delay) - .32s) cubic-bezier(.3,.04,.18,1) .32s both;
   }
+  #open-game-stats .game-stats-edge-orbit,
   .game-stats[open] .game-stats-edge-orbit {
     animation: game-stats-orbit calc(2 * var(--float-duration)) ease-in-out var(--float-delay) infinite;
   }
@@ -189,7 +206,7 @@ html:has(.game-stats[open]) { overflow: hidden; }
 }
 @keyframes game-stats-float {
   0%, 100% { translate: 0 0; scale: 1; }
-  50% { translate: 0 calc(-1 * clamp(8px, 2vh, 20px)); scale: 1.025; }
+  50% { translate: 0 calc(-1 * var(--float-lift)); scale: 1.025; }
 }
 @keyframes game-stats-orbit {
   0% { stroke-dashoffset: .12; color: var(--light-start); opacity: .95; }

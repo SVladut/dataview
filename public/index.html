@@ -17,8 +17,8 @@
     <link rel="preload" href="./fonts/Manrope.ttf" as="font" type="font/ttf" crossorigin>
     <link rel="preload" href="./fonts/BarlowCondensed-Bold.ttf" as="font" type="font/ttf" crossorigin>
     <link rel="stylesheet" href="./styles.css?v=13">
-    <link rel="stylesheet" href="./game-stats.css?v=6">
-    <script src="./game-stats.js?v=4" type="module"></script>
+    <link rel="stylesheet" href="./game-stats.css?v=7">
+    <script src="./game-stats.js?v=5" type="module"></script>
     <script src="./app.js?v=21" type="module"></script>
   </head>
   <body>
@@ -40,20 +40,25 @@
         <button class="hero-art" type="button" id="open-game-stats" aria-label="Deschide GAME STATS" aria-haspopup="dialog" aria-controls="game-stats">
           <span class="art-grid"></span><span class="art-cross cross-top">+</span><span class="art-cross cross-bottom">+</span>
           <svg class="tatami-art" viewBox="0 0 600 380" fill="none" aria-hidden="true">
+            <text class="game-stats-preview-title" x="300" y="31" text-anchor="middle">GAME <tspan>STATS</tspan></text>
             <path d="m70 210 230 115 230-115" class="arena-ground"/>
-            <path d="m60 178 240 120v16L60 194z" class="arena-side-left"/>
-            <path d="m300 298 240-120v16L300 314z" class="arena-side-right"/>
-            <g transform="matrix(1 .5 -1 .5 300 58)">
-              <rect width="240" height="240" rx="3" class="arena-surface"/>
-              <rect x="26" y="26" width="188" height="188" rx="1" class="arena-inner"/>
-              <path d="M30 0v240M60 0v240M90 0v240M120 0v240M150 0v240M180 0v240M210 0v240M0 30h240M0 60h240M0 90h240M0 120h240M0 150h240M0 180h240M0 210h240" class="arena-grid"/>
-              <rect x="52" y="52" width="136" height="136" class="arena-boundary"/>
-              <path d="M75 110v20M165 110v20" class="arena-start"/>
-              <rect x="64" y="111" width="16" height="18" rx="1" fill="#e55570"/>
-              <rect x="160" y="111" width="16" height="18" rx="1" fill="#4b96ef"/>
-              <path d="M0 1h100" stroke="#ef7187" stroke-width="3"/><path d="M140 239h100" stroke="#8abfff" stroke-width="3"/>
+            <g class="game-stats-preview-tatami">
+              <path d="m60 178 240 120v16L60 194z" class="arena-side-left"/>
+              <path d="m300 298 240-120v16L300 314z" class="arena-side-right"/>
+              <g transform="matrix(1 .5 -1 .5 300 58)">
+                <rect width="240" height="240" rx="3" class="arena-surface"/>
+                <rect x="26" y="26" width="188" height="188" rx="1" class="arena-inner"/>
+                <path d="M30 0v240M60 0v240M90 0v240M120 0v240M150 0v240M180 0v240M210 0v240M0 30h240M0 60h240M0 90h240M0 120h240M0 150h240M0 180h240M0 210h240" class="arena-grid"/>
+                <rect x="52" y="52" width="136" height="136" class="arena-boundary"/>
+                <path d="M75 110v20M165 110v20" class="arena-start"/>
+                <rect x="64" y="111" width="16" height="18" rx="1" fill="#e55570"/>
+                <rect x="160" y="111" width="16" height="18" rx="1" fill="#4b96ef"/>
+                <path d="M0 1h100" stroke="#ef7187" stroke-width="3"/><path d="M140 239h100" stroke="#8abfff" stroke-width="3"/>
+              </g>
+              <path d="m60 178 240 120" stroke="#e55570" stroke-opacity=".65"/><path d="m300 298 240-120" stroke="#72b1ff" stroke-opacity=".7"/>
+              <path d="M300 58 540 178 300 298 60 178 Z" pathLength="1" class="game-stats-edge game-stats-edge-orbit game-stats-edge-ao"/>
+              <path d="M300 298 60 178 300 58 540 178 Z" pathLength="1" class="game-stats-edge game-stats-edge-orbit game-stats-edge-aka"/>
             </g>
-            <path d="m60 178 240 120" stroke="#e55570" stroke-opacity=".65"/><path d="m300 298 240-120" stroke="#72b1ff" stroke-opacity=".7"/>
           </svg>
           <span class="art-caption" aria-hidden="true"><span><i class="aka-line"></i>AKA</span><span>KARATE · VICTORYCUP</span><span>AO<i class="ao-line"></i></span></span>
         </button>
