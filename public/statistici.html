@@ -6,7 +6,7 @@
     <title>Statistici pe cluburi · VictoryCup</title>
     <script>try{document.documentElement.dataset.theme=localStorage.getItem('victorycup-theme')==='light'?'light':'dark'}catch{}</script>
     <link rel="icon" href="./favicon.svg" type="image/svg+xml"><link rel="preload" href="./fonts/Manrope.ttf" as="font" type="font/ttf" crossorigin><link rel="preload" href="./fonts/BarlowCondensed-Bold.ttf" as="font" type="font/ttf" crossorigin>
-    <link rel="stylesheet" href="./styles.css?v=11"><script src="./statistics.js?v=19" type="module"></script>
+    <link rel="stylesheet" href="./styles.css?v=12"><script src="./statistics.js?v=19" type="module"></script>
   </head>
   <body>
     <a class="skip-link" href="#club-list">Mergi la cluburi</a>
@@ -30,6 +30,9 @@
         <noscript><p>Pentru a vedea statisticile, activează JavaScript în browser.</p></noscript>
       </section>
     </main>
-    <footer class="site-footer container"><a class="footer-brand" href="./">VICTORY<span>CUP</span>.</a><a href="./printare.html">Printare diplome</a></footer>
+    <footer class="site-footer container">
+      <a class="footer-brand" href="./">VICTORY<span>CUP</span>.</a>
+      <nav class="print-links" aria-label="Diplome"><a href="./printare.html">Lista diplomelor</a><a href="victorycup-print:open">Printează diplome</a></nav>
+    </footer>
   </body>
 </html>

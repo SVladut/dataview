@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="./styles.css?v=11">
   <link rel="stylesheet" href="./printare.css">
   <script>try { document.documentElement.dataset.theme = localStorage.getItem('victorycup-theme') === 'light' ? 'light' : 'dark'; } catch {}</script>
-  <script type="module" src="./printare.js?v=2"></script>
+  <script type="module" src="./printare.js?v=3"></script>
 </head>
 <body>
   <header class="site-header"><div class="container header-inner">
@@ -17,21 +17,23 @@
   </div></header>
   <main class="container desk">
     <h1>Printare diplome<b>.</b></h1>
-    <p id="open-silent-print" hidden><a href="victorycup-print:open">Deschide modul de imprimare fără dialog</a> pe calculatorul configurat pentru VictoryCup.</p>
+    <div id="open-silent-print" hidden>
+      <a class="primary-link" href="victorycup-print:open">Deschide fereastra de imprimare fără dialog</a>
+      <p>Permite deschiderea dacă browserul îți cere acest lucru. Dacă fereastra nu apare, folosește scurtătura VictoryCup – Printare de pe Desktop.</p>
+    </div>
     <form id="login" hidden>
       <label class="filter-field" for="code">Cod de acces<input id="code" type="password" inputmode="numeric" autocomplete="current-password" required></label>
       <button class="primary-link">Intră</button>
     </form>
     <div id="desk" hidden>
       <section class="station" aria-label="Setări imprimare">
-        <div><h2>Imprimanta acestui browser</h2>
-          <p>Alege destinația în dialogul de imprimare. Butonul de mai jos imprimă o pagină de probă.</p>
-          <button type="button" id="test">Alege imprimanta / probă</button>
+        <div><h2>Imprimanta stației</h2>
+          <p id="printer-mode">Deschide modul de imprimare fără dialog pe calculatorul cu imprimanta configurată.</p>
+          <button type="button" id="test" hidden>Imprimă o pagină de probă</button>
         </div>
         <div><h2>Preluare automată</h2>
-          <p>Ține această pagină deschisă pe calculatorul cu imprimanta. Pentru tipărire fără dialog, configurează browserul pentru imprimare silențioasă.</p>
-          <button type="button" id="toggle" aria-pressed="false">Pornește preluarea</button>
-          <details><summary>Tipărire fără dialog pe Windows</summary><p>Pe calculatorul de printare, setează imprimanta fizică drept destinație implicită. În Edge 144 sau mai nou, politica <code>SilentPrintingEnabled</code> activată trimite automat la destinația implicită. Verifică rezultatul cu pagina de probă. <a href="https://learn.microsoft.com/en-us/deployedge/microsoft-edge-browser-policies/silentprintingenabled" target="_blank" rel="noopener">Configurare Microsoft Edge</a></p></details>
+          <p id="pickup-mode">Preluarea pornește din fereastra dedicată VictoryCup.</p>
+          <button type="button" id="toggle" aria-pressed="false" hidden>Pornește preluarea</button>
         </div>
       </section>
       <h2>Fișiere generate</h2>

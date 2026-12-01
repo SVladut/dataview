@@ -1,5 +1,14 @@
 const $ = id => document.getElementById(id);
-$('open-silent-print').hidden = new URLSearchParams(location.search).get('mod') === 'automat';
+const printStation = new URLSearchParams(location.search).get('mod') === 'automat'
+  && matchMedia('(display-mode: standalone)').matches;
+$('open-silent-print').hidden = printStation;
+if (printStation) {
+  document.querySelector('nav [aria-current="page"]').href = location.href;
+  $('printer-mode').textContent = 'Diplomele se trimit către imprimanta configurată în acest profil Edge.';
+  $('pickup-mode').textContent = 'Ține fereastra deschisă cât timp vrei să preiei diplomele noi.';
+  $('test').hidden = false;
+  $('toggle').hidden = false;
+}
 let authenticated = false;
 let automatic = false;
 let refreshing = false;
@@ -78,7 +87,15 @@ function render(files) {
 }
 
 // afterprint signals the end of preview, including cancellation. Only an operator confirms the paper copy.
-function printPages() {
+async function printPages(title) {
+  const previousTitle = document.title;
+  document.title = title;
+  try {
+    await printDocument();
+  } finally { document.title = previousTitle; }
+}
+
+function printDocument() {
   return new Promise((resolve, reject) => {
     function finish() { clean(); resolve(); }
     function clean() {
@@ -112,7 +129,7 @@ async function nextFile() {
     await post('begin');
     began = true;
     $('status').textContent = 'Se trimite la imprimare categoria ' + job.categoryId + '…';
-    try { await printPages(); }
+    try { await printPages('VictoryCup - ' + job.categoryId); }
     finally { await post('submitted'); }
     $('status').textContent = 'Verifică exemplarul pentru ' + job.categoryId + ' și confirmă imprimarea în listă.';
   } finally {
@@ -158,17 +175,21 @@ $('login').addEventListener('submit', async event => {
   } catch (error) { $('status').textContent = error.message; }
 });
 $('toggle').addEventListener('click', () => {
+  if (!printStation) return;
   setAutomatic(!automatic);
   $('status').textContent = automatic ? 'Preluare activă pe acest calculator.' : 'Preluarea este oprită.';
   if (automatic) refresh();
 });
 $('test').addEventListener('click', async () => {
-  if (printing) return;
+  if (!printStation || printing) return;
   printing = true;
   const sample = document.createElement('p');
   sample.textContent = 'VictoryCup · Probă de imprimare A4';
   $('paper').replaceChildren(sample);
-  try { await printPages(); } catch (error) { $('status').textContent = error.message; }
+  try {
+    await printPages('VictoryCup - Proba');
+    $('status').textContent = 'Verifică pagina de probă la imprimantă.';
+  } catch (error) { $('status').textContent = error.message; }
   finally { $('paper').replaceChildren(); printing = false; }
 });
 refresh();
