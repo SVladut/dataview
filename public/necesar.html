@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ro" data-theme="dark">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0b0e14">
+    <title>Necesar · VictoryCup</title>
+    <script>try{document.documentElement.dataset.theme=localStorage.getItem('victorycup-theme')==='light'?'light':'dark'}catch{}</script>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="./styles.css?v=19">
+    <link rel="stylesheet" href="./bottom-menu.css?v=2">
+    <link rel="stylesheet" href="./necesar.css?v=1">
+    <script src="./necesar.js?v=1" type="module"></script>
+  </head>
+  <body>
+    <main class="container awards-main">
+      <header class="awards-header">
+        <div>
+          <h1 class="statistics-title">Necesar<span>.</span></h1>
+          <p>Medalii și diplome pentru categoriile actuale ale competiției.</p>
+        </div>
+        <button type="button" class="theme-toggle" id="awards-refresh">Recalculează</button>
+      </header>
+      <section id="awards-results" aria-label="Necesar de medalii și diplome" aria-busy="true">
+        <p id="awards-status" class="awards-status" role="status">Se calculează necesarul…</p>
+        <div class="awards-panel" id="awards-panel" hidden>
+          <table class="awards-table" aria-label="Totaluri calculate și recomandate">
+            <thead>
+              <tr><th scope="col">Material</th><th scope="col">Total calculat</th><th scope="col">Total recomandat <span>+5%</span></th></tr>
+            </thead>
+            <tbody>
+              <tr data-award="gold">
+                <th scope="row"><span class="award-swatch" aria-hidden="true"></span>Aur</th>
+                <td data-total>—</td><td data-recommended>—</td>
+              </tr>
+              <tr data-award="silver">
+                <th scope="row"><span class="award-swatch" aria-hidden="true"></span>Argint</th>
+                <td data-total>—</td><td data-recommended>—</td>
+              </tr>
+              <tr data-award="bronze">
+                <th scope="row"><span class="award-swatch" aria-hidden="true"></span>Bronz</th>
+                <td data-total>—</td><td data-recommended>—</td>
+              </tr>
+              <tr data-award="diplomas">
+                <th scope="row"><span class="award-swatch" aria-hidden="true"></span>Diplome</th>
+                <td data-total>—</td><td data-recommended>—</td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="awards-note">O diplomă pentru fiecare medalie. Rezerva de 5% se adaugă fiecărui total și se rotunjește în sus la bucăți întregi.</p>
+        </div>
+        <noscript><p>Activează JavaScript pentru a calcula necesarul.</p></noscript>
+      </section>
+    </main>
+    <competition-menu page="awards"></competition-menu>
+  </body>
+</html>

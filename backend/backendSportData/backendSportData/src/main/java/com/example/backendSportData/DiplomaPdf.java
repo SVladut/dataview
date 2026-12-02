@@ -1,5 +1,7 @@
 package com.example.backendSportData;
 
+import org.apache.pdfbox.Loader;
+import org.apache.pdfbox.rendering.PDFRenderer;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;
@@ -18,6 +20,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import javax.imageio.ImageIO;
 
 @Component
 class DiplomaPdf {
@@ -25,6 +28,21 @@ class DiplomaPdf {
     private static final float HEIGHT = PDRectangle.A4.getHeight();
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("d MMMM uuuu", Locale.forLanguageTag("ro-RO"))
         .withZone(ZoneId.of("Europe/Bucharest"));
+
+    static List<byte[]> renderPages(byte[] pdf, float dpi) throws IOException {
+        List<byte[]> pages = new ArrayList<>();
+        try (var document = Loader.loadPDF(pdf)) {
+            var renderer = new PDFRenderer(document);
+            for (int i = 0; i < document.getNumberOfPages(); i++) {
+                var image = renderer.renderImageWithDPI(i, dpi);
+                try (var output = new ByteArrayOutputStream()) {
+                    ImageIO.write(image, "png", output);
+                    pages.add(output.toByteArray());
+                } finally { image.flush(); }
+            }
+        }
+        return pages;
+    }
 
     byte[] generate(String categoryId, Standings.Result result, Instant date) {
         try (var document = new PDDocument(); var output = new ByteArrayOutputStream();

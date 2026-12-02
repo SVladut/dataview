@@ -26,6 +26,7 @@ import tools.jackson.databind.node.ObjectNode;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.UUID;
+import java.io.IOException;
 
 @RestController
 @RequestMapping("/api")
@@ -191,6 +192,31 @@ class CompetitionApi {
     ResponseEntity<byte[]> diploma(@PathVariable UUID id, HttpServletRequest request) {
         access.operator(request);
         return pdf(diplomas.download(id));
+    }
+
+    @GetMapping("/operator/diplomas/{id}/preview")
+    ResponseEntity<List<byte[]>> diplomaPreview(@PathVariable UUID id, HttpServletRequest request) throws IOException {
+        access.operator(request);
+        return noCache(diplomas.preview(id));
+    }
+
+    @GetMapping("/operator/diplomas/{id}/editor")
+    ResponseEntity<Diplomas.Edit> diplomaEditor(@PathVariable UUID id, HttpServletRequest request) {
+        access.operator(request);
+        return noCache(diplomas.editor(id));
+    }
+
+    @PostMapping(value = "/operator/diplomas/{id}/preview", consumes = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<List<byte[]>> diplomaDraft(@PathVariable UUID id, @RequestBody Diplomas.Edit edit,
+                                            HttpServletRequest request) throws IOException {
+        access.operator(request);
+        return noCache(diplomas.previewDraft(id, edit));
+    }
+
+    @PostMapping(value = "/operator/diplomas/{id}/rebuild", consumes = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<Diplomas.Edit> rebuildDiploma(@PathVariable UUID id, @RequestBody Diplomas.Edit edit, HttpServletRequest request) {
+        access.operator(request);
+        return noCache(diplomas.rebuild(id, edit));
     }
 
     @PostMapping(value = "/operator/diplomas/{id}/resolve", consumes = MediaType.APPLICATION_JSON_VALUE)

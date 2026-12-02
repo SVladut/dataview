@@ -1,0 +1,63 @@
+.diploma-file-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.diploma-file-actions button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 40px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); color: var(--ink); font-size: .875rem; cursor: pointer; }
+.diploma-file-actions svg { width: 17px; height: 17px; }
+.diploma-file-actions a { padding: 8px; color: var(--muted); font-size: .8125rem; text-underline-offset: 3px; }
+.diploma-file-actions button:hover:not(:disabled) { border-color: var(--male); color: var(--male); }
+.diploma-file-actions button:disabled { opacity: .5; cursor: default; }
+body:has(.diploma-workspace[open]) { overflow: hidden; }
+.diploma-workspace { width: min(1060px, calc(100% - 32px)); height: min(960px, calc(100dvh - 40px)); max-width: none; max-height: calc(100dvh - 40px); margin: auto; padding: 0; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); color: var(--ink); box-shadow: 0 28px 100px #0005; overflow: hidden; }
+.diploma-workspace[open] { display: flex; flex-direction: column; }
+.diploma-workspace.is-editing { width: min(1250px, calc(100% - 32px)); }
+.diploma-workspace::backdrop { background: #070b14c2; backdrop-filter: blur(7px); }
+.diploma-workspace button, .diploma-workspace select, .diploma-workspace input { font: inherit; }
+.diploma-workspace button { min-height: 40px; padding: 8px 13px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); color: var(--ink); font-size: .875rem; cursor: pointer; }
+.diploma-workspace button:hover:not(:disabled) { border-color: var(--male); }
+.diploma-workspace button:disabled { opacity: .4; cursor: default; }
+.diploma-workspace-heading { flex: 0 0 auto; display: flex; align-items: start; justify-content: space-between; gap: 20px; padding: 22px 24px 18px; }
+.diploma-workspace-kicker { margin: 0 0 7px; color: var(--male); font-size: .75rem; font-weight: 800; letter-spacing: .12em; }
+.diploma-workspace h2 { margin: 0; font: 700 2rem/1.1 'Barlow Condensed', sans-serif; }
+#diploma-workspace-category { margin: 8px 0 0; max-width: 760px; color: var(--muted); font-size: .875rem; overflow-wrap: anywhere; }
+.diploma-workspace .diploma-workspace-close { flex: 0 0 40px; padding: 0; font-size: 1.65rem; background: transparent; }
+.diploma-workspace-toolbar { flex: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 24px; border-block: 1px solid var(--line); }
+.diploma-page-navigation, .diploma-view-actions { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.diploma-page-navigation { flex: 1 1 280px; max-width: 430px; }
+.diploma-page-navigation button { flex: 0 0 40px; font-size: 1.5rem; line-height: 1; padding: 0; }
+.diploma-workspace select, .diploma-workspace input { width: 100%; min-width: 0; min-height: 42px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); font-size: .875rem; }
+.diploma-workspace select { padding-right: 28px; appearance: none; background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%238f9bad' stroke-width='1.5'%3E%3Cpath d='m3 4 3 3 3-3'/%3E%3C/svg%3E") no-repeat right 10px center; }
+.diploma-view-actions a { padding: 8px 0 8px 8px; color: var(--male); font-size: .875rem; text-underline-offset: 3px; }
+.diploma-workspace-body { flex: 1; display: grid; min-height: 0; overflow: hidden; }
+.is-editing .diploma-workspace-body { grid-template-columns: 340px minmax(0, 1fr); }
+.diploma-editor { padding: 20px; border-right: 1px solid var(--line); overflow-y: auto; }
+.diploma-editor fieldset { min-width: 0; padding: 0; margin: 0; border: 0; }
+.diploma-editor h3 { margin: 0 0 15px; font-size: .9375rem; }
+.diploma-editor label { display: grid; gap: 7px; margin: 12px 0; color: var(--muted); font-size: .875rem; }
+.diploma-editor-divider { margin: 24px 0; border-top: 1px solid var(--line); }
+.diploma-editor-help { margin: 14px 0; color: var(--muted); font-size: .8125rem; line-height: 1.7; }
+.diploma-workspace-footer { flex: 0 0 auto; display: flex; justify-content: flex-end; gap: 10px; padding: 16px 24px; border-top: 1px solid var(--line); }
+.diploma-workspace #diploma-save:not(:disabled) { background: var(--male); border-color: var(--male); color: var(--bg); font-weight: 800; }
+.diploma-viewer { min-width: 0; min-height: 0; display: flex; flex-direction: column; padding: 16px 20px 20px; background: var(--bg); }
+.diploma-preview-caption { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 12px; color: var(--muted); font-size: .8125rem; }
+#diploma-preview-state { padding: 3px 8px; border: 1px solid var(--line); border-radius: 5px; }
+#diploma-preview-state[data-stale=true] { border-color: var(--male); color: var(--male); }
+.diploma-preview-stage { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; color: var(--muted); text-align: center; }
+.diploma-preview-stage img { display: block; width: auto; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; margin-inline: auto; box-shadow: 0 6px 24px #0003; }
+.diploma-preview-stage.is-zoomed img { width: 1100px; height: auto; max-width: none; max-height: none; margin-inline: 0; }
+.diploma-preview-stage > button { display: block; margin: 20px auto; }
+.diploma-workspace-status { flex: 0 0 auto; margin: 0; padding: 14px 24px; border-top: 1px solid var(--line); color: var(--muted); font-size: .875rem; overflow-wrap: anywhere; }
+.diploma-workspace-status:empty { display: none; }
+.diploma-workspace-status[data-error=true] { color: var(--female); }
+@media (max-width: 780px) {
+  .diploma-workspace, .diploma-workspace.is-editing { width: calc(100% - 20px); height: calc(100dvh - 24px); max-height: calc(100dvh - 24px); border-radius: 14px; }
+  .diploma-workspace-heading { padding: 18px 16px; }
+  .diploma-workspace-toolbar { padding: 12px 16px; }
+  .diploma-page-navigation { max-width: none; }
+  .diploma-view-actions { flex-wrap: wrap; }
+  .is-editing .diploma-workspace-body { display: block; overflow-y: auto; }
+  .diploma-editor { border-right: 0; border-bottom: 1px solid var(--line); padding: 16px; overflow: visible; }
+  .diploma-viewer { padding: 16px; }
+  .is-editing .diploma-viewer { height: 62dvh; }
+  .diploma-workspace-footer { display: grid; grid-template-columns: minmax(0, 1fr); justify-content: stretch; gap: 8px; padding: 12px 16px; }
+  .diploma-workspace-footer button { width: 100%; }
+  .diploma-workspace-status { padding: 14px 16px; }
+}
+@media print { .diploma-workspace { display: none !important; } }

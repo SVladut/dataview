@@ -1,0 +1,31 @@
+.awards-main { max-width: 930px; padding-block: 48px; }
+.awards-header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; }
+.awards-header p { margin: 12px 0 0; color: var(--muted); }
+.awards-header .theme-toggle { width: auto; min-height: 44px; flex: 0 0 auto; padding: 8px 14px; }
+.awards-header button:disabled { opacity: .5; cursor: default; }
+.awards-status { margin: 28px 0 12px; color: var(--muted); font-size: .875rem; }
+.awards-status[data-error=true] { color: var(--female); }
+.awards-panel { overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); box-shadow: 0 8px 26px var(--shadow); }
+.awards-table { width: 100%; min-width: 0; margin: 0; border-collapse: collapse; }
+.awards-table th, .awards-table td { padding: 18px 22px; border-bottom: 1px solid var(--line); vertical-align: middle; text-align: left; }
+.awards-table thead th { background: var(--surface-2); color: var(--muted); font-size: .875rem; }
+.awards-table thead th span { display: inline-block; margin-inline-start: 4px; padding: 1px 6px; border-radius: 5px; background: var(--male-badge); color: var(--male); white-space: nowrap; }
+.awards-table tbody th { width: 32%; white-space: nowrap; }
+.awards-table td { font: 700 2rem/1 'Barlow Condensed', sans-serif; font-variant-numeric: tabular-nums; }
+.awards-table [data-recommended] { background: var(--male-wash); color: var(--male); }
+.awards-table [data-award=diplomas] { background: var(--surface-2); }
+.award-swatch { display: inline-block; width: .75rem; height: .75rem; margin-inline-end: .6rem; border: 1px solid currentColor; border-radius: 50%; background: currentColor; }
+[data-award=gold] .award-swatch { color: #ce9c42; }
+[data-award=silver] .award-swatch { color: #8e9eb6; }
+[data-award=bronze] .award-swatch { color: #b17251; }
+[data-award=diplomas] .award-swatch { color: var(--male); border-radius: 2px; background: transparent; }
+.awards-note { margin: 0; padding: 16px 22px; color: var(--muted); font-size: .875rem; }
+@media (max-width: 550px) {
+  .awards-main { padding-block: 28px; }
+  .awards-table th, .awards-table td { padding: 14px 9px; }
+  .awards-table thead th { font-size: .8125rem; overflow-wrap: anywhere; }
+  .awards-table thead th span { margin-inline-start: 0; }
+  .awards-table tbody th { font-size: .875rem; }
+  .award-swatch { width: .55rem; height: .55rem; margin-inline-end: .35rem; }
+  .awards-note { padding: 13px; font-size: .8125rem; }
+}

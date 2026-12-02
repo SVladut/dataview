@@ -20,6 +20,10 @@ Pe calculatorul configurat pentru printare, apasă **Printare diplome** în meni
 
 Fila standard permite consultarea listei și descărcarea PDF-urilor. Fereastra de printare pornește Microsoft Edge cu un profil dedicat și cu `--kiosk-printing`. Scurtătura **VictoryCup – Printare** și asocierea Windows `victorycup-print:` deschid `/printare.html?mod=automat` cu `--app`. Configurarea se face o dată pe fiecare calculator de printare.
 
+În listă, **Previzualizează** deschide PDF-ul salvat direct în pagină, cu navigare între diplome și mărire, fără descărcare. **Refă diploma** încarcă numele, clubul și locul fiecărui sportiv, plus categoria și data. **Previzualizează modificările** arată corecțiile fără salvare; **Salvează și pune în coadă** regenerează PDF-ul și îl pregătește pentru imprimare. Aceleași acțiuni sunt disponibile în panoul **Diplome PDF**. Corecțiile nu schimbă scorurile sau clasamentul competiției.
+
+Versiunea anterioară și starea ei de imprimare se păstrează în `victorycup_diploma_edits`. Editorul verifică revizia pentru a nu suprascrie corecțiile altui operator. Înainte de refacerea unui exemplar aflat la imprimantă, confirmă starea lui în listă. În fereastra dedicată, editarea oprește preluarea automată; o poți reporni după salvare.
+
 ### Agentul Java opțional
 
 Construiește JAR-ul cu `mvnw.cmd package` din folderul proiectului Spring Boot. Copiază JAR-ul din `target` pe calculatorul cu imprimanta instalată. Folosește Java 17 sau mai nou și rulează în PowerShell:

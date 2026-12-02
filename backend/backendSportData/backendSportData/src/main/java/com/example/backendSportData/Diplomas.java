@@ -12,19 +12,28 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.Locale;
+import java.io.IOException;
 
 @Service
 class Diplomas {
     record Claim(UUID id, UUID token, String categoryId) {}
     record File(String categoryId, byte[] content) {}
     record Entry(UUID id, String categoryId, String categoryName, LocalDateTime resultAt, boolean active,
-                 boolean printed, String status, LocalDateTime printedAt, String printError) {}
+                 boolean printed, String status, LocalDateTime printedAt, String printError, long revision) {}
+    record Draft(String categoryName, LocalDate date, List<Standings.DiplomaPage> pages) {}
+    record Edit(long revision, Draft document) {}
+    private record Saved(String categoryId, String key, LocalDateTime resultAt, boolean active,
+                         String status, long revision, String document) {}
+    private static final ZoneId BUCHAREST = ZoneId.of("Europe/Bucharest");
 
     private final JdbcClient jdbc;
     private final DiplomaPdf pdf;
@@ -54,10 +63,11 @@ class Diplomas {
         if (reactivated != 0) return;
         Instant date = result.date() == null ? Instant.now() : result.date();
         jdbc.sql("""
-            insert into victorycup_diplomas (id, category_id, category_name, podium_key, result_at, pdf)
-            values (:id, :category, :name, :key, :date, :pdf)
+            insert into victorycup_diplomas (id, category_id, category_name, podium_key, result_at, pdf, editable_document)
+            values (:id, :category, :name, :key, :date, :pdf, :document)
             """).params(Map.of("id", UUID.randomUUID().toString(), "category", category, "name", result.categoryName(),
-                "key", key, "date", LocalDateTime.ofInstant(date, ZoneOffset.UTC), "pdf", pdf.generate(category, result, date))).update();
+                "key", key, "date", LocalDateTime.ofInstant(date, ZoneOffset.UTC), "pdf", pdf.generate(category, result, date),
+                "document", json.writeValueAsString(new Draft(result.categoryName(), LocalDate.ofInstant(date, BUCHAREST), result.pages())))).update();
     }
 
     private void supersede(String category) {
@@ -88,7 +98,7 @@ class Diplomas {
     List<Entry> list(boolean history) {
         return jdbc.sql("""
             select id, category_id, category_name, result_at, active, printed, status, printed_at,
-                   case when status = 'printing' and lease_until < now()
+                   revision, case when status = 'printing' and lease_until < now()
                         then 'Confirmarea a expirat. Verifică imprimanta înainte de a relua.'
                         else print_error end print_error
             from victorycup_diplomas where :history or active or status in ('review', 'printing') order by created_at desc
@@ -99,6 +109,116 @@ class Diplomas {
         return jdbc.sql("select category_id, pdf from victorycup_diplomas where id = :id").param("id", id.toString())
             .query((rs, row) -> new File(rs.getString("category_id"), rs.getBytes("pdf"))).optional()
             .orElseThrow(() -> error(HttpStatus.NOT_FOUND, "Diploma nu există."));
+    }
+
+    List<byte[]> preview(UUID id) throws IOException {
+        return DiplomaPdf.renderPages(download(id).content(), 110);
+    }
+
+    Edit editor(UUID id) {
+        var saved = saved(id, false);
+        requireActive(saved);
+        return new Edit(saved.revision(), draft(saved));
+    }
+
+    List<byte[]> previewDraft(UUID id, Edit edit) throws IOException {
+        var saved = saved(id, false);
+        checkEdit(saved, edit);
+        var draft = validate(edit.document());
+        return DiplomaPdf.renderPages(generateDraft(saved.categoryId(), draft), 110);
+    }
+
+    @Transactional
+    Edit rebuild(UUID id, Edit edit) {
+        String category = saved(id, false).categoryId();
+        // Use the same lock order as category result updates, before touching the print queue.
+        jdbc.sql("select category_id from victorycup_category_state where category_id = :category for update")
+            .param("category", category).query(String.class).single();
+        var saved = saved(id, true);
+        checkEdit(saved, edit);
+        if (saved.status().equals("printing") || saved.status().equals("review")) {
+            throw error(HttpStatus.CONFLICT, "Confirmă mai întâi imprimarea exemplarului existent, apoi redeschide editorul.");
+        }
+        var draft = validate(edit.document());
+        byte[] content = generateDraft(category, draft);
+        jdbc.sql("""
+            insert into victorycup_diploma_edits
+              (diploma_id, revision, document, pdf, category_name, result_at, printed, status, printed_at)
+            select id, revision, :document, pdf, category_name, result_at, printed, status, printed_at
+            from victorycup_diplomas where id = :id
+            """).param("id", id.toString()).param("document", json.writeValueAsString(draft(saved))).update();
+        jdbc.sql("""
+            update victorycup_diplomas set revision = revision + 1, category_name = :name,
+              result_at = :date, pdf = :pdf, editable_document = :document,
+              status = 'pending', printed = false, printed_at = null, print_error = null,
+              claim_token = null, lease_until = null
+            where id = :id
+            """).param("id", id.toString()).param("name", draft.categoryName())
+            .param("date", LocalDateTime.ofInstant(draft.date().atStartOfDay(BUCHAREST).toInstant(), ZoneOffset.UTC))
+            .param("pdf", content).param("document", json.writeValueAsString(draft)).update();
+        return new Edit(saved.revision() + 1, draft);
+    }
+
+    private Saved saved(UUID id, boolean lock) {
+        return jdbc.sql("""
+            select category_id, podium_key, result_at, active, status, revision, editable_document
+            from victorycup_diplomas where id = :id
+            """ + (lock ? " for update" : "")).param("id", id.toString())
+            .query((rs, row) -> new Saved(rs.getString("category_id"), rs.getString("podium_key"),
+                rs.getObject("result_at", LocalDateTime.class), rs.getBoolean("active"),
+                rs.getString("status"), rs.getLong("revision"), rs.getString("editable_document"))).optional()
+            .orElseThrow(() -> error(HttpStatus.NOT_FOUND, "Diploma nu există."));
+    }
+
+    private Draft draft(Saved saved) {
+        if (saved.document() != null) return json.readValue(saved.document(), Draft.class);
+        // Existing PDFs predate editable snapshots. Recover only the matching official result.
+        var state = jdbc.sql("select document from victorycup_category_state where category_id = :category")
+            .param("category", saved.categoryId()).query(String.class).single();
+        var result = Standings.from(saved.categoryId(), json.readTree(state));
+        if (result == null || !signature(saved.categoryId(), result).equals(saved.key())) {
+            throw error(HttpStatus.CONFLICT, "Datele inițiale ale diplomei nu mai corespund rezultatului categoriei. Reîncarcă lista.");
+        }
+        return new Draft(result.categoryName(), LocalDate.ofInstant(saved.resultAt().toInstant(ZoneOffset.UTC), BUCHAREST), result.pages());
+    }
+
+    private byte[] generateDraft(String category, Draft draft) {
+        Instant date = draft.date().atStartOfDay(BUCHAREST).toInstant();
+        return pdf.generate(category, new Standings.Result(draft.categoryName(), date, draft.pages()), date);
+    }
+
+    static Draft validate(Draft draft) {
+        if (draft == null || draft.date() == null || draft.date().getYear() < 1900 || draft.date().getYear() > 2100
+            || draft.pages() == null || draft.pages().isEmpty() || draft.pages().size() > 40) {
+            throw error(HttpStatus.BAD_REQUEST, "Completează data și cel puțin o diplomă (maximum 40).");
+        }
+        String category = text(draft.categoryName(), "categoria");
+        var pages = draft.pages().stream().map(page -> {
+            if (page == null || page.place() < 1 || page.place() > 3) {
+                throw error(HttpStatus.BAD_REQUEST, "Locul trebuie să fie 1, 2 sau 3.");
+            }
+            return new Standings.DiplomaPage(text(page.name(), "numele sportivului").toUpperCase(Locale.forLanguageTag("ro-RO")),
+                text(page.club(), "clubul"), page.place());
+        }).toList();
+        return new Draft(category, draft.date(), pages);
+    }
+
+    private static String text(String value, String field) {
+        if (value == null || value.isBlank() || value.length() > 240 || value.codePoints().anyMatch(Character::isISOControl)) {
+            throw error(HttpStatus.BAD_REQUEST, "Completează " + field + " (maximum 240 de caractere).");
+        }
+        return value.trim();
+    }
+
+    private static void requireActive(Saved saved) {
+        if (!saved.active()) throw error(HttpStatus.CONFLICT, "Această versiune a fost înlocuită. Deschide diploma activă din listă.");
+    }
+
+    private static void checkEdit(Saved saved, Edit edit) {
+        requireActive(saved);
+        if (edit == null || saved.revision() != edit.revision()) {
+            throw error(HttpStatus.CONFLICT, "Diploma a fost modificată între timp. Redeschide editorul pentru datele actuale.");
+        }
     }
 
     @Transactional

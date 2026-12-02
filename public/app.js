@@ -1,5 +1,5 @@
 import { athleteDisplayName, buildCompetition, categoriesWithGroups, categoryTabCounts, filterCategories, searchKey, sortCategories } from './model.js?v=20';
-import './bottom-menu.js?v=4';
+import './bottom-menu.js?v=5';
 import { groupTeams } from './team-names.js?v=1';
 import { readCatalog } from './competition-api.js?v=7';
 import { tatamiUrl } from './display.js?v=1';

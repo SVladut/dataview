@@ -5,7 +5,7 @@ import { podiumPlaces } from './bracket-model.js?v=20';
 import { currentScore, updateMatch, channelName, notifyMatch, readDraw, upcomingMatch, prepareMatch } from './score-session.js?v=22';
 import { setupCourseScore } from './course-score.js?v=5';
 import { createPodium } from './podium.js?v=4';
-import { setupDiplomaControls } from './diploma-controls.js?v=3';
+import { setupDiplomaControls } from './diploma-controls.js?v=4';
 import { categoryStorage, changeCategory, readDisplayView, selectDisplay, serverNow, syncCategory } from './competition-api.js?v=5';
 import { displayUrl, matchSelection, openDisplayWindow, tatami, tatamiUrl, trackDisplayWindow } from './display.js?v=1';
 

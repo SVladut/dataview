@@ -1,3 +1,5 @@
+import { createDiplomaWorkspace, diplomaActions } from './diploma-workspace.js?v=1';
+
 const $ = id => document.getElementById(id);
 const printStation = new URLSearchParams(location.search).get('mod') === 'automat'
   && matchMedia('(display-mode: standalone)').matches;
@@ -15,6 +17,15 @@ let refreshing = false;
 let printing = false;
 let lastList;
 let listUnavailable = false;
+const diplomas = createDiplomaWorkspace({
+  request: (file, action, options) => request('files/' + encodeURIComponent(file.id) + '/' + action, options),
+  onSave: refresh,
+  onEdit: () => {
+    if (!automatic) return;
+    setAutomatic(false);
+    $('status').textContent = 'Preluarea automată a fost oprită pentru editarea diplomelor. O poți reporni după salvare.';
+  },
+});
 
 function setAutomatic(on) {
   automatic = on;
@@ -23,6 +34,7 @@ function setAutomatic(on) {
 }
 
 function lockDesk() {
+  diplomas.close(true);
   authenticated = false;
   setAutomatic(false);
   lastList = undefined;
@@ -31,20 +43,23 @@ function lockDesk() {
   $('login').hidden = false;
 }
 
-async function request(path, { method = 'GET', body, token } = {}) {
+async function request(path, { method = 'GET', body, token, signal } = {}) {
   const headers = { 'X-Print-Desk': '1' };
   if (body) headers['Content-Type'] = 'application/json';
   if (token) headers['X-Print-Claim'] = token;
   const response = await fetch('./api/print-desk/' + path, {
-    method, headers, body: body && JSON.stringify(body), cache: 'no-store',
+    method, headers, body: body && JSON.stringify(body), cache: 'no-store', signal,
   });
   if (response.status === 401) {
     lockDesk();
     throw new Error(path === 'login' ? 'Cod de acces incorect.' : 'Introdu codul de acces pentru printare.');
   }
-  if (!response.ok) throw new Error(response.status === 409
-    ? 'Starea diplomei s-a schimbat. Verifică lista actualizată.'
-    : 'Cererea nu a reușit. Verifică legătura cu serverul.');
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({}));
+    throw new Error(error.detail || error.message || (response.status === 409
+      ? 'Starea diplomei s-a schimbat. Verifică lista actualizată.'
+      : 'Cererea nu a reușit. Verifică legătura cu serverul.'));
+  }
   return response.status === 204 ? null : response.json();
 }
 
@@ -63,10 +78,7 @@ function render(files) {
     name.textContent = file.categoryName;
     const state = document.createElement('small');
     state.textContent = [labels[file.status], !file.active && file.status !== 'superseded' ? 'versiune anterioară' : ''].filter(Boolean).join(' · ');
-    const link = document.createElement('a');
-    link.href = './api/print-desk/files/' + encodeURIComponent(file.id) + '/pdf';
-    link.textContent = 'Descarcă PDF';
-    row.append(name, state, link);
+    row.append(name, state, diplomaActions(file, diplomas, './api/print-desk/files/' + encodeURIComponent(file.id) + '/pdf'));
     if (file.printError) {
       state.title = file.printError;
       for (const printed of [true, false]) {

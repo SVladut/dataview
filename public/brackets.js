@@ -1,4 +1,4 @@
-import './bottom-menu.js?v=4';
+import './bottom-menu.js?v=5';
 import { getCategoryFullName } from './category-names.js?v=10';
 import { categoryFacets, searchKey } from './model.js?v=16';
 import { readBrackets, readCatalog } from './competition-api.js?v=5';

@@ -1,4 +1,5 @@
 import { operatorRequest } from './competition-api.js?v=2';
+import { createDiplomaWorkspace, diplomaActions } from './diploma-workspace.js?v=1';
 
 const printLabels = { pending: 'În așteptare', claimed: 'Rezervat', printing: 'Trimitere la imprimantă',
   printed: 'Trimis la imprimantă', review: 'De verificat', superseded: 'Înlocuit' };
@@ -10,6 +11,12 @@ export function setupDiplomaControls() {
   let loaded = false;
   let busy = false;
   let previous;
+  const diplomas = createDiplomaWorkspace({
+    request: async (file, action, { body, ...options } = {}) => (await operatorRequest(`operator/diplomas/${encodeURIComponent(file.id)}/${action}`, {
+      ...options, ...(body && { body: JSON.stringify(body) }),
+    })).json(),
+    onSave: render,
+  });
 
   async function render() {
     if (busy) return;
@@ -25,10 +32,7 @@ export function setupDiplomaControls() {
         const row = document.createElement('li');
         const text = document.createElement('span');
         text.textContent = `${file.categoryName} · ${printLabels[file.status]}`;
-        const download = document.createElement('a');
-        download.textContent = 'Descarcă PDF';
-        download.href = new URL(`./api/operator/diplomas/${file.id}/pdf`, location.href);
-        row.append(text, download);
+        row.append(text, diplomaActions(file, diplomas, new URL(`./api/operator/diplomas/${encodeURIComponent(file.id)}/pdf`, location.href)));
         if (file.printError) {
           const note = document.createElement('p');
           note.textContent = file.printError;

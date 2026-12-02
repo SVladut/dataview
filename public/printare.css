@@ -13,6 +13,7 @@
 #files { list-style: none; padding: 0; display: grid; gap: 8px; }
 #files li { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; }
 #files strong { flex: 1 1 230px; }
+#files .diploma-file-actions { flex: 1 1 100%; padding-top: 12px; border-top: 1px solid var(--line); }
 #files small { color: var(--muted); }
 #files [data-printed=true] small { color: var(--male); }
 #paper { display: none; }

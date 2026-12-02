@@ -48,7 +48,7 @@ jobs:
           }
           base.pathname = base.pathname.replace(/\/?$/, '/');
           mkdirSync('pages-dist', { recursive: true });
-          for (const page of ['index.html', 'statistici.html', 'bracket.html', 'traseu.html', 'score.html', 'printare.html', 'live.html', 'brackets.html']) {
+          for (const page of ['index.html', 'statistici.html', 'bracket.html', 'traseu.html', 'score.html', 'printare.html', 'live.html', 'brackets.html', 'necesar.html']) {
             const target = new URL(page === 'index.html' ? './' : page, base).href;
             const escaped = target.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
             writeFileSync(`pages-dist/${page}`, `<!doctype html>

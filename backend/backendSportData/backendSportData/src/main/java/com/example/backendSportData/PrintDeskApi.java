@@ -1,17 +1,12 @@
 package com.example.backendSportData;
 
 import jakarta.servlet.http.HttpServletRequest;
-import org.apache.pdfbox.Loader;
-import org.apache.pdfbox.rendering.PDFRenderer;
 import org.springframework.http.CacheControl;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import javax.imageio.ImageIO;
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -44,6 +39,31 @@ class PrintDeskApi {
         return CompetitionApi.pdf(diplomas.download(id));
     }
 
+    @GetMapping("/files/{id}/preview")
+    ResponseEntity<List<byte[]>> preview(@PathVariable UUID id, HttpServletRequest request) throws IOException {
+        access.printDesk(request);
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(diplomas.preview(id));
+    }
+
+    @GetMapping("/files/{id}/editor")
+    ResponseEntity<Diplomas.Edit> editor(@PathVariable UUID id, HttpServletRequest request) {
+        access.printDesk(request);
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(diplomas.editor(id));
+    }
+
+    @PostMapping(value = "/files/{id}/preview", consumes = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<List<byte[]>> previewDraft(@PathVariable UUID id, @RequestBody Diplomas.Edit edit,
+                                             HttpServletRequest request) throws IOException {
+        access.printDesk(request);
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(diplomas.previewDraft(id, edit));
+    }
+
+    @PostMapping(value = "/files/{id}/rebuild", consumes = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<Diplomas.Edit> rebuild(@PathVariable UUID id, @RequestBody Diplomas.Edit edit, HttpServletRequest request) {
+        access.printDesk(request);
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(diplomas.rebuild(id, edit));
+    }
+
     @PostMapping(value = "/claim", headers = "X-Print-Desk=1")
     ResponseEntity<Diplomas.Claim> claim(HttpServletRequest request) {
         access.printDesk(request);
@@ -57,18 +77,7 @@ class PrintDeskApi {
                                        HttpServletRequest request) throws IOException {
         access.printDesk(request);
         var file = diplomas.downloadClaim(id, token);
-        List<byte[]> pages = new ArrayList<>();
-        try (var document = Loader.loadPDF(file.content())) {
-            var renderer = new PDFRenderer(document);
-            for (int i = 0; i < document.getNumberOfPages(); i++) {
-                var image = renderer.renderImageWithDPI(i, 180);
-                var output = new ByteArrayOutputStream();
-                ImageIO.write(image, "png", output);
-                image.flush();
-                pages.add(output.toByteArray());
-            }
-        }
-        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(pages);
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(DiplomaPdf.renderPages(file.content(), 180));
     }
 
     @PostMapping("/{id}/begin")

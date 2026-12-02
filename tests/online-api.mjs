@@ -215,6 +215,38 @@ try {
   await expect(await api(`print-desk/files/${job.id}/resolve`, { ...options, method: 'POST', body: { printed: true } }), 204);
   assert.equal((await deskFile()).printed, true);
 
+  // Preview is read-only; corrections create a new revision without changing the official results.
+  const editorRoute = `print-desk/files/${job.id}`;
+  await expect(await api(editorRoute + '/editor'), 401);
+  const originalDiploma = await (await expect(await api(editorRoute + '/editor', { cookie: deskCookie }), 200)).json();
+  const preview = await (await expect(await api(editorRoute + '/preview', { cookie: deskCookie }), 200)).json();
+  assert.equal(preview.length, 4);
+  assert.equal((await deskFile()).printed, true);
+  const editedDiploma = structuredClone(originalDiploma);
+  editedDiploma.document.pages[0].name = 'Nume corectat';
+  editedDiploma.document.pages[0].place = 2;
+  const unsaved = await (await expect(await api(editorRoute + '/preview', {
+    method: 'POST', cookie: deskCookie, body: editedDiploma,
+  }), 200)).json();
+  assert.equal(unsaved.length, 4);
+  assert.equal((await deskFile()).revision, originalDiploma.revision);
+  assert.equal((await deskFile()).printed, true);
+  const officialCourse = await (await api(`categories/${course.id}/state`)).json();
+  const rebuilt = await (await expect(await api(editorRoute + '/rebuild', {
+    method: 'POST', cookie: deskCookie, body: editedDiploma,
+  }), 200)).json();
+  assert.equal(rebuilt.revision, originalDiploma.revision + 1);
+  assert.equal(rebuilt.document.pages[0].name, 'NUME CORECTAT');
+  assert.equal((await deskFile()).status, 'pending');
+  assert.equal((await deskFile()).printed, false);
+  await expect(await api(`operator/diplomas/${job.id}/rebuild`, { method: 'POST', cookie, body: editedDiploma }), 409);
+  const courseAfterEdit = await (await api(`categories/${course.id}/state`)).json();
+  assert.equal(courseAfterEdit.revision, officialCourse.revision);
+  assert.deepEqual(courseAfterEdit.document, officialCourse.document);
+  const reprint = await claim();
+  assert.equal(reprint.job.id, job.id);
+  await expect(await api(`print/${reprint.job.id}/complete`, reprint.options), 204);
+
   const completed = await (await expect(await api(path), 200)).json();
   const redrawPath = `categories/${teams.id}/redraw`;
   const redraw = (session, proposed, revision = completed.revision) =>
@@ -533,7 +565,7 @@ try {
   assert.equal(finalRoster.registrations.filter(entry => entry.categoryId === grouped.id).length, 2);
   await expect(await cancelSplit(grouped.id, (await readState(grouped.id)).revision, cookie), 200);
   assert.equal((await readState(grouped.id)).document.draw, undefined);
-  console.log('API online: statistici, înscrieri, trageri și subgrupe oficiale, comasare, salvări concurente, ecrane independente, timpi și diplome.');
+  console.log('API online: statistici, înscrieri, trageri și subgrupe oficiale, comasare, salvări concurente, ecrane independente, timpi, previzualizare și corectare diplome.');
 } finally {
   await expect(await api('registrations', { method: 'PUT', body: originalCatalog, cookie }), 204);
 }
