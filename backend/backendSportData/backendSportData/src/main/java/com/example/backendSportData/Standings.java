@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Locale;
 
 final class Standings {
+    static final int COURSE_PENALTY_SECONDS = 3;
     private static final Locale ROMANIAN = Locale.forLanguageTag("ro-RO");
 
     record DiplomaPage(String name, String club, int place) {}
@@ -27,7 +28,7 @@ final class Standings {
     }
 
     static long courseTime(long elapsedMs, int mistakes) {
-        return elapsedMs / 10 + mistakes * 300L;
+        return elapsedMs / 10 + mistakes * COURSE_PENALTY_SECONDS * 100L;
     }
 
     static Result from(String categoryId, JsonNode document) {

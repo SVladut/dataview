@@ -44,17 +44,46 @@ class BracketPdfTest {
     void exportsTheCourseStartListWithTatamiTimeAndSavedResults() throws Exception {
         var state = json.readTree("""
             {"course":{"categoryName":"Traseu feminin · Grupa A",
-             "athletes":[{"id":"a","name":"Ana Țară","club":"Club Brașov"}],
-             "runs":{"a":{"finished":true,"elapsedMs":10250,"mistakes":1}}}}
+             "athletes":[{"id":"a","name":"Ana Țară","club":"Club Brașov"},{"id":"b","name":"Iulia Matei"}],
+             "runs":{"a":{"finished":true,"elapsedMs":10250,"mistakes":1},
+                     "b":{"finished":false,"elapsedMs":4270,"mistakes":0}}}}
             """);
         var bytes = new BracketPdf().generate(List.of(new Categories.ExportDraw("FT3A", "FT3", state)),
             Map.of("FT3A", new CompetitionSchedule.Time('A', 34200)));
         try (var pdf = Loader.loadPDF(bytes)) {
             var text = new PDFTextStripper().getText(pdf);
             assertEquals(1, pdf.getNumberOfPages());
+            assertTrue(pdf.getPage(0).getResources().getXObjectNames().iterator().hasNext());
+            assertTrue(text.contains("FT3A") && text.contains("Traseu feminin · Grupa A"));
             assertTrue(text.contains("Tatami A · 09:30"));
-            assertTrue(text.contains("ANA ȚARĂ"));
-            assertTrue(text.contains("00:13,25"));
+            assertTrue(text.contains("Timp cronometrat") && text.contains("Greșeli") && text.contains("Timp final"));
+            assertTrue(text.contains("ANA ȚARĂ") && text.contains("Club Brașov") && text.contains("IULIA MATEI"));
+            assertTrue(text.contains("00:10,25") && text.contains("00:13,25"));
+            assertFalse(text.contains("00:04,27"));
+        }
+    }
+
+    @Test
+    void repeatsCourseSheetHeadingsAndKeepsTheStartOrderAcrossPages() throws Exception {
+        var state = json.createObjectNode();
+        var athletes = state.putObject("course").put("categoryName", "Traseu masculin").putArray("athletes");
+        for (int i = 1; i <= 15; i++) {
+            athletes.addObject().put("id", "a" + i).put("name", "Sportiv " + i);
+        }
+        var bytes = new BracketPdf().generate(List.of(new Categories.ExportDraw("MT1", null, state)),
+            Map.of("MT1", new CompetitionSchedule.Time('A', 36000)));
+        try (var pdf = Loader.loadPDF(bytes)) {
+            assertEquals(2, pdf.getNumberOfPages());
+            var stripper = new PDFTextStripper();
+            for (int page = 1; page <= 2; page++) {
+                stripper.setStartPage(page);
+                stripper.setEndPage(page);
+                var text = stripper.getText(pdf);
+                assertTrue(text.contains("MT1") && text.contains("Tatami A · 10:00") && text.contains("Traseu masculin"));
+                assertTrue(text.contains("Timp cronometrat") && text.contains("Fișa " + page + " / 2"));
+                assertEquals(page == 1, text.contains("SPORTIV 14"));
+                assertEquals(page == 2, text.contains("SPORTIV 15"));
+            }
         }
     }
 

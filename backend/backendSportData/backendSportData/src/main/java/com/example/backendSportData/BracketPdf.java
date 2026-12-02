@@ -49,7 +49,7 @@ class BracketPdf {
             for (var category : categories) {
                 var time = times.get(category.id());
                 if (category.document().path("course").isObject()) {
-                    printCourse(document, font, category, time);
+                    CoursePdfSheet.print(document, font, background, category, time);
                     continue;
                 }
                 var rounds = rounds(category);
@@ -173,49 +173,6 @@ class BracketPdf {
         }
     }
 
-    private static void printCourse(PDDocument document, PDFont font, Categories.ExportDraw category, CompetitionSchedule.Time time)
-        throws IOException {
-        var course = category.document().path("course");
-        var athletes = course.path("athletes");
-        var runs = course.path("runs");
-        int rowsPerPage = 22;
-        int pages = Math.max(1, (athletes.size() + rowsPerPage - 1) / rowsPerPage);
-        for (int index = 0; index < pages; index++) {
-            var page = new PDPage(PDRectangle.A4);
-            page.setRotation(90);
-            document.addPage(page);
-            try (var stream = new PDPageContentStream(document, page)) {
-                stream.setNonStrokingColor(new Color(0xe4e9f1));
-                stream.addRect(8, 8, 34, 825);
-                stream.fill();
-                text(stream, font, category.id() + " · " + course.path("categoryName").asText(category.id()), 29, 20, 17, 645, INK);
-                if (time != null) text(stream, font, "Tatami " + time.tatami() + " · " + time.label(), 29, 707, 15, 110, INK);
-                text(stream, font, "Listă de start · " + (index + 1) + "/" + pages, 64, 20, 15, 300, INK);
-                text(stream, font, "Nr.", 84, 20, 11, 40, MUTED);
-                text(stream, font, "Sportiv", 84, 77, 11, 200, MUTED);
-                text(stream, font, "Club", 84, 401, 11, 200, MUTED);
-                text(stream, font, "Greșeli", 84, 650, 11, 60, MUTED);
-                text(stream, font, "Timp final", 84, 737, 11, 65, MUTED);
-                int begin = index * rowsPerPage;
-                for (int row = 0; row < rowsPerPage && begin + row < athletes.size(); row++) {
-                    float x = 104 + row * 21;
-                    var athlete = athletes.get(begin + row);
-                    var run = runs.path(athlete.path("id").asText());
-                    text(stream, font, Integer.toString(begin + row + 1), x, 20, 11, 45, INK);
-                    text(stream, font, athlete.path("name").asText().toUpperCase(ROMANIAN), x, 77, 12, 309, INK);
-                    text(stream, font, athlete.path("club").asText(""), x, 401, 11, 230, MUTED);
-                    if (run.path("finished").asBoolean()) {
-                        int mistakes = run.path("mistakes").asInt();
-                        long total = Standings.courseTime(run.path("elapsedMs").asLong(), mistakes);
-                        String score = String.format(Locale.ROOT, "%02d:%02d,%02d", total / 6000, total / 100 % 60, total % 100);
-                        text(stream, font, Integer.toString(mistakes), x, 650, 11, 60, MUTED);
-                        text(stream, font, score, x, 737, 11, 65, INK);
-                    }
-                }
-            }
-        }
-    }
-
     private static void side(PDPageContentStream stream, PDFont font, Side side, int column, int index,
                              JsonNode points, String key) throws IOException {
         var entrant = side.entrant();
@@ -245,7 +202,7 @@ class BracketPdf {
         return true;
     }
 
-    private static void text(PDPageContentStream stream, PDFont font, String value, float x, float y, float size,
+    static void text(PDPageContentStream stream, PDFont font, String value, float x, float y, float size,
                              float maxWidth, Color color) throws IOException {
         if (value.isBlank()) return;
         var safe = new StringBuilder();
