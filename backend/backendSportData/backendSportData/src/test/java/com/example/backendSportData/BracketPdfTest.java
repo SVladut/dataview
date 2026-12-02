@@ -38,21 +38,62 @@ class BracketPdfTest {
     }
 
     @Test
+    void showsTheAthleteWithAByeDirectlyInTheNextMatch() throws Exception {
+        var state = json.readTree("""
+            {"draw":{"categoryName":"Kata Feminin","state":{
+              "slots":[{"id":"a","name":"Ana Țară","club":"Club Brașov"},null,
+                       {"id":"b","name":"Ioana Șerban"},{"id":"c","name":"Mara Pop"}],
+              "winners":{}
+            }}}
+            """);
+        var bytes = new BracketPdf().generate(List.of(new Categories.ExportDraw("FKAT3", null, state)));
+        try (var pdf = Loader.loadPDF(bytes)) {
+            var text = new PDFTextStripper().getText(pdf);
+            assertFalse(text.contains("Tur liber"));
+            assertEquals(1, text.lines().filter(line -> line.strip().equals("ANA ȚARĂ")).count());
+            assertEquals(1, text.lines().filter(line -> line.strip().equals("Club Brașov")).count());
+            assertTrue(text.contains("IOANA ȘERBAN") && text.contains("MARA POP"));
+            assertTrue(text.indexOf("ANA ȚARĂ") > text.indexOf("MARA POP"), "The bye advances to the final column");
+        }
+    }
+
+    @Test
+    void retainsASoleParticipantAtTheEndOfAnAutomaticDraw() throws Exception {
+        var state = json.readTree("""
+            {"draw":{"categoryName":"Kata Feminin","state":{
+              "slots":[null,{"id":"a","name":"Ana Țară"},null,null],"winners":{}
+            }}}
+            """);
+        var bytes = new BracketPdf().generate(List.of(new Categories.ExportDraw("FKAT3", null, state)));
+        try (var pdf = Loader.loadPDF(bytes)) {
+            var text = new PDFTextStripper().getText(pdf);
+            assertEquals(1, text.lines().filter(line -> line.strip().equals("ANA ȚARĂ")).count());
+            assertFalse(text.contains("Tur liber"));
+            assertTrue(text.contains("Un singur participant"));
+        }
+    }
+
+    @Test
     void splitsLargeDrawsIntoReadableSheetsWithoutLosingEntrants() throws Exception {
         var document = json.createObjectNode();
         var draw = document.putObject("draw").put("categoryName", "Kumite Seniori");
         var state = draw.putObject("state");
         var slots = state.putArray("slots");
-        for (int i = 1; i <= 32; i++) slots.addObject().put("id", "a" + i).put("name", "Sportiv " + i);
+        for (int i = 1; i <= 32; i++) {
+            if (i == 2) slots.addNull();
+            else slots.addObject().put("id", "a" + i).put("name", "Sportiv " + i);
+        }
         state.putObject("winners");
         var bytes = new BracketPdf().generate(List.of(new Categories.ExportDraw("MKU21", null, document)));
         try (var pdf = Loader.loadPDF(bytes)) {
             assertEquals(3, pdf.getNumberOfPages());
             var text = new PDFTextStripper().getText(pdf);
             var lines = text.lines().map(String::strip).toList();
-            for (int i = 1; i <= 32; i++) {
+            assertEquals(1, lines.stream().filter("SPORTIV 1"::equals).count());
+            for (int i = 3; i <= 32; i++) {
                 assertTrue(lines.contains("SPORTIV " + i), "Participant " + i);
             }
+            assertFalse(text.contains("Tur liber"));
             assertTrue(text.contains("Planșa 1/3"));
             assertTrue(text.contains("Planșa 3/3"));
         }

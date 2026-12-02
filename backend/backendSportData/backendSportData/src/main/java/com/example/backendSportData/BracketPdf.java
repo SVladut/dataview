@@ -31,7 +31,7 @@ class BracketPdf {
     private static final Locale ROMANIAN = Locale.forLanguageTag("ro-RO");
 
     private record Side(JsonNode entrant, boolean resolved) {}
-    private record Match(Side red, Side blue, JsonNode winner, JsonNode points) {}
+    private record Match(Side red, Side blue, JsonNode winner, JsonNode points, boolean automatic) {}
     private record Sheet(List<List<Match>> columns, int firstMatch, int firstRound) {}
 
     byte[] generate(List<Categories.ExportDraw> categories) throws IOException {
@@ -85,7 +85,7 @@ class BracketPdf {
                     else if (winnerId.equals(blue.entrant().path("id").asText())) winner = blue.entrant();
                     points = matchPoints(category, draw, id, red.entrant(), blue.entrant(), winner);
                 }
-                matches.add(new Match(red, blue, winner, points));
+                matches.add(new Match(red, blue, winner, points, bye));
                 next.add(new Side(winner, bye || winner != null));
             }
             rounds.add(matches);
@@ -147,27 +147,29 @@ class BracketPdf {
             var matches = sheet.columns().get(index);
             for (int matchIndex = 0; matchIndex < matches.size(); matchIndex++) {
                 var match = matches.get(matchIndex);
+                if (match.automatic()) continue;
                 int slotIndex = matchIndex * 2;
                 side(stream, font, match.red(), column, slotIndex, match.points(), "red");
                 side(stream, font, match.blue(), column, slotIndex + 1, match.points(), "blue");
             }
         }
         var last = sheet.columns().get(sheet.columns().size() - 1).get(0);
-        if (last.winner() != null) {
+        if (last.winner() != null && (finalRound || !last.automatic())) {
             text(stream, font, last.winner().path("name").asText().toUpperCase(ROMANIAN), 306, 559, 11, 117, INK);
-            text(stream, font, finalRound ? "Câștigător" : "Avansează în rundele următoare", 320, 559, 8, 118, MUTED);
+            String label = last.automatic() ? "Un singur participant" : finalRound ? "Câștigător" : "Avansează în rundele următoare";
+            text(stream, font, label, 320, 559, 8, 118, MUTED);
         }
     }
 
     private static void side(PDPageContentStream stream, PDFont font, Side side, int column, int index,
                              JsonNode points, String key) throws IOException {
         var entrant = side.entrant();
-        if (entrant == null && !side.resolved()) return;
+        if (entrant == null) return;
         float x = FIRST_SLOT[column] + index * SLOT_GAP[column];
         float y = SLOT_START[column];
-        String name = entrant == null ? "Tur liber" : entrant.path("name").asText().toUpperCase(ROMANIAN);
+        String name = entrant.path("name").asText().toUpperCase(ROMANIAN);
         text(stream, font, name, x, y, 11, points == null ? 116 : 95, INK);
-        if (entrant != null) text(stream, font, entrant.path("club").asText(""), x + 12, y, 8, 114, MUTED);
+        text(stream, font, entrant.path("club").asText(""), x + 12, y, 8, 114, MUTED);
         if (points != null) text(stream, font, points.path(key).asText(), x, y + 100, 11, 19, INK);
     }
 
