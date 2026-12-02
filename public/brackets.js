@@ -20,6 +20,19 @@ const fields = {
 };
 const keys = { category: 'categorie', athlete: 'sportiv', club: 'club', age: 'varsta', sex: 'sex' };
 const params = new URLSearchParams(location.search);
+const publicView = params.get('view') === 'public';
+const share = document.querySelector('#brackets-share');
+const exportButton = document.querySelector('#brackets-export');
+const exportHint = document.querySelector('#brackets-export-hint');
+if (publicView) {
+  exportButton.hidden = exportHint.hidden = false;
+  exportHint.textContent = 'Se încarcă tragerile pentru export…';
+} else {
+  share.hidden = false;
+  const menu = document.createElement('competition-menu');
+  menu.setAttribute('page', 'brackets');
+  document.body.append(menu);
+}
 let linked = params.get('tablou') || '';
 let opened = params.get('deschis') || null;
 let openShared = Boolean(linked && !params.has('deschis'));
@@ -28,6 +41,8 @@ let fingerprint;
 let loading = false;
 let loadFailed = false;
 let detail;
+let exportIds = [];
+let exporting = false;
 
 for (const key of ['category', 'athlete', 'sex']) fields[key].value = params.get(keys[key]) ?? '';
 if (linked) fields.category.value = linked;
@@ -185,6 +200,10 @@ function render() {
   detail = undefined;
   list.replaceChildren(...filtered.map(category => categoryRow(category, selectedFilters)));
   const published = filtered.filter(category => category.published).length;
+  if (publicView) {
+    exportIds = filtered.filter(category => category.published).map(category => category.id);
+    if (!exporting) updateExportButton();
+  }
   status.textContent = filtered.length
     ? `${filtered.length} ${filtered.length === 1 ? 'categorie' : 'categorii'} · ${published} ${published === 1 ? 'tragere publicată' : 'trageri publicate'}`
     : 'Nu există categorii pentru aceste filtre.';
@@ -195,6 +214,49 @@ function render() {
   }
   refreshDetail();
 }
+
+function updateExportButton() {
+  exportButton.disabled = exporting || !exportIds.length || loadFailed;
+  if (!exporting) {
+    exportHint.textContent = loadFailed ? 'Actualizează lista pentru a exporta PDF-ul.'
+      : exportIds.length ? `Exportă ${exportIds.length === 1 ? 'o tragere publicată' : `${exportIds.length} trageri publicate`} din lista filtrată.`
+        : 'Nicio tragere publicată pentru aceste filtre.';
+  }
+}
+
+exportButton.addEventListener('click', async () => {
+  if (exportButton.disabled) return;
+  exporting = true;
+  updateExportButton();
+  exportButton.textContent = 'Se generează…';
+  exportHint.textContent = 'Se pregătesc planșele PDF.';
+  try {
+    const response = await fetch('./api/brackets/pdf', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ categories: exportIds }),
+    });
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({}));
+      throw new Error(error.detail || 'PDF-ul nu a putut fi generat.');
+    }
+    const url = URL.createObjectURL(await response.blob());
+    const link = node('a');
+    link.href = url;
+    link.download = 'VictoryCup-Trageri.pdf';
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    exporting = false;
+    updateExportButton();
+    exportHint.textContent = 'PDF-ul a fost generat.';
+  } catch (error) {
+    exporting = false;
+    updateExportButton();
+    exportHint.textContent = error.message;
+  } finally { exportButton.textContent = 'Exportă PDF'; }
+});
 
 async function refresh() {
   if (loading || document.hidden) return;
@@ -218,7 +280,10 @@ async function refresh() {
   } catch {
     loadFailed = true;
     retry.hidden = false;
-    if (fingerprint === undefined) status.textContent = 'Tragerile nu pot fi citite momentan.';
+    if (fingerprint === undefined) {
+      status.textContent = 'Tragerile nu pot fi citite momentan.';
+      if (publicView && !exporting) updateExportButton();
+    }
     else render();
   } finally { loading = false; }
 }

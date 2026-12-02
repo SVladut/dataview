@@ -28,6 +28,7 @@ class Categories {
     record PublishedDraw(String categoryId, String categoryName,
                          @JsonInclude(JsonInclude.Include.NON_NULL) String parentCategoryId,
                          @JsonInclude(JsonInclude.Include.NON_NULL) JsonNode slots) {}
+    record ExportDraw(String id, String parentId, JsonNode document) {}
 
     record Snapshot(long revision, JsonNode document, long serverTime,
                     @JsonInclude(JsonInclude.Include.NON_NULL) String parentCategoryId) {
@@ -105,6 +106,18 @@ class Categories {
                 return group;
             }).list().forEach(groups::add);
         return groups;
+    }
+
+    List<ExportDraw> drawsForExport(List<String> ids) {
+        Map<String, ExportDraw> byId = new HashMap<>();
+        jdbc.sql("""
+            select category_id, parent_category_id, document
+            from victorycup_category_state
+            where category_id in (:ids) and json_type(document->'$.draw') = 'OBJECT'
+            """).param("ids", ids).query((rs, row) ->
+            new ExportDraw(rs.getString(1), rs.getString(2), json.readTree(rs.getString(3))))
+            .list().forEach(draw -> byId.put(draw.id(), draw));
+        return ids.stream().filter(byId::containsKey).map(byId::get).toList();
     }
 
     @Transactional

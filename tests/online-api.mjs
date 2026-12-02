@@ -167,6 +167,11 @@ try {
     await upload(teams.id, { draw: JSON.parse(teamsStorage.getItem(drawKey(teams.id))), scores, course: null });
   }
   const finalSelection = { category: teams.id, draw: draw.drawId, match: '1-0', epoch: scores['1-0'].epoch, podium: true };
+  const sharedPdf = await expect(await api('brackets/pdf', { method: 'POST', body: { categories: [teams.id] } }), 200);
+  assert.equal(sharedPdf.headers.get('content-type'), 'application/pdf');
+  assert.match(sharedPdf.headers.get('content-disposition'), /VictoryCup-Trageri\.pdf/);
+  assert.equal(Buffer.from(await sharedPdf.arrayBuffer()).subarray(0, 5).toString(), '%PDF-');
+  await expect(await api('brackets/pdf', { method: 'POST', body: { categories: [course.id] } }), 404);
   await expect(await api('displays/tatami-test', { method: 'PUT', cookie: otherDevice,
     body: { revision: firstDisplay.display.revision, selection: finalSelection } }), 200);
   assert.equal((await view('tatami-test')).display.selection.podium, true);

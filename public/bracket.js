@@ -25,13 +25,6 @@ const startMatch = document.querySelector('#start-match');
 const params = new URLSearchParams(location.search);
 const id = params.get('category');
 const publicView = params.get('view') === 'public';
-const share = document.querySelector('#share-bracket');
-if (id) {
-  const url = tatamiUrl('./brackets.html');
-  url.searchParams.set('tablou', id);
-  share.href = url;
-  share.hidden = false;
-}
 startMatch.hidden = reset.hidden = publicView;
 const channel = typeof BroadcastChannel === 'function' ? new BroadcastChannel(channelName) : null;
 let entrants = [];
@@ -192,7 +185,7 @@ async function load() {
     document.querySelector('#bracket-category').textContent = `${category.name} · ${category.fullName}`;
     const back = document.querySelector('#back-category');
     const parent = renderedStorage.parentCategoryId;
-    back.href = tatamiUrl(publicView ? './brackets.html' : parent ? categoryLink(parent)
+    back.href = tatamiUrl(publicView ? './brackets.html?view=public' : parent ? categoryLink(parent)
       : `./?q=${encodeURIComponent(category.name)}&scope=category#categories`);
     back.textContent = publicView ? 'Înapoi la trageri' : parent ? `Înapoi la ${parent}` : 'Înapoi la înscrieri';
     if (renderedStorage.groups.length) {

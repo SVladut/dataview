@@ -177,11 +177,6 @@ async function load() {
     url.searchParams.set('scope', 'category');
     back.href = url;
   }
-  const publicUrl = tatamiUrl('./brackets.html');
-  publicUrl.searchParams.set('tablou', categoryId);
-  const share = document.querySelector('#course-share');
-  share.href = publicUrl;
-  share.hidden = false;
   if (category.detailsPublished === false) throw new Error('Lista nominală nu este încă publicată.');
   if (!parentId && !storage.groups.length && !saved?.athletes.length && category.participants.length) {
     await changeCategory(categoryId, latest => {
