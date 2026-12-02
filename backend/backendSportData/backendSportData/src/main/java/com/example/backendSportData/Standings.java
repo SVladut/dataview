@@ -26,6 +26,10 @@ final class Standings {
         return id.matches("[MF]T[0-9]+[A-Z]*");
     }
 
+    static long courseTime(long elapsedMs, int mistakes) {
+        return elapsedMs / 10 + mistakes * 300L;
+    }
+
     static Result from(String categoryId, JsonNode document) {
         var draw = document.path("draw");
         var course = document.path("course");
@@ -135,7 +139,7 @@ final class Standings {
                 && (run.path("startedAt").isNull() || instant(run.path("startedAt")) != null), "Cronometrare invalidă.");
             if (!run.path("finished").asBoolean()) continue;
             require(elapsed > 0 && run.path("startedAt").isNull(), "Timpul final este invalid.");
-            ranking.add(new Timed(entrant, elapsed / 10 + errors * 300L, errors));
+            ranking.add(new Timed(entrant, courseTime(elapsed, errors), errors));
             var time = instant(run.path("finishedAt"));
             if (time != null && (latest == null || time.isAfter(latest))) latest = time;
         }

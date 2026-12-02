@@ -5,6 +5,7 @@ import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import tools.jackson.databind.JsonNode;
@@ -29,6 +30,7 @@ class Categories {
                          @JsonInclude(JsonInclude.Include.NON_NULL) String parentCategoryId,
                          @JsonInclude(JsonInclude.Include.NON_NULL) JsonNode slots) {}
     record ExportDraw(String id, String parentId, JsonNode document) {}
+    record ExportSnapshot(Registrations.Catalog catalog, List<ExportDraw> states) {}
 
     record Snapshot(long revision, JsonNode document, long serverTime,
                     @JsonInclude(JsonInclude.Include.NON_NULL) String parentCategoryId) {
@@ -108,16 +110,17 @@ class Categories {
         return groups;
     }
 
-    List<ExportDraw> drawsForExport(List<String> ids) {
-        Map<String, ExportDraw> byId = new HashMap<>();
-        jdbc.sql("""
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    ExportSnapshot dataForExport() {
+        var catalog = registrations.catalog();
+        var states = jdbc.sql("""
             select category_id, parent_category_id, document
             from victorycup_category_state
-            where category_id in (:ids) and json_type(document->'$.draw') = 'OBJECT'
-            """).param("ids", ids).query((rs, row) ->
-            new ExportDraw(rs.getString(1), rs.getString(2), json.readTree(rs.getString(3))))
-            .list().forEach(draw -> byId.put(draw.id(), draw));
-        return ids.stream().filter(byId::containsKey).map(byId::get).toList();
+            where json_type(document->'$.draw') = 'OBJECT' or json_type(document->'$.course') = 'OBJECT'
+            order by category_id
+            """).query((rs, row) ->
+            new ExportDraw(rs.getString(1), rs.getString(2), json.readTree(rs.getString(3)))).list();
+        return new ExportSnapshot(catalog, states);
     }
 
     @Transactional

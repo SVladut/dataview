@@ -201,7 +201,7 @@ function render() {
   list.replaceChildren(...filtered.map(category => categoryRow(category, selectedFilters)));
   const published = filtered.filter(category => category.published).length;
   if (publicView) {
-    exportIds = filtered.filter(category => category.published).map(category => category.id);
+    exportIds = filtered.filter(category => category.published || (category.course && category.people.length)).map(category => category.id);
     if (!exporting) updateExportButton();
   }
   status.textContent = filtered.length
@@ -219,8 +219,8 @@ function updateExportButton() {
   exportButton.disabled = exporting || !exportIds.length || loadFailed;
   if (!exporting) {
     exportHint.textContent = loadFailed ? 'Actualizează lista pentru a exporta PDF-ul.'
-      : exportIds.length ? `Exportă ${exportIds.length === 1 ? 'o tragere publicată' : `${exportIds.length} trageri publicate`} din lista filtrată.`
-        : 'Nicio tragere publicată pentru aceste filtre.';
+      : exportIds.length ? `Exportă ${exportIds.length === 1 ? 'o categorie' : `${exportIds.length} categorii`} cu trageri sau liste de start.`
+        : 'Nicio tragere sau listă de start pentru aceste filtre.';
   }
 }
 
