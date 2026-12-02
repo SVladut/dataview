@@ -1,7 +1,7 @@
-import { athleteDisplayName, buildCompetition, categoriesWithGroups, categoryTabCounts, filterCategories, searchKey, sortCategories } from './model.js?v=20';
+import { athleteDisplayName, buildCompetition, categoriesWithGroups, categoryTabCounts, filterCategories, searchKey, sortCategories } from './model.js?v=21';
 import './bottom-menu.js?v=5';
 import { groupTeams } from './team-names.js?v=1';
-import { readCatalog } from './competition-api.js?v=7';
+import { readBrackets, readCatalog } from './competition-api.js?v=7';
 import { tatamiUrl } from './display.js?v=1';
 import { setupCategoryMerge } from './category-merge.js?v=2';
 import { setupAthleteActions } from './athlete-actions.js?v=3';
@@ -19,13 +19,12 @@ const controls = [
   { id: 'gender', key: 'gender', label: 'Categorie', initial: '' },
   { id: 'format', key: 'format', label: 'Format', initial: '' },
   { id: 'division', key: 'division', label: 'Tip', initial: '' },
-  { id: 'entry-status', key: 'status', label: 'Înscrieri', initial: '' },
-  { id: 'min-athletes', key: 'min', label: 'Minimum sportivi', initial: '' },
-  { id: 'max-athletes', key: 'max', label: 'Maximum sportivi', initial: '' },
+  { id: 'bracket-status-filter', key: 'bracket', label: 'Bracket', initial: '' },
   { id: 'sort-order', key: 'sort', label: 'Sortare', initial: 'name-asc' },
 ].map(control => ({ ...control, node: document.getElementById(control.id) }));
 const expandAll = document.querySelector('#expand-all');
 let competition;
+let publishedBrackets = null;
 let visibleCategories = [];
 const openAthleteAction = setupAthleteActions(() => load(true));
 
@@ -37,13 +36,13 @@ function currentFilters() {
     gender: document.querySelector('#gender').value,
     format: document.querySelector('#format').value,
     division: document.querySelector('#division').value,
-    status: document.querySelector('#entry-status').value,
-    minAthletes: document.querySelector('#min-athletes').value,
-    maxAthletes: document.querySelector('#max-athletes').value };
+    bracket: document.querySelector('#bracket-status-filter').value,
+    publishedBrackets };
 }
 
 function syncUrl() {
   const url = new URL(location.href);
+  for (const key of ['status', 'min', 'max']) url.searchParams.delete(key);
   for (const control of controls) {
     if (control.node.value !== control.initial) url.searchParams.set(control.key, control.node.value);
     else url.searchParams.delete(control.key);
@@ -59,7 +58,6 @@ function restoreFilters() {
     const value = params.get(control.key);
     if (value === null) continue;
     if (control.node.tagName === 'SELECT' && ![...control.node.options].some(option => option.value === value)) continue;
-    if (control.node.type === 'number' && !/^\d+$/.test(value)) continue;
     control.node.value = value;
   }
   populatedOnly.checked = params.get('populated') === '1';
@@ -276,18 +274,10 @@ function categoryRow(category) {
 function render() {
   if (!competition) return;
   const filters = currentFilters();
-  const minimum = document.querySelector('#min-athletes');
-  const maximum = document.querySelector('#max-athletes');
-  const invalidRange = minimum.value !== '' && maximum.value !== '' && Number(minimum.value) > Number(maximum.value);
-  const invalidNumber = !minimum.validity.valid || !maximum.validity.valid;
-  const error = document.querySelector('#filter-error');
-  error.hidden = !invalidRange && !invalidNumber;
-  error.textContent = invalidRange ? 'Numărul minim de sportivi trebuie să fie mai mic sau egal cu numărul maxim.'
-    : invalidNumber ? 'Folosește numere întregi, mai mari sau egale cu zero.' : '';
-  for (const input of [minimum, maximum]) input.setAttribute('aria-invalid', String(invalidRange || !input.validity.valid));
-  const categories = invalidNumber || invalidRange ? [] : sortCategories(filterCategories(competition.categories, search.value, filters), document.querySelector('#sort-order').value);
+  const unavailable = Boolean(filters.bracket && !publishedBrackets);
+  const categories = sortCategories(filterCategories(competition.categories, search.value, filters), document.querySelector('#sort-order').value);
   visibleCategories = categories;
-  const tabCounts = invalidNumber || invalidRange ? { all: 0, female: 0, male: 0 } : categoryTabCounts(competition.categories, search.value, filters);
+  const tabCounts = categoryTabCounts(competition.categories, search.value, filters);
   document.querySelector('#gender-all-count').textContent = number.format(tabCounts.all);
   document.querySelector('#gender-female-count').textContent = number.format(tabCounts.female);
   document.querySelector('#gender-male-count').textContent = number.format(tabCounts.male);
@@ -295,20 +285,28 @@ function render() {
   for (const button of document.querySelectorAll('[data-gender-filter]')) {
     button.setAttribute('aria-pressed', String(button.dataset.genderFilter === filters.gender));
   }
-  if (!competition.categories.length) {
+  if (unavailable) {
+    const message = emptyMessage('Starea bracketurilor este indisponibilă.', 'Încearcă din nou pentru a actualiza lista.');
+    const retry = element('button', 'text-button', 'Reîncearcă');
+    retry.type = 'button';
+    retry.addEventListener('click', () => load());
+    message.append(retry);
+    list.replaceChildren(message);
+  } else if (!competition.categories.length) {
     list.replaceChildren(emptyMessage('Înscrierile vor apărea aici.', 'Categoriile și sportivii vor fi afișați după actualizarea datelor.'));
   } else if (!categories.length) {
     list.replaceChildren(emptyMessage('Nicio categorie găsită.', 'Încearcă altă căutare sau resetează filtrele.'));
   } else {
     list.replaceChildren(...categories.map(categoryRow));
   }
-  document.querySelector('#results-count').textContent = competition.updatedAt
+  document.querySelector('#results-count').textContent = unavailable ? '' : competition.updatedAt
     ? `${number.format(categories.length)} din ${number.format(competition.categories.length)} categorii`
     : 'Nicio actualizare disponibilă';
-  document.querySelector('#visible-results').textContent = `${number.format(categories.length)} ${categories.length === 1 ? 'categorie găsită' : 'categorii găsite'}`;
+  document.querySelector('#visible-results').textContent = unavailable ? 'Rezultate indisponibile'
+    : `${number.format(categories.length)} ${categories.length === 1 ? 'categorie găsită' : 'categorii găsite'}`;
   const athleteIds = new Set(categories.flatMap(category => (category.subgroups ?? [category])
     .flatMap(row => row.participants.map(athlete => athlete.id))));
-  document.querySelector('#filtered-athletes').textContent = competition.detailsPublished
+  document.querySelector('#filtered-athletes').textContent = unavailable ? '' : competition.detailsPublished
     ? `${number.format(athleteIds.size)} sportivi în categoriile afișate`
     : `${number.format(categories.reduce((sum, category) => sum + category.athleteCount, 0))} participări în categoriile afișate`;
   updateExpandButton();
@@ -323,8 +321,17 @@ async function load(background = false) {
     document.querySelector('#stats').setAttribute('aria-busy', 'true');
   }
   try {
-    const data = await readCatalog('registrations?withTotals=true', background && Boolean(competition));
-    if (!data) return;
+    const [data, nextBrackets] = await Promise.all([
+      readCatalog('registrations?withTotals=true', background && Boolean(competition)),
+      readBrackets().then(draws => new Set(draws.map(draw => draw.categoryId))).catch(() => null),
+    ]);
+    const bracketsChanged = nextBrackets?.size !== publishedBrackets?.size
+      || (nextBrackets && [...nextBrackets].some(id => !publishedBrackets?.has(id)));
+    publishedBrackets = nextBrackets;
+    if (!data) {
+      if (bracketsChanged && currentFilters().bracket) render();
+      return;
+    }
     const catalog = buildCompetition(data);
     competition = { ...catalog, categories: categoriesWithGroups(catalog.categories, data.categoryGroups) };
     const totals = data.statisticsTotals;
@@ -364,14 +371,8 @@ async function load(background = false) {
 }
 
 document.querySelector('#filters-form').addEventListener('submit', event => event.preventDefault());
-for (const control of controls) control.node.addEventListener(control.node.tagName === 'SELECT' ? 'change' : 'input', () => {
-  if (control.id === 'entry-status' && control.node.value === 'empty') populatedOnly.checked = false;
-  applyFilters();
-});
-populatedOnly.addEventListener('change', () => {
-  if (populatedOnly.checked && document.querySelector('#entry-status').value === 'empty') document.querySelector('#entry-status').value = '';
-  applyFilters();
-});
+for (const control of controls) control.node.addEventListener(control.node.tagName === 'SELECT' ? 'change' : 'input', applyFilters);
+populatedOnly.addEventListener('change', applyFilters);
 function resetFilters() {
   for (const control of controls) control.node.value = control.initial;
   populatedOnly.checked = false;

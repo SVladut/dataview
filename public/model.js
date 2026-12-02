@@ -183,6 +183,8 @@ export function filterCategories(categories, query, options = false) {
     if (filters.scope === 'athlete') return !terms.length || category.athleteSearch.some(value => terms.every(term => value.includes(term)));
     return terms.every(term => category.search.includes(term));
   };
+  const matchesBracket = category => !filters.bracket || (filters.publishedBrackets
+    && filters.publishedBrackets.has(category.id) === (filters.bracket === 'published'));
   const eligible = categories.filter(category => {
     if (exactCategory && category !== exactCategory) return false;
     const count = category.athleteCount;
@@ -196,9 +198,9 @@ export function filterCategories(categories, query, options = false) {
     return true;
   });
   return eligible.flatMap(category => {
-    if (!category.subgroups) return matchesSearch(category) ? [category] : [];
+    if (!category.subgroups) return matchesBracket(category) && matchesSearch(category) ? [category] : [];
     const exactGroup = exactCategory && category.subgroups.find(group => searchKey(group.id) === normalized);
-    const subgroups = exactGroup ? [exactGroup] : category.subgroups.filter(matchesSearch);
+    const subgroups = (exactGroup ? [exactGroup] : category.subgroups.filter(matchesSearch)).filter(matchesBracket);
     return subgroups.length ? [{ ...category, subgroups }] : [];
   });
 }

@@ -21,7 +21,7 @@
     <link rel="stylesheet" href="./game-stats.css?v=9">
     <link rel="stylesheet" href="./bottom-menu.css?v=2">
     <script src="./game-stats.js?v=5" type="module"></script>
-    <script src="./app.js?v=31" type="module"></script>
+    <script src="./app.js?v=32" type="module"></script>
   </head>
   <body>
     <a class="skip-link" href="#categories">Mergi la categorii</a>
@@ -65,9 +65,7 @@
                       <label class="filter-field"><span>Categorie</span><select id="gender"><option value="">Feminin și masculin</option><option value="female">Feminin</option><option value="male">Masculin</option></select></label>
                       <label class="filter-field"><span>Format</span><select id="format"><option value="">Individual și echipe</option><option value="individual">Individual</option><option value="team">Pe echipe</option></select></label>
                       <label class="filter-field"><span>Tip categorie</span><select id="division"><option value="">Standard și Open</option><option value="standard">Standard</option><option value="open">Open</option></select></label>
-                      <label class="filter-field"><span>Înscrieri</span><select id="entry-status"><option value="">Orice categorie</option><option value="populated">Cu sportivi înscriși</option><option value="empty">Fără înscrieri</option><option value="single">Un singur sportiv</option><option value="contested">Cel puțin 2 sportivi</option></select></label>
-                      <label class="filter-field"><span>Min. sportivi</span><input id="min-athletes" type="number" min="0" step="1" inputmode="numeric" placeholder="Oricâți"></label>
-                      <label class="filter-field"><span>Max. sportivi</span><input id="max-athletes" type="number" min="0" step="1" inputmode="numeric" placeholder="Oricâți"></label>
+                      <label class="filter-field"><span>Bracket</span><select id="bracket-status-filter"><option value="">Toate categoriile</option><option value="published">Cu bracket publicat</option><option value="unpublished">Fără bracket publicat</option></select></label>
                       <div class="filter-help"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="8"/><path d="M12 11v6M12 7v2"/></svg><p>Combină filtrele pentru rezultate precise.</p></div>
                     </div>
                   </details>
@@ -75,7 +73,7 @@
                 <div class="catalog-results">
                   <div class="catalog-topline"><div class="gender-tabs" role="group" aria-label="Filtrare rapidă după categorie"><button type="button" data-gender-filter="" aria-pressed="true">Toate <span id="gender-all-count">—</span></button><button type="button" data-gender-filter="female" aria-pressed="false">Feminin <span id="gender-female-count">—</span></button><button type="button" data-gender-filter="male" aria-pressed="false">Masculin <span id="gender-male-count">—</span></button></div><button type="button" id="reset-filters-top" class="quiet-button" hidden>Șterge filtrele</button></div>
                   <div class="results-toolbar"><div><strong id="visible-results">Se încarcă…</strong><span id="filtered-athletes" class="results-subtitle"></span></div><div class="results-actions"><button type="button" class="quiet-button" id="expand-all">Deschide toate</button><label class="sort-field"><span class="sr-only">Sortează</span><select id="sort-order"><option value="name-asc">Cod categorie (A–Z)</option><option value="name-desc">Cod categorie (Z–A)</option><option value="count-desc">Cei mai mulți sportivi</option><option value="count-asc">Cei mai puțini sportivi</option></select></label></div></div>
-                  <p class="filter-error" id="filter-error" role="alert" hidden></p><div class="active-filters" id="active-filters" aria-label="Filtre active" hidden></div>
+                  <div class="active-filters" id="active-filters" aria-label="Filtre active" hidden></div>
                   <div class="list-heading" aria-hidden="true"><span>Categorie / Probă</span><span>Sportivi înscriși</span></div>
                   <div id="category-list" aria-busy="true"><p class="empty-message" role="status">Se încarcă înscrierile…</p></div>
                   <div class="panel-footer"><span id="results-count" role="status" aria-live="polite"></span><button type="button" class="text-button" id="reset-filters" hidden>Resetează filtrele</button></div>

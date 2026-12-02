@@ -84,6 +84,26 @@ test('a team subgroup uses the saved team names and members after the source reg
   assert.deepEqual(teamGroup.participants.map(person => [person.name, person.rank]), [['Ștefan Pop', '8 KYU'], ['Fost membru', undefined]]);
 });
 
+test('filters by published bracket using each subgroup and preserves the other filters', () => {
+  const data = fixture();
+  data.categories.push({ id: 'FKAT1', name: 'FKAT1' }, { id: 'FT1', name: 'FT1' });
+  const categories = categoriesWithGroups(buildCompetition(data).categories, [
+    { categoryId: 'FKAT1A', parentCategoryId: 'FKAT1', categoryName: 'Kata A', slots: [data.athletes[0]] },
+    { categoryId: 'FKAT1B', parentCategoryId: 'FKAT1', categoryName: 'Kata B', slots: [data.athletes[1]] },
+    { categoryId: 'FT1A', parentCategoryId: 'FT1', categoryName: 'Traseu A', slots: [data.athletes[0]] },
+  ]);
+  const publishedBrackets = new Set(['a', 'FKAT1B']);
+  const published = { bracket: 'published', publishedBrackets };
+  const unpublished = { bracket: 'unpublished', publishedBrackets };
+  assert.deepEqual(filterCategories(categories, '', published).map(category => category.id), ['FKAT1', 'a']);
+  const [withBracket] = filterCategories(categories, '', { ...published, gender: 'female', populatedOnly: true });
+  assert.deepEqual(withBracket.subgroups.map(group => group.id), ['FKAT1B']);
+  const withoutBracket = filterCategories(categories, '', { ...unpublished, gender: 'female' });
+  assert.deepEqual(withoutBracket.flatMap(category => category.subgroups.map(group => group.id)), ['FKAT1A', 'FT1A']);
+  assert.deepEqual(filterCategories(categories, 'FKAT1A', { ...published, scope: 'category' }), []);
+  assert.deepEqual(filterCategories(categories, '', { bracket: 'unpublished' }), []);
+});
+
 test('keeps separate athletes sharing a name and sorts category numbers naturally', () => {
   const data = fixture();
   data.athletes[1].name = data.athletes[0].name;
