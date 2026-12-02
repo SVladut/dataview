@@ -22,28 +22,47 @@ class CompetitionScheduleTest {
         assertEquals(List.of("FT1", "FT3", "FMM1", "FKAT3", "MKAT3", "FKAT4", "FKTEAM1", "FKU1", "MKU1", "FKU7"),
             new ArrayList<>(times.keySet()));
         assertTime(times, "FT1", 'A', "09:30");
-        assertTime(times, "FT3", 'A', "09:40");
-        assertTime(times, "FMM1", 'A', "09:45");
+        assertTime(times, "FT3", 'A', "09:37");
+        assertTime(times, "FMM1", 'A', "09:43");
         assertTime(times, "FKAT3", 'B', "09:30");
         assertTime(times, "MKAT3", 'C', "09:30");
-        assertTime(times, "FKAT4", 'B', "09:40");
-        assertTime(times, "FKTEAM1", 'C', "09:40");
-        assertTime(times, "FKU1", 'B', "09:45");
-        assertTime(times, "MKU1", 'C', "09:45");
-        assertTime(times, "FKU7", 'B', "09:55");
+        assertTime(times, "FKAT4", 'B', "09:42:30");
+        assertTime(times, "FKTEAM1", 'B', "09:50");
+        assertTime(times, "FKU1", 'C', "09:52:30");
+        assertTime(times, "MKU1", 'B', "09:57:30");
+        assertTime(times, "FKU7", 'C', "10:07:30");
     }
 
     @Test
     void keepsLunchFreeAndUsesOnlyTheSubgroupsOfASplitCategory() throws Exception {
-        var catalog = catalog(Map.of("FT1", 198, "FT2", 12, "FT3", 8, "FMM1", 1));
+        var catalog = catalog(Map.of("FT1", 168, "FT2", 12, "FT3", 8, "FMM1", 1));
         var states = List.of(courseGroup("FT3A", 4), courseGroup("FT3B", 4));
         var times = new CompetitionSchedule(json).plan(catalog, states);
         assertTime(times, "FT1", 'A', "09:30");
         assertTime(times, "FT2", 'A', "13:00");
-        assertTime(times, "FT3A", 'A', "13:15");
-        assertTime(times, "FT3B", 'A', "13:25");
+        assertTime(times, "FT3A", 'A', "13:17");
+        assertTime(times, "FT3B", 'A', "13:26");
         assertTime(times, "FMM1", 'A', "13:35");
         assertFalse(times.containsKey("FT3"));
+    }
+
+    @Test
+    void allowsTheLastRunToFinishAtLunchAndRestartsAtOne() throws Exception {
+        var times = new CompetitionSchedule(json).plan(catalog(Map.of("FT1", 165, "FT2", 10, "FT3", 1)), List.of());
+        assertTime(times, "FT2", 'A', "12:20");
+        assertTime(times, "FT3", 'A', "13:00");
+    }
+
+    @Test
+    void countsOnlyContestedMatchesInPublishedBrackets() throws Exception {
+        var state = json.readTree("""
+            {"draw":{"state":{"slots":[{"id":"a"},null,{"id":"b"},{"id":"c"}]}}}
+            """);
+        var catalog = catalog(Map.of("FMM1", 4, "FMM2", 1, "FMM3", 2));
+        var times = new CompetitionSchedule(json).plan(catalog, List.of(new Categories.ExportDraw("FMM1", null, state)));
+        assertTime(times, "FMM1", 'A', "09:30");
+        assertTime(times, "FMM2", 'A', "09:40");
+        assertTime(times, "FMM3", 'A', "09:45");
     }
 
     @Test

@@ -23,14 +23,14 @@ class BracketPdfTest {
               "red":{"id":"a"},"blue":{"id":"b"},"winner":"red","scores":{"red":5,"blue":0}}}},"scores":{}}
             """);
         var bytes = new BracketPdf().generate(List.of(new Categories.ExportDraw("FKAT3A", "FKAT3", state)),
-            Map.of("FKAT3A", new CompetitionSchedule.Time('B', 34200)));
+            Map.of("FKAT3A", new CompetitionSchedule.Time('B', 34950)));
         try (var pdf = Loader.loadPDF(bytes)) {
             assertEquals(1, pdf.getNumberOfPages());
             assertEquals(90, pdf.getPage(0).getRotation());
             assertTrue(pdf.getPage(0).getResources().getXObjectNames().iterator().hasNext());
             var text = new PDFTextStripper().getText(pdf);
             assertTrue(text.contains("FKAT3A · Kata Feminin 6–7 ani"));
-            assertTrue(text.contains("B · 09:30"));
+            assertTrue(text.contains("B · 09:42:30"));
             assertTrue(text.contains("ANA ȚARĂ"));
             assertTrue(text.contains("Club Brașov"));
             assertTrue(text.contains("IOANA ȘERBAN"));
@@ -79,8 +79,11 @@ class BracketPdfTest {
                 stripper.setStartPage(page);
                 stripper.setEndPage(page);
                 var text = stripper.getText(pdf);
+                assertTrue(pdf.getPage(page - 1).getResources().getExtGStateNames().iterator().hasNext());
                 assertTrue(text.contains("MT1") && text.contains("Tatami A · 10:00") && text.contains("Traseu masculin"));
                 assertTrue(text.contains("Timp cronometrat") && text.contains("Fișa " + page + " / 2"));
+                assertTrue(text.contains("Clasament") && text.contains("Loc") && text.contains("Nume și prenume sportiv"));
+                assertTrue(text.contains("Arbitru") && text.contains("Semnătură"));
                 assertEquals(page == 1, text.contains("SPORTIV 14"));
                 assertEquals(page == 2, text.contains("SPORTIV 15"));
             }

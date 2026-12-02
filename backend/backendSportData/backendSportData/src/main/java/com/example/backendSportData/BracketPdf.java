@@ -45,11 +45,17 @@ class BracketPdf {
              var templateFile = new ClassPathResource("pdf/bracket-background.png").getInputStream()) {
             var font = PDType0Font.load(document, fontFile);
             var background = PDImageXObject.createFromByteArray(document, templateFile.readAllBytes(), "Fundal tablou");
+            PDImageXObject courseWatermark = null;
             document.getDocumentInformation().setTitle("VictoryCup · Trageri și scoruri");
             for (var category : categories) {
                 var time = times.get(category.id());
                 if (category.document().path("course").isObject()) {
-                    CoursePdfSheet.print(document, font, background, category, time);
+                    if (courseWatermark == null) {
+                        try (var logo = new ClassPathResource("pdf/victoria-logo.png").getInputStream()) {
+                            courseWatermark = PDImageXObject.createFromByteArray(document, logo.readAllBytes(), "Victoria");
+                        }
+                    }
+                    CoursePdfSheet.print(document, font, background, courseWatermark, category, time);
                     continue;
                 }
                 var rounds = rounds(category);

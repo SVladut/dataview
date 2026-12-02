@@ -23,18 +23,22 @@ class CompetitionSchedule {
     private static final int OPENING = 9 * 3600 + 30 * 60;
     private static final int LUNCH = 12 * 3600 + 30 * 60;
     private static final int RESUME = 13 * 3600;
-    private static final int CHANGEOVER = 4 * 60;
-    private static final int DISPLAY_STEP = 5 * 60;
+    private static final int CHANGEOVER = 5 * 60;
+    private static final int COURSE_RUN_SECONDS = 60;
+    private static final int MATCH_SECONDS = 150;
     private static final Pattern CODE = Pattern.compile("^([FM])(KATOPEN|KAT|KTEAM|KUOPEN|KU|MM|T)([0-9]+)$");
     private static final Pattern NUMBER = Pattern.compile("[0-9]{1,3}");
     private enum Event { COURSE, MAKIWARA, KATA, KUMITE }
 
     record Time(char tatami, int seconds) {
-        String label() { return String.format(Locale.ROOT, "%02d:%02d", seconds / 3600, seconds / 60 % 60); }
+        String label() {
+            String minutes = String.format(Locale.ROOT, "%02d:%02d", seconds / 3600, seconds / 60 % 60);
+            return seconds % 60 == 0 ? minutes : minutes + String.format(Locale.ROOT, ":%02d", seconds % 60);
+        }
     }
 
     private record Rule(String age, String grade) {}
-    private record Entry(String id, Event event, int age, int upperAge, int grade, int gender, int number, int participants) {}
+    private record Entry(String id, Event event, int age, int grade, int gender, int number, int participants) {}
     private final Map<String, Rule> rules = new HashMap<>();
     private final JsonMapper json;
 
@@ -72,14 +76,14 @@ class CompetitionSchedule {
             int grade = kyuOrder(rule.grade());
             if (groups.containsKey(id)) {
                 for (var child : groups.get(id)) {
-                    entries.add(new Entry(child.id(), event, age, upperAge(rule.age()), grade, gender, number, rosterSize(child)));
+                    entries.add(new Entry(child.id(), event, age, grade, gender, number, rosterSize(child)));
                 }
             } else {
                 var totals = catalog.statistics().path("categoryTotals").path(id);
                 var state = states.get(id);
                 int participants = state != null ? rosterSize(state)
                     : totals.path(prefix.equals("KTEAM") ? "teamCount" : "athleteCount").asInt(0);
-                entries.add(new Entry(id, event, age, upperAge(rule.age()), grade, gender, number, participants));
+                entries.add(new Entry(id, event, age, grade, gender, number, participants));
             }
         }
         entries.removeIf(entry -> entry.participants() == 0);
@@ -94,17 +98,17 @@ class CompetitionSchedule {
             int length = duration(entry);
             int start = startAt(nextA, length);
             schedule.put(entry.id(), new Time('A', start));
-            nextA = start + length;
+            nextA = start + length + CHANGEOVER;
         }
         int[] next = { OPENING, OPENING };
-        scheduleOnTwo(entries, Event.KATA, next, OPENING, schedule);
-        int afterKata = Math.max(next[0], next[1]);
+        int afterKata = scheduleOnTwo(entries, Event.KATA, next, OPENING, schedule);
         scheduleOnTwo(entries, Event.KUMITE, next, afterKata, schedule);
         return schedule;
     }
 
-    private static void scheduleOnTwo(List<Entry> entries, Event event, int[] next, int earliest, Map<String, Time> schedule) {
+    private static int scheduleOnTwo(List<Entry> entries, Event event, int[] next, int earliest, Map<String, Time> schedule) {
         int previousStart = earliest;
+        int latestFinish = earliest;
         for (var entry : entries) {
             if (entry.event() != event) continue;
             int length = duration(entry);
@@ -113,19 +117,20 @@ class CompetitionSchedule {
             int mat = startB < startC || (startB == startC && next[0] <= next[1]) ? 0 : 1;
             previousStart = mat == 0 ? startB : startC;
             schedule.put(entry.id(), new Time(mat == 0 ? 'B' : 'C', previousStart));
-            next[mat] = previousStart + length;
+            int finish = previousStart + length;
+            next[mat] = finish + CHANGEOVER;
+            latestFinish = Math.max(latestFinish, finish);
         }
+        return latestFinish;
     }
 
     private static int startAt(int available, int duration) {
-        int rounded = ((available + DISPLAY_STEP - 1) / DISPLAY_STEP) * DISPLAY_STEP;
-        return rounded < RESUME && (rounded >= LUNCH || rounded + duration > LUNCH) ? RESUME : rounded;
+        return available < RESUME && (available >= LUNCH || available + duration > LUNCH) ? RESUME : available;
     }
 
     private static int duration(Entry entry) {
-        int rounds = entry.event() == Event.COURSE ? entry.participants() : entry.participants() - 1;
-        int seconds = entry.event() == Event.KUMITE ? (entry.upperAge() <= 11 ? 90 : 120) : 50;
-        return rounds * seconds + CHANGEOVER;
+        if (entry.event() == Event.COURSE) return entry.participants() * COURSE_RUN_SECONDS;
+        return (entry.participants() - 1) * MATCH_SECONDS;
     }
 
     private static Event event(String prefix) {
@@ -145,13 +150,6 @@ class CompetitionSchedule {
         if (age.equals("Seniori")) return 18;
         var number = NUMBER.matcher(age);
         return number.find() ? Integer.parseInt(number.group()) : 99;
-    }
-
-    private static int upperAge(String age) {
-        int last = firstAge(age);
-        var number = NUMBER.matcher(age);
-        while (number.find()) last = Integer.parseInt(number.group());
-        return last;
     }
 
     private static int kyuOrder(String grade) {
