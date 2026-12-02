@@ -157,7 +157,8 @@ class BracketPdf {
         if (last.winner() != null && (finalRound || !last.automatic())) {
             text(stream, font, last.winner().path("name").asText().toUpperCase(ROMANIAN), 306, 559, 11, 117, INK);
             String label = last.automatic() ? "Un singur participant" : finalRound ? "Câștigător" : "Avansează în rundele următoare";
-            text(stream, font, label, 320, 559, 8, 118, MUTED);
+            boolean team = printTeamMembers(stream, font, last.winner(), 306, 559);
+            text(stream, font, label, team ? 337 : 320, 559, 8, 118, MUTED);
         }
     }
 
@@ -169,8 +170,25 @@ class BracketPdf {
         float y = SLOT_START[column];
         String name = entrant.path("name").asText().toUpperCase(ROMANIAN);
         text(stream, font, name, x, y, 11, points == null ? 116 : 95, INK);
-        text(stream, font, entrant.path("club").asText(""), x + 12, y, 8, 114, MUTED);
+        if (!printTeamMembers(stream, font, entrant, x, y)) {
+            text(stream, font, entrant.path("club").asText(""), x + 12, y, 8, 114, MUTED);
+        }
         if (points != null) text(stream, font, points.path(key).asText(), x, y + 100, 11, 19, INK);
+    }
+
+    private static boolean printTeamMembers(PDPageContentStream stream, PDFont font, JsonNode entrant, float x, float y)
+        throws IOException {
+        var members = entrant.path("members").valueStream().map(person -> person.asText(""))
+            .filter(name -> !name.isBlank()).toList();
+        if (members.isEmpty()) return false;
+        // Text is rotated with the sheet, so increasing x moves down a line under the team name.
+        int lines = 3;
+        int columns = (members.size() + lines - 1) / lines;
+        float width = 114f / columns;
+        for (int i = 0; i < members.size(); i++) {
+            text(stream, font, members.get(i), x + 9 + (i % lines) * 7, y + (i / lines) * width, 7, width - 2, MUTED);
+        }
+        return true;
     }
 
     private static void text(PDPageContentStream stream, PDFont font, String value, float x, float y, float size,

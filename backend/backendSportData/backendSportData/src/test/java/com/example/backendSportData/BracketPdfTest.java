@@ -38,6 +38,27 @@ class BracketPdfTest {
     }
 
     @Test
+    void showsTheKataTeamRosterUnderTheTeamNameOnTheSheet() throws Exception {
+        var state = json.readTree("""
+            {"draw":{"categoryName":"Kata echipe feminin","state":{
+              "slots":[{"id":"a","name":"Echipa 1","club":"Club Brașov","members":["Ana Țară","Ioana Șerban","Mara Pop"]},
+                       {"id":"b","name":"Echipa 2","club":"Club Sibiu","members":["Maria Stan","Elena Pavel","Daria Sava"]}],
+              "winners":{"0-0":"a"}
+            }}}
+            """);
+        var bytes = new BracketPdf().generate(List.of(new Categories.ExportDraw("FKTEAM3", null, state)));
+        try (var pdf = Loader.loadPDF(bytes)) {
+            var text = new PDFTextStripper().getText(pdf);
+            assertTrue(text.contains("ECHIPA 1") && text.contains("ECHIPA 2"));
+            for (String name : List.of("Ana Țară", "Ioana Șerban", "Mara Pop")) {
+                assertEquals(2, text.lines().filter(line -> line.strip().equals(name)).count(), name);
+            }
+            assertTrue(text.contains("Maria Stan") && text.contains("Elena Pavel") && text.contains("Daria Sava"));
+            assertFalse(text.contains("Club Brașov") || text.contains("Club Sibiu"));
+        }
+    }
+
+    @Test
     void showsTheAthleteWithAByeDirectlyInTheNextMatch() throws Exception {
         var state = json.readTree("""
             {"draw":{"categoryName":"Kata Feminin","state":{
