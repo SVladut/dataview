@@ -12,12 +12,16 @@ function saveCourse(course, storage) {
   return course;
 }
 
-export function restoreCourse(category, storage) {
+export function newCourse(category) {
   const athletes = [...new Map(category.participants.map(({ id, name, club }) => [id, { id, name, club }])).values()];
+  return { version: 1, categoryId: category.id, categoryName: category.fullName, athletes, runs: {} };
+}
+
+export function restoreCourse(category, storage) {
+  const course = newCourse(category);
   const previous = readCourse(category.id, storage);
-  const runs = Object.fromEntries(athletes.filter(({ id }) => previous && Object.hasOwn(previous.runs, id))
+  course.runs = Object.fromEntries(course.athletes.filter(({ id }) => previous && Object.hasOwn(previous.runs, id))
     .map(({ id }) => [id, previous.runs[id]]));
-  const course = { version: 1, categoryId: category.id, categoryName: category.fullName, athletes, runs };
   return JSON.stringify(course) === JSON.stringify(previous) ? previous : saveCourse(course, storage);
 }
 

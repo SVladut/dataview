@@ -1,16 +1,34 @@
 import { athleteDisplayName, buildCompetition } from './model.js?v=16';
 import { courseRanking, courseRun, courseTime, formatCourseTime } from './course-model.js?v=1';
-import { readCourse, restoreCourse } from './course-session.js?v=2';
-import { categoryStorage, changeCategory, readCatalog, selectDisplay, syncCategory } from './competition-api.js?v=7';
+import { newCourse, readCourse, restoreCourse } from './course-session.js?v=3';
+import { bracketEntrants, groupSuffix, splitEntrants } from './bracket-model.js?v=21';
+import { channelName, notifyMatch } from './score-session.js?v=22';
+import { cancelCategorySplit, categoryStorage, changeCategory, readCatalogWithVersion, selectDisplay,
+  splitCourseCategory, syncCategory } from './competition-api.js?v=9';
 import { courseSelection, openDisplayWindow, tatami, tatamiUrl } from './display.js?v=1';
 
 const categoryId = new URLSearchParams(location.search).get('category');
 const status = document.querySelector('#list-status');
 const wrapper = document.querySelector('#course-table-wrap');
 const continueButton = document.querySelector('#course-continue');
+const groupsList = document.querySelector('#course-groups');
+const split = document.querySelector('#course-split');
+const undo = document.querySelector('#course-undo-split');
+const dialog = document.querySelector('#course-split-dialog');
+const form = dialog.querySelector('form');
+const count = document.querySelector('#course-group-count');
+const preview = document.querySelector('#course-split-preview');
+const splitStatus = document.querySelector('#course-split-status');
+const submit = form.querySelector('[type=submit]');
+const close = document.querySelector('#course-split-close');
+const channel = typeof BroadcastChannel === 'function' ? new BroadcastChannel(channelName) : null;
+const courseUrl = id => tatamiUrl(`./traseu.html?category=${encodeURIComponent(id)}`);
 let course;
+let category;
+let draft;
 let nextId;
 let opening = false;
+let refreshing = false;
 
 function node(tag, label = '') {
   const element = document.createElement(tag);
@@ -19,7 +37,7 @@ function node(tag, label = '') {
 }
 
 async function openRun(id) {
-  if (opening) return;
+  if (opening || !course) return;
   opening = true;
   const popup = openDisplayWindow();
   const url = tatamiUrl('./score.html');
@@ -82,53 +100,160 @@ function render() {
   wrapper.replaceChildren(table);
 }
 
+function renderState(storage) {
+  const redirect = storage.mergedInto ?? (storage.withdrawn ? storage.parentCategoryId : null);
+  if (redirect) {
+    location.replace(courseUrl(redirect));
+    return;
+  }
+  course = readCourse(categoryId, storage);
+  undo.hidden = groupsList.hidden = !storage.groups.length;
+  split.hidden = Boolean(storage.parentCategoryId || storage.groups.length || category?.participants.length < 2);
+  split.disabled = Boolean(Object.keys(course?.runs ?? {}).length);
+  split.title = split.disabled ? 'Împărțirea este disponibilă înainte de cronometrare.' : '';
+  if (storage.groups.length) {
+    wrapper.hidden = continueButton.hidden = true;
+    status.textContent = `${storage.groups.length} grupe publicate. Alege o grupă pentru lista de start și cronometrare.`;
+    groupsList.replaceChildren(...storage.groups.map(group => {
+      const item = node('li');
+      const link = node('a');
+      link.href = courseUrl(group.categoryId);
+      link.append(node('strong', group.categoryId), node('span', group.categoryName),
+        node('small', `${group.participantCount} ${group.participantCount === 1 ? 'sportiv' : 'sportivi'}`));
+      item.append(link);
+      return item;
+    }));
+    return;
+  }
+  if (course) render();
+  else {
+    wrapper.hidden = continueButton.hidden = true;
+    status.textContent = 'Nu există sportivi înscriși în această categorie.';
+  }
+}
+
 async function refresh() {
+  if (refreshing || document.hidden) return;
+  refreshing = true;
   try {
     if (!await syncCategory(categoryId)) return;
     const storage = categoryStorage(categoryId);
-    if (storage.mergedInto) {
-      location.replace(tatamiUrl(`./traseu.html?category=${encodeURIComponent(storage.mergedInto)}`));
-      return;
-    }
-    if (storage.mergePending) {
+    if (!storage.mergedInto && !storage.parentCategoryId && !storage.groups.length
+        && (storage.mergePending || !groupsList.hidden)) {
       location.reload();
       return;
     }
-    const latest = readCourse(categoryId, storage);
-    if (latest) {
-      course = latest;
-      render();
-    }
+    renderState(storage);
   } catch (error) { status.textContent = error.message; }
+  finally { refreshing = false; }
 }
 
 continueButton.addEventListener('click', () => { if (nextId) openRun(nextId); });
 window.addEventListener('pageshow', event => { if (event.persisted) refresh(); });
 
 async function load() {
-  const category = buildCompetition(await readCatalog()).categories.find(row => row.id === categoryId);
-  if (category?.facets.family !== 't') throw new Error('Selectează o categorie Traseu din lista de categorii.');
-  if (category.mergedInto) {
-    location.replace(tatamiUrl(`./traseu.html?category=${encodeURIComponent(category.mergedInto)}`));
+  if (!/^[MF]T\d+[A-Z]*$/.test(categoryId ?? '')) {
+    throw new Error('Selectează o categorie Traseu din lista de categorii.');
+  }
+  const [{ data }] = await Promise.all([readCatalogWithVersion(), syncCategory(categoryId)]);
+  const storage = categoryStorage(categoryId);
+  const parentId = storage.parentCategoryId;
+  category = buildCompetition(data).categories.find(row => row.id === (parentId ?? categoryId));
+  if (category?.facets.family !== 't') throw new Error('Categoria Traseu nu a fost găsită.');
+  const redirect = storage.mergedInto ?? category.mergedInto ?? (storage.withdrawn ? parentId : null);
+  if (redirect) {
+    location.replace(courseUrl(redirect));
     return;
   }
-  document.querySelector('#list-category').textContent = category.fullName;
-  const back = tatamiUrl('./#categories');
-  back.searchParams.set('q', category.name);
-  back.searchParams.set('scope', 'category');
-  document.querySelector('#course-back').href = back.href;
+  const saved = readCourse(categoryId, storage);
+  document.querySelector('#list-category').textContent = saved?.categoryName ?? category.fullName;
+  const back = document.querySelector('#course-back');
+  if (parentId) {
+    back.href = courseUrl(parentId);
+    back.textContent = `Înapoi la ${parentId}`;
+  } else {
+    const url = tatamiUrl('./#categories');
+    url.searchParams.set('q', category.name);
+    url.searchParams.set('scope', 'category');
+    back.href = url;
+  }
+  const publicUrl = tatamiUrl('./brackets.html');
+  publicUrl.searchParams.set('tablou', categoryId);
+  const share = document.querySelector('#course-share');
+  share.href = publicUrl;
+  share.hidden = false;
   if (category.detailsPublished === false) throw new Error('Lista nominală nu este încă publicată.');
-  await syncCategory(category.id);
-  course = readCourse(category.id, categoryStorage(category.id));
-  if (!course?.athletes.length && category.participants.length) {
-    course = await changeCategory(category.id, storage => {
-      const previous = readCourse(category.id, storage);
-      return previous?.athletes.length ? previous : restoreCourse(category, storage);
+  if (!parentId && !storage.groups.length && !saved?.athletes.length && category.participants.length) {
+    await changeCategory(categoryId, latest => {
+      const previous = readCourse(categoryId, latest);
+      return previous?.athletes.length || latest.groups.length || latest.mergedInto ? previous : restoreCourse(category, latest);
     }, { initialize: true });
   }
-  course ??= { athletes: [], runs: {} };
-  render();
+  renderState(categoryStorage(categoryId));
   setInterval(refresh, 1400);
 }
+
+function updatePreview() {
+  preview.textContent = '';
+  if (!draft || !count.validity.valid) return;
+  const total = draft.athletes.length;
+  const size = Math.floor(total / count.valueAsNumber);
+  const perGroup = total % count.valueAsNumber ? `${size}–${size + 1}` : size;
+  preview.textContent = `${total} sportivi · ${perGroup} în fiecare grupă.`;
+}
+
+split.addEventListener('click', async () => {
+  const expectedStorage = categoryStorage(categoryId);
+  split.disabled = true;
+  try {
+    const { data, etag } = await readCatalogWithVersion();
+    const latest = buildCompetition(data).categories.find(row => row.id === categoryId);
+    const athletes = latest && bracketEntrants(latest);
+    if (!athletes || athletes.length < 2) throw new Error('Sunt necesari cel puțin doi sportivi.');
+    if (expectedStorage !== categoryStorage(categoryId)) throw new Error('Categoria s-a actualizat. Încearcă din nou.');
+    draft = { athletes, category: latest, etag, expectedStorage };
+    count.max = String(athletes.length);
+    count.value = '2';
+    splitStatus.textContent = '';
+    updatePreview();
+    dialog.showModal();
+    count.focus();
+  } catch (error) { status.textContent = error.message; }
+  finally { split.disabled = Boolean(Object.keys(course?.runs ?? {}).length); }
+});
+
+count.addEventListener('input', updatePreview);
+close.addEventListener('click', () => dialog.close());
+dialog.addEventListener('cancel', event => { if (submit.disabled) event.preventDefault(); });
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  if (submit.disabled || !draft) return;
+  submit.disabled = close.disabled = count.disabled = true;
+  splitStatus.textContent = '';
+  try {
+    const courses = splitEntrants(draft.athletes, count.valueAsNumber).map((participants, index) => {
+      const suffix = groupSuffix(index);
+      return newCourse({ id: categoryId + suffix, fullName: `${draft.category.fullName} · Grupa ${suffix}`, participants });
+    });
+    await splitCourseCategory(categoryId, courses, draft.etag, draft.expectedStorage);
+    dialog.close();
+    renderState(categoryStorage(categoryId));
+    notifyMatch(channel);
+  } catch (error) { splitStatus.textContent = error.message; }
+  finally { submit.disabled = close.disabled = count.disabled = false; }
+});
+
+undo.addEventListener('click', async () => {
+  const storage = categoryStorage(categoryId);
+  if (undo.disabled || !storage.groups.length) return;
+  if (!window.confirm('Anulezi împărțirea? Grupele și rezultatele lor vor fi arhivate, iar diplomele în așteptare vor fi retrase.')) return;
+  undo.disabled = true;
+  try {
+    await cancelCategorySplit(categoryId, storage);
+    notifyMatch(channel);
+    location.reload();
+  } catch (error) { status.textContent = error.message; }
+  finally { undo.disabled = false; }
+});
 
 load().catch(error => { status.textContent = error.message; });

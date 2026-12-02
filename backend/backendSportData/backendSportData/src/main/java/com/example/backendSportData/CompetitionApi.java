@@ -36,7 +36,7 @@ class CompetitionApi {
     record DisplayUpdate(String tatami, Displays.Snapshot snapshot) {}
     record CategoryUpdate(long revision, JsonNode document, DisplayUpdate display) {}
     record DrawReplacement(long revision, JsonNode draw) {}
-    record CategorySplit(long revision, String catalogTag, List<JsonNode> draws) {}
+    record CategorySplit(long revision, String catalogTag, List<JsonNode> draws, List<JsonNode> courses) {}
     record CancelSplit(long revision) {}
     record Statistics(JsonNode athletes, JsonNode categories, JsonNode report) {}
 
@@ -99,8 +99,8 @@ class CompetitionApi {
     }
 
     @GetMapping("/brackets")
-    ResponseEntity<List<Categories.PublishedDraw>> brackets() {
-        return noCache(categories.publishedDraws());
+    ResponseEntity<List<Categories.PublishedDraw>> brackets(@RequestParam(defaultValue = "false") boolean withRosters) {
+        return noCache(categories.publishedDraws(withRosters));
     }
 
     @PostMapping(value = "/categories/merge", consumes = MediaType.APPLICATION_JSON_VALUE)
@@ -129,7 +129,7 @@ class CompetitionApi {
     @Transactional
     ResponseEntity<Categories.Snapshot> split(@PathVariable String id, @RequestBody CategorySplit body, HttpServletRequest request) {
         access.operator(request);
-        var snapshot = categories.split(id, body.revision(), body.catalogTag(), body.draws());
+        var snapshot = categories.split(id, body.revision(), body.catalogTag(), body.draws(), body.courses());
         displays.clearPreviousDraws(id, null);
         return noCache(snapshot);
     }

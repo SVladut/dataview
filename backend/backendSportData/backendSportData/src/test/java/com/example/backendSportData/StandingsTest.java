@@ -28,6 +28,11 @@ class StandingsTest {
         assertEquals(List.of("IOANA", "ANA", "RUXANDRA", "MARA"), result.pages().stream().map(Standings.DiplomaPage::name).toList());
         assertEquals(List.of(1, 2, 3, 3), result.pages().stream().map(Standings.DiplomaPage::place).toList());
         assertEquals(Instant.ofEpochMilli(1300), result.date());
+
+        var subgroup = json.readTree(document.toString().replace("FT1", "FT1A").replace("Traseu feminin", "Traseu feminin · Grupa A"));
+        var subgroupResult = Standings.from("FT1A", subgroup);
+        assertEquals("Traseu feminin · Grupa A", subgroupResult.categoryName());
+        assertEquals(result.pages(), subgroupResult.pages());
     }
 
     @Test

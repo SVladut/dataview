@@ -25,6 +25,13 @@ const startMatch = document.querySelector('#start-match');
 const params = new URLSearchParams(location.search);
 const id = params.get('category');
 const publicView = params.get('view') === 'public';
+const share = document.querySelector('#share-bracket');
+if (id) {
+  const url = tatamiUrl('./brackets.html');
+  url.searchParams.set('tablou', id);
+  share.href = url;
+  share.hidden = false;
+}
 startMatch.hidden = reset.hidden = publicView;
 const channel = typeof BroadcastChannel === 'function' ? new BroadcastChannel(channelName) : null;
 let entrants = [];
@@ -160,7 +167,7 @@ async function load() {
       showMessage('Categoria nu a fost găsită. Alege o categorie din pagina de înscrieri.');
       return;
     }
-    if (/^[MF]T\d+$/.test(id)) {
+    if (/^[MF]T\d+[A-Z]*$/.test(id)) {
       if (publicView) showMessage('La Traseu, clasamentul se stabilește după timpi.');
       else location.replace(tatamiUrl(`./traseu.html?category=${encodeURIComponent(id)}`));
       return;
@@ -187,7 +194,7 @@ async function load() {
     const parent = renderedStorage.parentCategoryId;
     back.href = tatamiUrl(publicView ? './brackets.html' : parent ? categoryLink(parent)
       : `./?q=${encodeURIComponent(category.name)}&scope=category#categories`);
-    back.textContent = publicView ? 'Înapoi la Brackets' : parent ? `Înapoi la ${parent}` : 'Înapoi la înscrieri';
+    back.textContent = publicView ? 'Înapoi la trageri' : parent ? `Înapoi la ${parent}` : 'Înapoi la înscrieri';
     if (renderedStorage.groups.length) {
       renderGroups(renderedStorage.groups);
       return;

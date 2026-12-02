@@ -22,11 +22,15 @@ final class Standings {
 
     private Standings() {}
 
+    static boolean isCourseCategory(String id) {
+        return id.matches("[MF]T[0-9]+[A-Z]*");
+    }
+
     static Result from(String categoryId, JsonNode document) {
         var draw = document.path("draw");
         var course = document.path("course");
         require(document.isObject() && document.path("scores").isObject(), "Datele categoriei sunt invalide.");
-        if (categoryId.matches("[MF]T[0-9]+")) {
+        if (isCourseCategory(categoryId)) {
             require(!draw.isObject() && document.path("scores").isEmpty(), "Categoria se desfășoară pe timp.");
             return course.isObject() ? course(categoryId, course) : null;
         }

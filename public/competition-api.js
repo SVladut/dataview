@@ -181,8 +181,8 @@ export async function adjustAthlete(change) {
   await operatorRequest('athletes/adjust', { method: 'POST', body: JSON.stringify(change) });
 }
 
-export async function readBrackets() {
-  return (await request('brackets')).json();
+export async function readBrackets(withRosters = false) {
+  return (await request(withRosters ? 'brackets?withRosters=true' : 'brackets')).json();
 }
 
 export async function redrawCategory(category, draw, expectedStorage) {
@@ -193,6 +193,10 @@ export async function splitCategory(category, draws, catalogTag, expectedStorage
   await publishCategoryChange(category, 'split', { draws, catalogTag }, expectedStorage);
 }
 
+export async function splitCourseCategory(category, courses, catalogTag, expectedStorage) {
+  await publishCategoryChange(category, 'split', { courses, catalogTag }, expectedStorage);
+}
+
 export async function cancelCategorySplit(category, expectedStorage) {
   await publishCategoryChange(category, 'cancel-split', {}, expectedStorage);
 }
@@ -200,7 +204,7 @@ export async function cancelCategorySplit(category, expectedStorage) {
 async function publishCategoryChange(category, action, values, expectedStorage) {
   const previous = snapshots.get(category);
   if (!previous || previous.storage !== expectedStorage) {
-    throw new ApiError(409, 'Categoria s-a actualizat. Verifică bracketul și confirmă din nou.');
+    throw new ApiError(409, 'Categoria s-a actualizat. Verifică lista și confirmă din nou.');
   }
   const response = await operatorRequest(`categories/${encodeURIComponent(category)}/${action}`, {
     method: 'POST',

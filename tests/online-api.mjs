@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { buildCompetition } from '../public/model.js';
 import { bracketEntrants, bracketRounds, groupSuffix, splitEntrants } from '../public/bracket-model.js';
 import { drawKey, newDraw, prepareMatch, scoreKey, updateMatch } from '../public/score-session.js';
-import { courseKey, restoreCourse, updateCourse } from '../public/course-session.js';
+import { courseKey, newCourse, restoreCourse, updateCourse } from '../public/course-session.js';
 
 const url = new URL(process.env.VICTORYCUP_TEST_API ?? 'http://127.0.0.1:18080');
 assert.ok(['localhost', '127.0.0.1'].includes(url.hostname), 'Testul poate folosi doar API-ul local.');
@@ -177,6 +177,56 @@ try {
   const firstFile = (await (await api('operator/diplomas', { cookie })).json()).find(file => file.id === first.job.id);
   assert.equal(firstFile.printed, true);
 
+  const timedState = async id => (await (await expect(await api(`categories/${id}/state`), 200)).json());
+  const timedTag = (await expect(await api('registrations'), 200)).headers.get('etag');
+  const initialCourse = newCourse(course);
+  await upload(course.id, { draw: null, course: initialCourse, scores: {} });
+  const timedParent = await timedState(course.id);
+  const timedGroups = splitEntrants(bracketEntrants(course), 2).map((people, index) => {
+    const suffix = groupSuffix(index);
+    return newCourse({ id: course.id + suffix, fullName: `${course.fullName} · Grupa ${suffix}`, participants: people });
+  });
+  const timedSplit = session => api(`categories/${course.id}/split`, {
+    method: 'POST', cookie: session, body: { revision: timedParent.revision, catalogTag: timedTag, courses: timedGroups },
+  });
+  assert.deepEqual((await Promise.all([timedSplit(cookie), timedSplit(otherDevice)])).map(response => response.status).sort(), [200, 409]);
+  const splitCourse = await timedState(course.id);
+  assert.deepEqual(splitCourse.document.groups.map(group => group.categoryId), timedGroups.map(group => group.categoryId));
+  const timedCatalog = await (await expect(await api('registrations?withTotals=true'), 200)).json();
+  assert.deepEqual(timedCatalog.categoryGroups.filter(group => group.parentCategoryId === course.id).map(group => group.slots),
+    timedGroups.map(group => group.athletes));
+  const timedDraws = await (await expect(await api('brackets?withRosters=true'), 200)).json();
+  assert.deepEqual(timedDraws.filter(group => group.parentCategoryId === course.id).map(group => group.slots),
+    timedGroups.map(group => group.athletes));
+  const [firstTimed, secondTimed] = timedGroups;
+  const firstTimedState = await timedState(firstTimed.categoryId);
+  const secondTimedState = await timedState(secondTimed.categoryId);
+  await expect(await api('athletes/adjust', { method: 'POST', cookie, body: {
+    source: { categoryId: course.id, revision: splitCourse.revision, groupId: firstTimed.categoryId, groupRevision: firstTimedState.revision },
+    destination: { categoryId: course.id, revision: splitCourse.revision, groupId: secondTimed.categoryId, groupRevision: secondTimedState.revision },
+    athleteId: firstTimed.athletes[0].id, catalogTag: timedTag,
+  } }), 204);
+  const editedTimed = (await timedState(firstTimed.categoryId)).document.course;
+  assert.deepEqual(editedTimed.athletes, firstTimed.athletes.slice(1));
+  const otherTimed = (await timedState(secondTimed.categoryId)).document.course;
+  assert.deepEqual(otherTimed.athletes, [...secondTimed.athletes, firstTimed.athletes[0]]);
+  const timedResult = {
+    ...editedTimed, runs: Object.fromEntries(editedTimed.athletes.map(({ id }, index) => [
+      id, { elapsedMs: 2000 + index * 100, startedAt: null, finished: true, mistakes: 0, finishedAt: 10000 + index },
+    ])),
+  };
+  await upload(firstTimed.categoryId, { draw: null, scores: {}, course: timedResult });
+  const childDiplomas = await (await expect(await api('operator/diplomas', { cookie }), 200)).json();
+  assert.ok(childDiplomas.some(file => file.categoryId === firstTimed.categoryId && file.active));
+  const timedSelection = { category: firstTimed.categoryId, athlete: editedTimed.athletes[0].id, podium: true };
+  await expect(await api('displays/timed-split', { method: 'PUT', cookie, body: { revision: 0, selection: timedSelection } }), 200);
+  await expect(await api(`categories/${course.id}/cancel-split`, { method: 'POST', cookie, body: {
+    revision: (await timedState(course.id)).revision,
+  } }), 200);
+  assert.equal((await timedState(firstTimed.categoryId)).document.withdrawn, true);
+  assert.deepEqual((await timedState(course.id)).document.course, initialCourse);
+  assert.equal((await view('timed-split')).display.selection, null);
+
   const courseStorage = storage();
   restoreCourse(course, courseStorage);
   for (const [index, athlete] of course.participants.entries()) {
@@ -324,6 +374,9 @@ try {
   assert.deepEqual((await readBrackets()).filter(draw => draw.categoryId.startsWith(kata.id)), groups.map(draw => ({
     categoryId: draw.categoryId, categoryName: draw.categoryName, parentCategoryId: kata.id,
   })));
+  const drawsWithRosters = await (await expect(await api('brackets?withRosters=true'), 200)).json();
+  assert.deepEqual(drawsWithRosters.filter(draw => draw.parentCategoryId === kata.id).map(draw => draw.slots),
+    groups.map(draw => draw.state.slots));
   await expect(await api(`categories/${kata.id}/state`, { method: 'PUT', cookie, body: {
     revision: divided.revision, document: { draw: kataDraw, scores: {}, course: null },
   } }), 409);

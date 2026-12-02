@@ -14,7 +14,7 @@ async function loadRoster(category) {
 }
 
 function changeGroupDraw(category, draw, athlete, adding) {
-  if (!category.parentCategoryId) return null;
+  if (!category.parentCategoryId || category.facets.family === 't') return null;
   if (!draw) throw new Error('Grupa a fost modificată. Redeschide lista sportivilor.');
   const entrants = draw.state.slots.filter(Boolean);
   if (adding) entrants.push({ id: athlete.id, name: athlete.name, club: athlete.club ?? '', members: [] });

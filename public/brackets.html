@@ -4,26 +4,42 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#0b0e14">
-    <title>Brackets · VictoryCup</title>
+    <meta name="description" content="Tragerile oficiale, scorurile și rezultatele VictoryCup, cu filtre pentru cluburi și sportivi.">
+    <title>Trageri și scoruri · VictoryCup</title>
     <script>try{document.documentElement.dataset.theme=localStorage.getItem('victorycup-theme')==='light'?'light':'dark'}catch{}</script>
     <link rel="icon" href="./favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="./styles.css?v=15">
     <link rel="stylesheet" href="./bottom-menu.css?v=2">
-    <link rel="stylesheet" href="./brackets.css?v=1">
-    <script src="./brackets.js?v=4" type="module"></script>
+    <link rel="stylesheet" href="./brackets.css?v=2">
+    <script src="./brackets.js?v=6" type="module"></script>
   </head>
   <body>
     <main class="container brackets-main">
-      <h1>Brackets<span>.</span></h1>
-      <p class="brackets-intro">Tragerile oficiale pentru categoriile eliminatorii.</p>
-      <div class="toolbar">
-        <label class="search-box">
-          <span class="sr-only">Caută o categorie</span>
-          <input id="brackets-search" type="search" placeholder="Caută după cod sau categorie…" autocomplete="off">
-        </label>
-        <label class="populated-filter"><input id="brackets-published" type="checkbox"> Doar trageri publicate</label>
+      <header class="brackets-header">
+        <p class="section-kicker">VICTORYCUP</p>
+        <h1>Trageri și scoruri<span>.</span></h1>
+        <p>Găsește sportivii clubului tău și urmărește meciurile, de la tragerea la sorți până la finală.</p>
+      </header>
+      <form class="brackets-filters" role="search" aria-label="Filtre pentru trageri">
+        <label class="filter-field"><span>Categorie sau cod</span>
+          <input id="brackets-search" type="search" placeholder="De exemplu, FKAT3 sau Kata" autocomplete="off"></label>
+        <label class="filter-field"><span>Nume sportiv</span>
+          <input id="brackets-athlete" type="search" placeholder="Caută după nume" autocomplete="off"></label>
+        <label class="filter-field"><span>Club</span>
+          <select id="brackets-club"><option value="">Toate cluburile</option></select></label>
+        <label class="filter-field"><span>Grupă de vârstă</span>
+          <select id="brackets-age"><option value="">Toate vârstele</option></select></label>
+        <label class="filter-field"><span>Sex</span>
+          <select id="brackets-sex"><option value="">Feminin și masculin</option><option value="female">Feminin</option><option value="male">Masculin</option></select></label>
+        <div class="brackets-filter-actions">
+          <label class="populated-filter"><input id="brackets-published" type="checkbox"> Doar trageri publicate</label>
+          <button type="reset" class="quiet-button" hidden>Șterge filtrele</button>
+        </div>
+      </form>
+      <div class="brackets-feedback">
+        <p id="brackets-status" role="status">Se încarcă tragerile…</p>
+        <button id="brackets-retry" type="button" class="quiet-button" hidden>Reîncearcă</button>
       </div>
-      <p id="brackets-status" role="status">Se încarcă tragerile…</p>
       <ul id="brackets-list" class="brackets-list" aria-label="Categorii"></ul>
     </main>
     <competition-menu page="brackets"></competition-menu>

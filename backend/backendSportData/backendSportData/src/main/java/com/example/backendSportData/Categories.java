@@ -14,6 +14,7 @@ import tools.jackson.databind.node.ArrayNode;
 
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -25,7 +26,8 @@ class Categories {
     record AthleteChange(RosterRef source, RosterRef destination, String athleteId, String teamId, String catalogTag,
                          String name, String club, JsonNode sourceDraw, JsonNode destinationDraw) {}
     record PublishedDraw(String categoryId, String categoryName,
-                         @JsonInclude(JsonInclude.Include.NON_NULL) String parentCategoryId) {}
+                         @JsonInclude(JsonInclude.Include.NON_NULL) String parentCategoryId,
+                         @JsonInclude(JsonInclude.Include.NON_NULL) JsonNode slots) {}
 
     record Snapshot(long revision, JsonNode document, long serverTime,
                     @JsonInclude(JsonInclude.Include.NON_NULL) String parentCategoryId) {
@@ -70,21 +72,31 @@ class Categories {
         return empty;
     }
 
-    List<PublishedDraw> publishedDraws() {
+    List<PublishedDraw> publishedDraws(boolean withRosters) {
         return jdbc.sql("""
-            select category_id, document->>'$.draw.categoryName', parent_category_id
+            select category_id, coalesce(document->>'$.draw.categoryName', document->>'$.course.categoryName'),
+                   parent_category_id,
+                   case when :withRosters then coalesce(document->'$.draw.state.slots', document->'$.course.athletes') end
             from victorycup_category_state
             where json_type(json_extract(document, '$.draw')) = 'OBJECT'
+               or (:withRosters and parent_category_id is not null and json_type(document->'$.course') = 'OBJECT')
             order by category_id
-            """).query((rs, row) -> new PublishedDraw(rs.getString(1), rs.getString(2), rs.getString(3))).list();
+            """).param("withRosters", withRosters).query((rs, row) -> {
+                var slots = rs.getString(4);
+                return new PublishedDraw(rs.getString(1), rs.getString(2), rs.getString(3),
+                    slots == null ? null : json.readTree(slots));
+            }).list();
     }
 
     JsonNode publishedGroups() {
         var groups = json.createArrayNode();
         jdbc.sql("""
-            select category_id, parent_category_id, document->>'$.draw.categoryName', document->'$.draw.state.slots'
+            select category_id, parent_category_id,
+                   coalesce(document->>'$.draw.categoryName', document->>'$.course.categoryName'),
+                   coalesce(document->'$.draw.state.slots', document->'$.course.athletes')
             from victorycup_category_state
-            where parent_category_id is not null and json_type(document->'$.draw') = 'OBJECT'
+            where parent_category_id is not null
+              and (json_type(document->'$.draw') = 'OBJECT' or json_type(document->'$.course') = 'OBJECT')
             order by category_id
             """).query((rs, row) -> {
                 var group = json.createObjectNode().put("categoryId", rs.getString(1))
@@ -107,9 +119,11 @@ class Categories {
     }
 
     @Transactional
-    Snapshot split(String id, long revision, String catalogTag, List<JsonNode> draws) {
-        if (draws == null || draws.size() < 2 || revision < 0 || id.matches("[MF]T\\d+")) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Alege cel puțin două grupe pentru o categorie eliminatorie.");
+    Snapshot split(String id, long revision, String catalogTag, List<JsonNode> draws, List<JsonNode> courses) {
+        boolean timed = Standings.isCourseCategory(id);
+        var entries = timed ? courses : draws;
+        if (entries == null || entries.size() < 2 || revision < 0 || (timed ? draws != null : courses != null)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Alege cel puțin două grupe cu formatul categoriei.");
         }
         var saved = lock(id);
         checkRevision(saved, revision);
@@ -117,11 +131,7 @@ class Categories {
         if (saved.parentCategoryId() != null || saved.document().has("groups")) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Categoria este deja împărțită sau face parte dintr-o împărțire.");
         }
-        var previousDraw = saved.document().path("draw");
-        if (!saved.document().path("scores").isEmpty() || !previousDraw.path("state").path("winners").isEmpty()
-            || !previousDraw.path("results").isEmpty() || saved.document().path("course").isObject()) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Arbitrajul categoriei a început. Împărțirea este disponibilă înainte de deschiderea meciurilor.");
-        }
+        requireUnplayed(id, saved);
 
         var live = registrations.catalog();
         if (!live.etag("registrations").equals(catalogTag)) {
@@ -131,7 +141,7 @@ class Categories {
         var sourceIds = new HashSet<String>();
         catalog.path("categories").forEach(category -> sourceIds.add(category.path("id").asText()));
         Set<String> expected = participantIds(catalog, id);
-        if (draws.size() > expected.size()) {
+        if (entries.size() > expected.size()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Numărul de grupe depășește numărul de participanți.");
         }
 
@@ -141,25 +151,25 @@ class Categories {
         var groups = parent.putArray("groups");
         var drawIds = new HashSet<String>();
         var assigned = new HashSet<String>();
-        for (int index = 0; index < draws.size(); index++) {
+        for (int index = 0; index < entries.size(); index++) {
             String code = id + suffix(index);
             if (!code.matches("[A-Za-z0-9_-]{1,40}") || sourceIds.contains(code)) {
                 throw new ResponseStatusException(HttpStatus.CONFLICT, "Codul " + code + " nu este disponibil pentru o subgrupă.");
             }
-            var draw = draws.get(index);
-            var roster = freshRoster(code, draw);
-            if (!drawIds.add(draw.path("drawId").asText()) || roster.size() < expected.size() / draws.size()
-                || roster.size() > (expected.size() + draws.size() - 1) / draws.size()) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Grupele trebuie să fie echilibrate și să aibă trageri distincte.");
+            var entry = entries.get(index);
+            var roster = timed ? freshCourseRoster(code, entry) : freshRoster(code, entry);
+            if ((!timed && !drawIds.add(entry.path("drawId").asText())) || roster.size() < expected.size() / entries.size()
+                || roster.size() > (expected.size() + entries.size() - 1) / entries.size()) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Grupele trebuie să fie echilibrate și să aibă liste distincte.");
             }
             for (String entrantId : roster.keySet()) {
                 if (!expected.contains(entrantId) || !assigned.add(entrantId)) {
                     throw new ResponseStatusException(HttpStatus.CONFLICT, "Înscrierile s-au schimbat sau un participant apare în mai multe grupe.");
                 }
             }
-            groups.addObject().put("categoryId", code).put("categoryName", draw.path("categoryName").asText())
+            groups.addObject().put("categoryId", code).put("categoryName", entry.path("categoryName").asText())
                 .put("participantCount", roster.size());
-            String document = serialize(drawDocument(draw));
+            String document = serialize(timed ? courseDocument(entry) : drawDocument(entry));
             int reused = jdbc.sql("""
                 update victorycup_category_state set revision = revision + 1, document = :document, updated_at = now(3)
                 where category_id = :code and parent_category_id = :parent and document->>'$.withdrawn' = 'true'
@@ -287,16 +297,16 @@ class Categories {
         var destinationParent = fromId.equals(toId) ? sourceParent
             : destinationGroup == null ? emptyDocument().put("mergePending", true) : groupParent(destination);
         if (sourceGroup != null) {
-            var remaining = roster(sourceGroup.document().path("draw"));
+            var remaining = groupRoster(sourceGroup);
             if (remaining.remove(key.athleteId()) == null) {
                 throw new ResponseStatusException(HttpStatus.CONFLICT, "Sportivul nu mai este repartizat în grupa sursă.");
             }
             replaceGroupRoster(from.groupId(), sourceGroup, remaining, change.sourceDraw(), sourceParent);
         }
         if (destinationGroup != null) {
-            var entrants = roster(destinationGroup.document().path("draw"));
+            var entrants = groupRoster(destinationGroup);
             var added = json.createObjectNode().put("id", key.athleteId()).put("name", name).put("club", club);
-            added.putArray("members");
+            if (!Standings.isCourseCategory(toId)) added.putArray("members");
             if (entrants.putIfAbsent(key.athleteId(), added) != null) {
                 throw new ResponseStatusException(HttpStatus.CONFLICT, "Sportivul este deja repartizat în grupa destinație.");
             }
@@ -324,7 +334,8 @@ class Categories {
             return null;
         }
         var group = lock(ref.groupId());
-        if (!ref.categoryId().equals(group.parentCategoryId()) || ref.groupRevision() == null || !group.document().path("draw").isObject()) {
+        if (!ref.categoryId().equals(group.parentCategoryId()) || ref.groupRevision() == null
+            || !(group.document().path("draw").isObject() || group.document().path("course").isObject())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Grupa selectată nu mai este activă.");
         }
         checkRevision(group, ref.groupRevision());
@@ -356,6 +367,12 @@ class Categories {
                 if (draw != null && !draw.isNull()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Grupa a rămas fără sportivi.");
                 withdrawGroups(List.of(id));
                 groups.remove(position);
+            } else if (group.document().path("course").isObject()) {
+                var course = (ObjectNode) group.document().path("course").deepCopy();
+                var athletes = course.putArray("athletes");
+                roster.values().forEach(athletes::add);
+                save(id, group, courseDocument(course));
+                row.put("participantCount", roster.size());
             } else {
                 var previous = group.document().path("draw");
                 if (!roster.equals(freshRoster(id, draw)) || !previous.path("categoryName").equals(draw.path("categoryName"))
@@ -372,6 +389,15 @@ class Categories {
 
     private void editGroupMember(String id, Snapshot group, Registrations.EntryKey key, String name, String club,
                                  String editedName, String editedClub) {
+        if (group.document().path("course").isObject()) {
+            var course = (ObjectNode) group.document().path("course").deepCopy();
+            if (courseRoster(course).get(key.athleteId()) instanceof ObjectNode athlete) {
+                athlete.put("name", editedName).put("club", editedClub);
+                save(id, group, courseDocument(course));
+                return;
+            }
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Sportivul nu mai apare în componența salvată a grupei.");
+        }
         var draw = (ObjectNode) group.document().path("draw").deepCopy();
         boolean team = !key.teamId().isEmpty();
         var slot = roster(draw).get(team ? key.teamId() : key.athleteId());
@@ -406,7 +432,7 @@ class Categories {
     }
 
     private static String format(JsonNode catalog, String id) {
-        if (id.matches("[MF]T\\d+")) return "course";
+        if (Standings.isCourseCategory(id)) return "course";
         boolean team = id.contains("KTEAM") || catalog.path("categories").valueStream().anyMatch(category ->
             id.equals(category.path("id").asText()) && "team".equals(category.path("kind").asText()));
         return team ? "team" : "individual";
@@ -445,7 +471,8 @@ class Categories {
     private List<String> lockGroups(String id) {
         return jdbc.sql("""
             select category_id from victorycup_category_state
-            where parent_category_id = :id and json_type(document->'$.draw') = 'OBJECT'
+            where parent_category_id = :id
+              and (json_type(document->'$.draw') = 'OBJECT' or json_type(document->'$.course') = 'OBJECT')
             order by category_id for update
             """).param("id", id).query(String.class).list();
     }
@@ -481,7 +508,7 @@ class Categories {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Împărțirea a fost anulată. Revino la categoria inițială.");
         }
         if (saved.document().has("groups")) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Categoria a fost împărțită. Deschide subgrupa din lista de bracketuri.");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Categoria a fost împărțită. Deschide o subgrupă.");
         }
         var official = saved.document().path("draw");
         var proposed = input.document().path("draw");
@@ -491,9 +518,7 @@ class Categories {
         if (!redraw && official.isObject() && !sameDraw(official, proposed)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Tragerea oficială este deja publicată.");
         }
-        if (saved.parentCategoryId() != null && (!official.path("categoryName").equals(proposed.path("categoryName"))
-            || !id.equals(proposed.path("categoryId").asText()) || !roster(official).equals(roster(proposed))
-            || input.document().path("course").isObject())) {
+        if (saved.parentCategoryId() != null && !sameGroupRoster(id, saved.document(), input.document())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Componența și denumirea unei subgrupe publicate sunt fixe.");
         }
         if (saved.document().has("mergePending")) {
@@ -553,6 +578,49 @@ class Categories {
         document.putNull("course");
         document.putObject("scores");
         return document;
+    }
+
+    private JsonNode courseDocument(JsonNode course) {
+        var document = emptyDocument();
+        document.set("course", course);
+        document.putNull("draw");
+        return document;
+    }
+
+    private Map<String, JsonNode> freshCourseRoster(String id, JsonNode course) {
+        if (course == null || !course.path("runs").isObject() || !course.path("runs").isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Este necesară o listă de start fără timpi salvați.");
+        }
+        Standings.from(id, courseDocument(course));
+        var roster = courseRoster(course);
+        if (roster.isEmpty() || roster.size() != course.path("athletes").size()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Lista de start este incompletă.");
+        }
+        return roster;
+    }
+
+    private static Map<String, JsonNode> courseRoster(JsonNode course) {
+        var roster = new LinkedHashMap<String, JsonNode>();
+        course.path("athletes").forEach(athlete -> roster.put(athlete.path("id").asText(), athlete));
+        return roster;
+    }
+
+    private static Map<String, JsonNode> groupRoster(Snapshot group) {
+        var document = group.document();
+        return document.path("course").isObject() ? courseRoster(document.path("course")) : roster(document.path("draw"));
+    }
+
+    private static boolean sameGroupRoster(String id, JsonNode official, JsonNode proposed) {
+        if (Standings.isCourseCategory(id)) {
+            var before = official.path("course");
+            var after = proposed.path("course");
+            return before.isObject() && after.isObject() && id.equals(after.path("categoryId").asText())
+                && before.path("categoryName").equals(after.path("categoryName")) && before.path("athletes").equals(after.path("athletes"));
+        }
+        var draw = proposed.path("draw");
+        return official.path("draw").path("categoryName").equals(draw.path("categoryName"))
+            && id.equals(draw.path("categoryId").asText()) && roster(official.path("draw")).equals(roster(draw))
+            && !proposed.path("course").isObject();
     }
 
     private static String suffix(int index) {

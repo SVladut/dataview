@@ -71,6 +71,14 @@
 .course-total { color: var(--male); font-weight: 800; }
 .course-list button { padding: 8px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface-2); color: var(--ink); font-weight: 700; }
 #course-continue { color: var(--primary-text); background: var(--ink); }
+.course-list-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.course-list-actions .bracket-link { margin: 0; }
+.course-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 12px; padding: 0; list-style: none; }
+.course-groups a { display: grid; height: 100%; gap: 5px; padding: 16px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); text-decoration: none; }
+.course-groups a:hover { border-color: var(--male); background: var(--surface-hover); }
+.course-groups strong { color: var(--male); }
+.course-groups small { color: var(--muted); }
+#course-split-status:empty { display: none; }
 @media (max-width: 700px) {
   .course-list, .course-list-header { padding-inline: 14px; }
   .course-list-heading { align-items: start; flex-direction: column; }

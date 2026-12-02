@@ -12,8 +12,9 @@
 #bracket-category { font-weight: 700; font-size: .875rem; margin: 0; }
 .bracket-club-rule { color: var(--muted); font-size: .875rem; }
 .bracket-toolbar { display: flex; flex-wrap: wrap; gap: 8px; }
-.bracket-toolbar button, .roster-heading button { min-height: 40px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); font-size: .875rem; font-weight: 650; }
-.bracket-toolbar button:hover:not(:disabled), .roster-heading button:hover { background: var(--surface-hover); color: var(--ink); }
+.bracket-toolbar button, .roster-heading button, #share-bracket { min-height: 40px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); font-size: .875rem; font-weight: 650; }
+.bracket-toolbar button:hover:not(:disabled), .roster-heading button:hover, #share-bracket:hover { background: var(--surface-hover); color: var(--ink); }
+#share-bracket { display: inline-flex; align-items: center; justify-content: center; color: var(--male); text-decoration: none; }
 .bracket-toolbar button:active:not(:disabled), .roster-heading button:active { transform: translateY(1px); }
 .bracket-toolbar button:disabled { opacity: .45; cursor: default; }
 #start-match { background: var(--ink); color: var(--primary-text); border-color: var(--ink); }
