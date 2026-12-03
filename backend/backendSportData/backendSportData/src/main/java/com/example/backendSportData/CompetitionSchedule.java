@@ -25,7 +25,8 @@ class CompetitionSchedule {
     private static final int LUNCH = 12 * 3600 + 30 * 60;
     private static final int RESUME = 13 * 3600;
     private static final int CHANGEOVER = 5 * 60;
-    private static final int COURSE_RUN_SECONDS = 60;
+    private static final int COURSE_RUN_SECONDS = 45;
+    private static final int MAKIWARA_MATCH_SECONDS = 30;
     private static final int MATCH_SECONDS = 150;
     private static final Pattern CODE = Pattern.compile("^([FM])(KATOPEN|KAT|KTEAM|KUOPEN|KU|MM|T)([0-9]+)$");
     private static final Pattern NUMBER = Pattern.compile("[0-9]{1,3}");
@@ -197,7 +198,8 @@ class CompetitionSchedule {
 
     private static int duration(Entry entry) {
         if (entry.event() == Event.COURSE) return entry.participants() * COURSE_RUN_SECONDS;
-        return (entry.participants() - 1) * MATCH_SECONDS;
+        int matchSeconds = entry.event() == Event.MAKIWARA ? MAKIWARA_MATCH_SECONDS : MATCH_SECONDS;
+        return (entry.participants() - 1) * matchSeconds;
     }
 
     private static Event event(String prefix) {

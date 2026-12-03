@@ -26,8 +26,8 @@ class CompetitionScheduleTest {
         assertEquals(List.of("FT1", "FT3", "FMM1", "FKAT3", "MKAT3", "FKAT4", "FKTEAM1", "FKU1", "MKU1", "FKU7"),
             new ArrayList<>(times.keySet()));
         assertTime(times, "FT1", 'A', "09:30");
-        assertTime(times, "FT3", 'A', "09:37");
-        assertTime(times, "FMM1", 'A', "09:43");
+        assertTime(times, "FT3", 'A', "09:36:30");
+        assertTime(times, "FMM1", 'A', "09:42:15");
         assertTime(times, "FKAT3", 'B', "09:30");
         assertTime(times, "MKAT3", 'C', "09:30");
         assertTime(times, "FKAT4", 'B', "09:42:30");
@@ -39,22 +39,22 @@ class CompetitionScheduleTest {
 
     @Test
     void keepsLunchFreeAndUsesOnlyTheSubgroupsOfASplitCategory() throws Exception {
-        var catalog = catalog(Map.of("FT1", 168, "FT2", 12, "FT3", 8, "FMM1", 1));
+        var catalog = catalog(Map.of("FT1", 224, "FT2", 12, "FT3", 8, "FMM1", 1));
         var states = List.of(courseGroup("FT3A", 4), courseGroup("FT3B", 4));
         var times = new CompetitionSchedule(json).plan(catalog, states);
         assertTime(times, "FT1", 'A', "09:30");
         assertTime(times, "FT2", 'A', "13:00");
-        assertTime(times, "FT3A", 'A', "13:17");
-        assertTime(times, "FT3B", 'A', "13:26");
-        assertTime(times, "FMM1", 'A', "13:35");
+        assertTime(times, "FT3A", 'A', "13:14");
+        assertTime(times, "FT3B", 'A', "13:22");
+        assertTime(times, "FMM1", 'A', "13:30");
         assertFalse(times.containsKey("FT3"));
     }
 
     @Test
-    void allowsTheLastRunToFinishAtLunchAndRestartsAtOne() throws Exception {
-        var times = new CompetitionSchedule(json).plan(catalog(Map.of("FT1", 165, "FT2", 10, "FT3", 1)), List.of());
-        assertTime(times, "FT2", 'A', "12:20");
-        assertTime(times, "FT3", 'A', "13:00");
+    void allowsTheLastMatchToFinishAtLunchAndRestartsAtOne() throws Exception {
+        var times = new CompetitionSchedule(json).plan(catalog(Map.of("FT1", 220, "FMM1", 21, "FMM2", 2)), List.of());
+        assertTime(times, "FMM1", 'A', "12:20");
+        assertTime(times, "FMM2", 'A', "13:00");
     }
 
     @Test
@@ -65,8 +65,8 @@ class CompetitionScheduleTest {
         var catalog = catalog(Map.of("FMM1", 4, "FMM2", 1, "FMM3", 2));
         var times = new CompetitionSchedule(json).plan(catalog, List.of(new Categories.ExportDraw("FMM1", null, state)));
         assertTime(times, "FMM1", 'A', "09:30");
-        assertTime(times, "FMM2", 'A', "09:40");
-        assertTime(times, "FMM3", 'A', "09:45");
+        assertTime(times, "FMM2", 'A', "09:36");
+        assertTime(times, "FMM3", 'A', "09:41");
     }
 
     @Test
@@ -74,22 +74,24 @@ class CompetitionScheduleTest {
         var catalog = catalog(Map.of("FT1", 2, "FMM1", 3, "FKAT3", 4, "MKAT3", 8));
         var snapshot = new Categories.ExportSnapshot(catalog, List.of());
         var layout = new TimetableOrder.Layout(3, Map.of(
-            "A", List.of("obsolete", "FMM1"), "B", List.of("FKAT3", "FT1"), "C", List.of()));
+            "A", List.of("obsolete"), "B", List.of("FT1", "FMM1", "FKAT3"), "C", List.of()));
         var planner = new CompetitionSchedule(json);
         var timetable = planner.timetable(snapshot, layout);
         assertEquals(3L, timetable.revision());
-        assertEquals(List.of("FMM1", "FKAT3", "MKAT3", "FT1"),
+        assertEquals(List.of("FT1", "MKAT3", "FMM1", "FKAT3"),
             timetable.categories().stream().map(CompetitionSchedule.ScheduledCategory::categoryId).toList());
-        var moved = timetable.categories().get(3);
+        var moved = timetable.categories().get(0);
         assertEquals('B', moved.tatami());
-        assertEquals("09:42:30", moved.start());
+        assertEquals("09:30", moved.start());
         assertEquals("Traseu Feminin Sub 6 ani 10–9 KYU", moved.categoryName());
+        assertEquals("09:36:30", timetable.categories().get(2).start());
+        assertEquals("09:42:30", timetable.categories().get(3).start());
         try (var pdf = Loader.loadPDF(TimetablePdf.generate(timetable))) {
             assertEquals(1, pdf.getNumberOfPages());
             String text = new PDFTextStripper().getText(pdf);
             assertTrue(text.contains("Tatami A") && text.contains("Tatami B") && text.contains("Tatami C"));
-            assertTrue(text.contains("09:42:30") && text.contains("12:30 – 13:00"));
-            assertTrue(text.indexOf("FKAT3") < text.indexOf("FT1"));
+            assertTrue(text.contains("09:36:30") && text.contains("09:42:30") && text.contains("12:30 – 13:00"));
+            assertTrue(text.indexOf("FT1") < text.indexOf("FMM1"));
             assertTrue(text.indexOf("FMM1") < text.indexOf("FKAT3"));
         }
     }
