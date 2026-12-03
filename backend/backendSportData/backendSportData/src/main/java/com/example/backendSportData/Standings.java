@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Locale;
 
 final class Standings {
-    static final int COURSE_PENALTY_SECONDS = 3;
+    static final int COURSE_PENALTY_SECONDS = 1;
     private static final Locale ROMANIAN = Locale.forLanguageTag("ro-RO");
 
     record DiplomaPage(String name, String club, int place) {}

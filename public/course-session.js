@@ -1,4 +1,4 @@
-import { changeCourseRun, courseRun } from './course-model.js?v=1';
+import { changeCourseRun, courseRun } from './course-model.js?v=2';
 
 export const courseKey = categoryId => `victorycup-course:${categoryId}`;
 

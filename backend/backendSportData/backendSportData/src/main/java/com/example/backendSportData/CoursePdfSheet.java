@@ -67,7 +67,7 @@ final class CoursePdfSheet {
                     }
                 }
                 text(stream, font, "Timp final = timp cronometrat + " + Standings.COURSE_PENALTY_SECONDS
-                    + " secunde pentru fiecare greșeală.", 426, 24, 10, 585, MUTED);
+                    + " s pentru fiecare greșeală.", 426, 24, 10, 585, MUTED);
                 text(stream, font, "Fișa " + (pageIndex + 1) + " / " + pages, 426, 755, 10, 63, MUTED);
                 resultsAndSignature(stream, font);
             }

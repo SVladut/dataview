@@ -58,7 +58,8 @@ class BracketPdfTest {
             assertTrue(text.contains("Tatami A · 09:30"));
             assertTrue(text.contains("Timp cronometrat") && text.contains("Greșeli") && text.contains("Timp final"));
             assertTrue(text.contains("ANA ȚARĂ") && text.contains("Club Brașov") && text.contains("IULIA MATEI"));
-            assertTrue(text.contains("00:10,25") && text.contains("00:13,25"));
+            assertTrue(text.contains("00:10,25") && text.contains("00:11,25"));
+            assertTrue(text.contains("1 s pentru fiecare greșeală"));
             assertFalse(text.contains("00:04,27"));
         }
     }

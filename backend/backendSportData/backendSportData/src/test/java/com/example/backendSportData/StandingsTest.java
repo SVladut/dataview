@@ -25,7 +25,7 @@ class StandingsTest {
                      "d":{"elapsedMs":11000,"mistakes":0,"startedAt":null,"finished":true,"finishedAt":1300}}}}
             """);
         var result = Standings.from("FT1", document);
-        assertEquals(List.of("IOANA", "ANA", "RUXANDRA", "MARA"), result.pages().stream().map(Standings.DiplomaPage::name).toList());
+        assertEquals(List.of("ANA", "IOANA", "RUXANDRA", "MARA"), result.pages().stream().map(Standings.DiplomaPage::name).toList());
         assertEquals(List.of(1, 2, 3, 3), result.pages().stream().map(Standings.DiplomaPage::place).toList());
         assertEquals(Instant.ofEpochMilli(1300), result.date());
 

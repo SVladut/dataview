@@ -3,7 +3,7 @@ import { categoryStorage, readBrackets, readCatalog, syncCategory } from './comp
 import { readDraw, channelName } from './score-session.js?v=22';
 import { readCourse } from './course-session.js?v=2';
 import { filterKey, filterOptions, filterPublicCategories, publicCategories } from './public-brackets-model.js?v=2';
-import { courseView, drawView, entrantsView, node } from './public-bracket-view.js?v=2';
+import { courseView, drawView, entrantsView, node } from './public-bracket-view.js?v=3';
 
 const form = document.querySelector('.brackets-filters');
 const list = document.querySelector('#brackets-list');

@@ -1,5 +1,5 @@
 import { athleteDisplayName } from './model.js?v=16';
-import { courseElapsed, courseRanking, courseRun, formatCourseTime, nextCourseAthlete, PENALTY_SECONDS } from './course-model.js?v=1';
+import { courseElapsed, courseRanking, courseRun, formatCourseTime, nextCourseAthlete, PENALTY_SECONDS } from './course-model.js?v=2';
 import { readCourse, updateCourse } from './course-session.js?v=2';
 import { categoryStorage, changeCategory, selectDisplay, serverNow, syncCategory } from './competition-api.js?v=5';
 import { courseSelection, openDisplayWindow, tatami, tatamiUrl } from './display.js?v=1';
@@ -10,6 +10,7 @@ export function setupCourseScore(audience, podium) {
   const arena = byId('course-arena');
   const toggle = byId('course-toggle');
   const mistakes = byId('course-mistakes');
+  byId('course-mistake-rate').textContent = `+${PENALTY_SECONDS} s fiecare`;
   const finish = byId('course-finish');
   const reset = byId('course-reset');
   const startNext = byId('course-start-next');

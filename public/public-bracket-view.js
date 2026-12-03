@@ -1,7 +1,7 @@
 import { bracketRounds, roundLabel } from './bracket-model.js?v=21';
 import { bracketMatchScores } from './score-session.js?v=22';
 import { athleteDisplayName } from './model.js?v=20';
-import { courseRanking, courseRun, formatCourseTime } from './course-model.js?v=1';
+import { courseRanking, courseRun, formatCourseTime } from './course-model.js?v=2';
 import { entrantPeople, matchesPerson } from './public-brackets-model.js?v=2';
 
 export function node(tag, className, value) {

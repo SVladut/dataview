@@ -1,4 +1,4 @@
-export const PENALTY_SECONDS = 3;
+export const PENALTY_SECONDS = 1;
 export const emptyRun = { elapsedMs: 0, startedAt: null, mistakes: 0, finished: false };
 
 export function courseElapsed(run, now = Date.now()) {

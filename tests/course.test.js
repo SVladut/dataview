@@ -14,8 +14,8 @@ test('the stopwatch resumes after a stop and applies mistakes only when saving',
   assert.throws(() => changeCourseRun(run, { type: 'finish', count: -1 }));
   assert.throws(() => changeCourseRun(run, { type: 'finish', count: 1.5 }));
   run = changeCourseRun(run, { type: 'finish', count: 2 }, 12000);
-  assert.equal(courseTime(run), 823);
-  assert.equal(formatCourseTime(courseTime(run)), '00:08,23');
+  assert.equal(courseTime(run), 423);
+  assert.equal(formatCourseTime(courseTime(run)), '00:04,23');
   assert.equal(run.finishedAt, 12000);
   assert.throws(() => changeCourseRun(run, { type: 'toggle' }));
 });
@@ -35,7 +35,7 @@ test('saved results rank by penalized time and award two bronze places when four
   }
   save('a', 5000, 2);
   save('b', 6500, 0);
-  save('d', 8000, 1);
+  save('d', 6000, 1);
   const incomplete = readCourse(category.id, storage);
   assert.equal(nextCourseAthlete(incomplete, 'd').id, 'c');
   assert.deepEqual(courseRanking(incomplete).map(row => row.place), [1, 2, 3]);
@@ -43,7 +43,7 @@ test('saved results rank by penalized time and award two bronze places when four
   const restored = restoreCourse(category, storage);
   assert.equal(nextCourseAthlete(restored, 'd'), null);
   assert.deepEqual(courseRanking(restored).map(row => [row.entrant.id, row.place, row.time]),
-    [['b', 1, 650], ['d', 2, 1100], ['a', 3, 1100], ['c', 3, 1200]]);
+    [['b', 1, 650], ['d', 2, 700], ['a', 3, 700], ['c', 3, 1200]]);
   const reset = updateCourse(category.id, 'a', { type: 'reset' }, storage);
   assert.equal(nextCourseAthlete(reset, 'd').id, 'a');
   assert.equal(courseRanking(reset).length, 3);

@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="./course.css?v=2">
     <link rel="stylesheet" href="./diploma-workspace.css?v=1">
     <script>document.documentElement.dataset.view=new URLSearchParams(location.search).get('view')==='public'?'public':'operator'</script>
-    <script src="./score.js?v=28" type="module"></script>
+    <script src="./score.js?v=29" type="module"></script>
   </head>
   <body class="score-page">
     <div id="match-view" class="score-view">
@@ -98,7 +98,7 @@
         <div id="course-controls" class="course-controls" data-operator>
           <button id="course-toggle" type="button" aria-keyshortcuts="Space" title="Scurtătură · Space">Pornește · Space</button>
           <form id="course-save" class="course-save">
-            <label for="course-mistakes">Greșeli <small>+3 s fiecare</small></label>
+            <label for="course-mistakes">Greșeli <small id="course-mistake-rate"></small></label>
             <input id="course-mistakes" type="number" inputmode="numeric" min="0" max="999" step="1" required value="0">
             <button id="course-finish" type="submit">Salvează timpul</button>
           </form>
