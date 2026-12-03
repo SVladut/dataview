@@ -104,13 +104,51 @@ class CompetitionScheduleTest {
         var layout = new TimetableOrder.Layout(1, Map.of(
             "A", List.of("FT3A"), "B", List.of("FKAT3", "FMM3"), "C", List.of("FT5", "MKAT4")));
         var timetable = planner.timetable(snapshot, layout);
-        assertEquals(List.of(new CompetitionSchedule.Overlap("FT3A", "FMM3", "6–7 ani", "10–9 KYU", "09:35", "09:36")),
+        assertEquals(List.of(new CompetitionSchedule.Overlap("FT3A", "FMM3", "6–7 ani", "10–9 KYU", "09:35", "09:36", null)),
             timetable.overlaps());
 
         var moved = new TimetableOrder.Layout(2, Map.of(
             "A", List.of("FT3A"), "B", List.of("MKAT4", "FMM3"), "C", List.of("FKAT3", "FT5")));
         // FMM3 now starts at 09:37:30, the exact end of FT3A.
         assertTrue(planner.timetable(snapshot, moved).overlaps().isEmpty());
+    }
+
+    @Test
+    void recommendsAPlacementOnlyAfterCheckingTheShiftedCategories() throws Exception {
+        var catalog = catalog(Map.of("FT3", 6, "FT4", 4, "FMM3", 3, "MT4", 4));
+        var snapshot = new Categories.ExportSnapshot(catalog, List.of());
+        var layout = new TimetableOrder.Layout(1, Map.of(
+            "A", List.of("FT3", "FT4"), "B", List.of("FMM3"), "C", List.of("MT4")));
+        var planner = new CompetitionSchedule(json);
+
+        var sameTatami = new TimetableOrder.Layout(2, Map.of(
+            "A", List.of("FT4", "FT3"), "B", List.of("FMM3"), "C", List.of("MT4")));
+        var newOverlap = planner.timetable(snapshot, sameTatami).overlaps().get(0);
+        assertEquals("FT4", newOverlap.firstCategoryId());
+        assertEquals("MT4", newOverlap.secondCategoryId());
+
+        var overlaps = planner.timetable(snapshot, layout, true).overlaps();
+        assertEquals(1, overlaps.size());
+        var recommendation = overlaps.get(0).recommendation();
+        assertEquals(new CompetitionSchedule.Recommendation("FMM3", 'C', "09:38", "MT4"), recommendation);
+
+        var applied = new TimetableOrder.Layout(2, Map.of(
+            "A", List.of("FT3", "FT4"), "B", List.of(), "C", List.of("MT4", "FMM3")));
+        var timetable = planner.timetable(snapshot, applied, true);
+        assertTrue(timetable.overlaps().isEmpty());
+        assertEquals(recommendation.start(), timetable.categories().stream()
+            .filter(category -> category.categoryId().equals(recommendation.categoryId())).findFirst().orElseThrow().start());
+    }
+
+    @Test
+    void reportsWhenNeitherCategoryCanBeMovedWithoutCreatingAnotherOverlap() throws Exception {
+        var catalog = catalog(Map.of("FT3", 6, "FT4", 4, "FMM3", 3, "FMM4", 3, "MT4", 4));
+        var snapshot = new Categories.ExportSnapshot(catalog, List.of());
+        var layout = new TimetableOrder.Layout(1, Map.of(
+            "A", List.of("FT3", "FT4"), "B", List.of("FMM3", "FMM4"), "C", List.of("MT4")));
+        var overlaps = new CompetitionSchedule(json).timetable(snapshot, layout, true).overlaps();
+        assertEquals(1, overlaps.size());
+        assertNull(overlaps.get(0).recommendation());
     }
 
     @Test

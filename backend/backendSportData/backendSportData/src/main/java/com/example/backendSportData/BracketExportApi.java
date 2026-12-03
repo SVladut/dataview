@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -40,18 +41,21 @@ class BracketExportApi {
     }
 
     @GetMapping("/api/brackets/timetable")
-    ResponseEntity<CompetitionSchedule.Timetable> timetable() {
-        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(schedule.timetable(categories.dataForExport(), order.read()));
+    ResponseEntity<CompetitionSchedule.Timetable> timetable(@RequestParam(defaultValue = "false") boolean recommend) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+            .body(schedule.timetable(categories.dataForExport(), order.read(), recommend));
     }
 
     @GetMapping("/api/operator/timetable")
-    ResponseEntity<CompetitionSchedule.Timetable> operatorTimetable(HttpServletRequest request) {
+    ResponseEntity<CompetitionSchedule.Timetable> operatorTimetable(
+        @RequestParam(defaultValue = "false") boolean recommend, HttpServletRequest request) {
         access.operator(request);
-        return timetable();
+        return timetable(recommend);
     }
 
     @PutMapping(value = "/api/operator/timetable", consumes = MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity<CompetitionSchedule.Timetable> reorder(@RequestBody TimetableOrder.Layout layout, HttpServletRequest request) {
+    ResponseEntity<CompetitionSchedule.Timetable> reorder(@RequestBody TimetableOrder.Layout layout,
+        @RequestParam(defaultValue = "false") boolean recommend, HttpServletRequest request) {
         access.operator(request);
         if (layout.mats() == null || !layout.mats().keySet().equals(Set.copyOf(TimetableOrder.TATAMIS))) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Lista suprafețelor este invalidă.");
@@ -66,7 +70,7 @@ class BracketExportApi {
         if (!proposed.equals(schedule.plan(snapshot.catalog(), snapshot.states()).keySet())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Lista categoriilor s-a schimbat. Ordinea actuală a fost reîncărcată.");
         }
-        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(schedule.timetable(snapshot, order.save(layout)));
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(schedule.timetable(snapshot, order.save(layout), recommend));
     }
 
     @GetMapping(value = "/api/brackets/timetable/pdf", produces = MediaType.APPLICATION_PDF_VALUE)

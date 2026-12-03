@@ -39,7 +39,9 @@ class CompetitionSchedule {
     }
 
     record ScheduledCategory(String categoryId, String categoryName, char tatami, String start, boolean afterLunch) {}
-    record Overlap(String firstCategoryId, String secondCategoryId, String ageGroup, String grade, String start, String end) {}
+    record Recommendation(String categoryId, char tatami, String start, String afterCategoryId) {}
+    record Overlap(String firstCategoryId, String secondCategoryId, String ageGroup, String grade, String start,
+                   String end, Recommendation recommendation) {}
     record Timetable(long revision, String opening, String lunchStart, String lunchEnd,
                      List<ScheduledCategory> categories, List<Overlap> overlaps) {}
 
@@ -51,6 +53,19 @@ class CompetitionSchedule {
     private record Rule(String age, String grade) {}
     private record Entry(String id, Event event, Rule rule, int gender, int number, int participants) {}
     private record Interval(Entry entry, Time start, int end) {}
+    private record CategoryPair(String first, String second) {
+        static CategoryPair of(String first, String second) {
+            return first.compareTo(second) < 0 ? new CategoryPair(first, second) : new CategoryPair(second, first);
+        }
+    }
+    private record Conflict(Interval earlier, Interval later) {
+        CategoryPair pair() { return CategoryPair.of(earlier.entry().id(), later.entry().id()); }
+    }
+    private record Move(String id, Time start, String afterId, boolean changesTatami, long shiftSeconds) {
+        Recommendation recommendation() { return new Recommendation(id, start.tatami(), start.label(), afterId); }
+    }
+    private static final Comparator<Move> MOVE_ORDER = Comparator.comparing(Move::changesTatami)
+        .thenComparingLong(Move::shiftSeconds);
     private final Map<String, Rule> rules = new HashMap<>();
     private final JsonMapper json;
 
@@ -137,15 +152,24 @@ class CompetitionSchedule {
         }
         schedule.forEach(custom::putIfAbsent);
 
+        return scheduleInOrder(lanes(custom), durations);
+    }
+
+    private static Map<Character, List<String>> lanes(Map<String, Time> times) {
+        var lanes = new LinkedHashMap<Character, List<String>>();
+        TimetableOrder.TATAMIS.forEach(mat -> lanes.put(mat.charAt(0), new ArrayList<>()));
+        times.forEach((id, time) -> lanes.get(time.tatami()).add(id));
+        return lanes;
+    }
+
+    private static Map<String, Time> scheduleInOrder(Map<Character, List<String>> order, Map<String, Integer> durations) {
         var result = new LinkedHashMap<String, Time>();
-        for (String mat : TimetableOrder.TATAMIS) {
-            char letter = mat.charAt(0);
+        for (var lane : order.entrySet()) {
             int available = OPENING;
-            for (var entry : custom.entrySet()) {
-                if (entry.getValue().tatami() != letter) continue;
-                int length = durations.get(entry.getKey());
+            for (String id : lane.getValue()) {
+                int length = durations.get(id);
                 int start = startAt(available, length);
-                result.put(entry.getKey(), new Time(letter, start));
+                result.put(id, new Time(lane.getKey(), start));
                 available = start + length + CHANGEOVER;
             }
         }
@@ -153,6 +177,10 @@ class CompetitionSchedule {
     }
 
     Timetable timetable(Categories.ExportSnapshot snapshot, TimetableOrder.Layout layout) {
+        return timetable(snapshot, layout, false);
+    }
+
+    Timetable timetable(Categories.ExportSnapshot snapshot, TimetableOrder.Layout layout, boolean recommend) {
         var names = new HashMap<String, String>();
         for (var category : snapshot.catalog().document().path("categories")) {
             String id = category.path("id").asText();
@@ -173,10 +201,23 @@ class CompetitionSchedule {
                 entry.getValue().tatami(), entry.getValue().label(), entry.getValue().seconds() >= RESUME))
             .toList();
         return new Timetable(layout.revision(), formatTime(OPENING), formatTime(LUNCH), formatTime(RESUME),
-            rows, overlaps(entries, times));
+            rows, overlaps(entries, times, recommend));
     }
 
-    private static List<Overlap> overlaps(List<Entry> entries, Map<String, Time> times) {
+    private static List<Overlap> overlaps(List<Entry> entries, Map<String, Time> times, boolean recommend) {
+        var conflicts = conflicts(entries, times);
+        var moves = recommend && !conflicts.isEmpty() ? recommendations(entries, times, conflicts) : Map.<CategoryPair, Move>of();
+        return conflicts.stream().map(conflict -> {
+            var earlier = conflict.earlier();
+            var later = conflict.later();
+            var rule = later.entry().rule();
+            var move = moves.get(conflict.pair());
+            return new Overlap(earlier.entry().id(), later.entry().id(), rule.age(), rule.grade(), later.start().label(),
+                formatTime(Math.min(earlier.end(), later.end())), move == null ? null : move.recommendation());
+        }).toList();
+    }
+
+    private static List<Conflict> conflicts(List<Entry> entries, Map<String, Time> times) {
         var intervals = entries.stream()
             .filter(entry -> !entry.rule().age().isBlank() && !entry.rule().grade().isBlank())
             .map(entry -> {
@@ -187,18 +228,66 @@ class CompetitionSchedule {
             .sorted(Comparator.comparingInt((Interval interval) -> interval.start().seconds())
                 .thenComparingInt(interval -> interval.start().tatami()))
             .toList();
-        var overlaps = new ArrayList<Overlap>();
-        for (int i = 0; i < intervals.size(); i++) {
-            var later = intervals.get(i);
-            for (var earlier : intervals.subList(0, i)) {
-                var rule = later.entry().rule();
-                if (earlier.end() <= later.start().seconds() || earlier.start().tatami() == later.start().tatami()
-                    || !earlier.entry().rule().equals(rule)) continue;
-                overlaps.add(new Overlap(earlier.entry().id(), later.entry().id(), rule.age(), rule.grade(),
-                    later.start().label(), formatTime(Math.min(earlier.end(), later.end()))));
+        var conflicts = new ArrayList<Conflict>();
+        var previousByTatami = new LinkedHashMap<Character, Interval>();
+        for (var later : intervals) {
+            // Each tatami is sequential, so only its latest interval can still be active.
+            for (var earlier : previousByTatami.values()) {
+                if (earlier.end() > later.start().seconds() && earlier.start().tatami() != later.start().tatami()
+                    && earlier.entry().rule().equals(later.entry().rule())) {
+                    conflicts.add(new Conflict(earlier, later));
+                }
             }
+            previousByTatami.put(later.start().tatami(), later);
         }
-        return overlaps;
+        return conflicts;
+    }
+
+    private static Map<CategoryPair, Move> recommendations(List<Entry> entries, Map<String, Time> times, List<Conflict> conflicts) {
+        var pairsByCategory = new LinkedHashMap<String, List<CategoryPair>>();
+        var existingPairs = new HashSet<CategoryPair>();
+        for (var conflict : conflicts) {
+            var pair = conflict.pair();
+            existingPairs.add(pair);
+            pairsByCategory.computeIfAbsent(pair.first(), id -> new ArrayList<>()).add(pair);
+            pairsByCategory.computeIfAbsent(pair.second(), id -> new ArrayList<>()).add(pair);
+        }
+        var durations = new HashMap<String, Integer>();
+        entries.forEach(entry -> durations.put(entry.id(), duration(entry)));
+        var order = lanes(times);
+        var best = new HashMap<CategoryPair, Move>();
+        for (var category : pairsByCategory.entrySet()) {
+            String id = category.getKey();
+            char currentTatami = times.get(id).tatami();
+            var source = order.get(currentTatami);
+            int currentIndex = source.indexOf(id);
+            source.remove(currentIndex);
+            for (var destination : order.entrySet()) {
+                boolean changesTatami = destination.getKey() != currentTatami;
+                var lane = destination.getValue();
+                for (int index = 0; index <= lane.size(); index++) {
+                    if (!changesTatami && index == currentIndex) continue;
+                    lane.add(index, id);
+                    var simulated = scheduleInOrder(order, durations);
+                    lane.remove(index);
+                    var remainingPairs = new HashSet<CategoryPair>();
+                    for (var conflict : conflicts(entries, simulated)) remainingPairs.add(conflict.pair());
+                    if (!existingPairs.containsAll(remainingPairs) || remainingPairs.containsAll(category.getValue())) continue;
+
+                    long shift = times.entrySet().stream().mapToLong(entry ->
+                        Math.abs((long) entry.getValue().seconds() - simulated.get(entry.getKey()).seconds())).sum();
+                    String after = index == 0 ? null : lane.get(index - 1);
+                    var move = new Move(id, simulated.get(id), after, changesTatami, shift);
+                    for (var pair : category.getValue()) {
+                        if (!remainingPairs.contains(pair)) {
+                            best.merge(pair, move, (previous, next) -> MOVE_ORDER.compare(previous, next) <= 0 ? previous : next);
+                        }
+                    }
+                }
+            }
+            source.add(currentIndex, id);
+        }
+        return best;
     }
 
     private String categoryName(String id, String fallback) {

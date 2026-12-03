@@ -13,6 +13,8 @@ const downloads = document.querySelectorAll('.timetable-controls a[download]');
 const instructions = document.querySelector('.timetable-instructions');
 const letters = ['A', 'B', 'C'];
 const operatorPath = 'operator/timetable';
+const showingOverlaps = () => check.getAttribute('aria-expanded') === 'true';
+const recommendationQuery = '?recommend=true';
 let timetable;
 let editing = false;
 let loading = false;
@@ -149,7 +151,7 @@ function render() {
 
 function renderOverlaps() {
   const { categories, overlaps = [] } = timetable;
-  overlapPanel.hidden = check.hidden || check.getAttribute('aria-expanded') !== 'true';
+  overlapPanel.hidden = check.hidden || !showingOverlaps();
   const affected = new Set(overlapPanel.hidden ? [] : overlaps.flatMap(pair => [pair.firstCategoryId, pair.secondCategoryId]));
   board.querySelectorAll('[data-category]').forEach(row =>
     row.classList.toggle('has-overlap', affected.has(row.dataset.category)));
@@ -170,24 +172,37 @@ function renderOverlaps() {
       link.append(node('strong', '', `${id} · Tatami ${category.tatami}`), node('span', '', category.categoryName));
       links.append(link);
     }
-    item.append(details, links);
+    const suggestion = node('div', 'overlap-recommendation');
+    const recommendation = pair.recommendation;
+    if (recommendation) {
+      const { categoryId, tatami, start, afterCategoryId } = recommendation;
+      const position = afterCategoryId ? `după ${afterCategoryId}` : 'la începutul listei';
+      suggestion.append(node('strong', '', `Mută ${categoryId} pe Tatami ${tatami} ${position}`),
+        node('span', '', `Start estimat ${start}`));
+    } else {
+      suggestion.append(node('span', '', 'Nu există o mutare sigură pentru una dintre cele două categorii. Încearcă o reordonare mai amplă.'));
+    }
+    item.append(details, links, suggestion);
     return item;
   }));
 }
 
-async function load() {
+async function load(recommend = showingOverlaps()) {
   if (loading || saving) return;
   loading = true;
+  check.disabled = true;
   retry.hidden = true;
   try {
-    timetable = await readCatalog('brackets/timetable');
+    timetable = await readCatalog('brackets/timetable' + (recommend ? recommendationQuery : ''));
     render();
     status.textContent = timetable.categories.length ? '' : 'Nu există încă nicio categorie programată.';
+    return true;
   } catch {
     status.textContent = board.children.length ? 'Programul afișat nu a putut fi actualizat.' : 'Programul nu poate fi încărcat momentan.';
     retry.hidden = false;
   } finally {
     loading = false;
+    check.disabled = false;
   }
 }
 
@@ -207,7 +222,7 @@ async function move(id, letter, index, focusAction) {
   status.textContent = 'Se salvează și se recalculează orele…';
   let reload = false;
   try {
-    const response = await operatorRequest(operatorPath, {
+    const response = await operatorRequest(operatorPath + (showingOverlaps() ? recommendationQuery : ''), {
       method: 'PUT', body: JSON.stringify({ revision: timetable.revision, mats }),
     });
     timetable = await response.json();
@@ -233,13 +248,18 @@ async function move(id, letter, index, focusAction) {
   }
 }
 
-check.addEventListener('click', () => {
-  const open = check.getAttribute('aria-expanded') === 'true';
+check.addEventListener('click', async () => {
+  const open = showingOverlaps();
+  if (!open) {
+    status.textContent = 'Se verifică suprapunerile și mutările posibile…';
+    if (!await load(true) || check.hidden) return;
+  }
   check.setAttribute('aria-expanded', String(!open));
   check.textContent = open ? 'Verifică suprapunerile' : 'Ascunde suprapunerile';
   renderOverlaps();
 });
 edit.addEventListener('click', async () => {
+  if (loading) return;
   if (editing) {
     editing = false;
     render();
@@ -247,8 +267,9 @@ edit.addEventListener('click', async () => {
     return;
   }
   edit.disabled = true;
+  check.disabled = true;
   try {
-    const response = await operatorRequest(operatorPath);
+    const response = await operatorRequest(operatorPath + (showingOverlaps() ? recommendationQuery : ''));
     timetable = await response.json();
     editing = true;
     status.textContent = '';
@@ -257,6 +278,7 @@ edit.addEventListener('click', async () => {
     status.textContent = error.message;
   } finally {
     edit.disabled = false;
+    check.disabled = false;
   }
 });
 for (const link of downloads) {
@@ -289,6 +311,6 @@ for (const link of downloads) {
     }
   });
 }
-retry.addEventListener('click', load);
+retry.addEventListener('click', () => load());
 window.addEventListener('pageshow', event => { if (event.persisted) load(); });
 load();
