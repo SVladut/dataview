@@ -5,7 +5,7 @@ const board = document.querySelector('#schedule');
 const status = document.querySelector('#schedule-status');
 const retry = document.querySelector('#schedule-retry');
 const edit = document.querySelector('#schedule-edit');
-const download = document.querySelector('#schedule-export');
+const downloads = document.querySelectorAll('.timetable-controls a[download]');
 const instructions = document.querySelector('.timetable-instructions');
 const letters = ['A', 'B', 'C'];
 const operatorPath = 'operator/timetable';
@@ -13,6 +13,7 @@ let timetable;
 let editing = false;
 let loading = false;
 let saving = false;
+let exporting = false;
 let dragged;
 
 function categoryRow(category, letter, index, length) {
@@ -70,7 +71,18 @@ function matSection(letter, categories) {
   section.append(header);
   if (categories.length || editing) {
     const list = node('ol', 'mat-categories');
-    list.append(...categories.map((category, index) => categoryRow(category, letter, index, categories.length)));
+    const rows = categories.map((category, index) => categoryRow(category, letter, index, categories.length));
+    if (categories.length) {
+      const firstAfternoon = categories.findIndex(category => category.afterLunch);
+      const lunch = node('li', 'schedule-lunch');
+      lunch.append(node('span', '', timetable.lunchStart + ' – ' + timetable.lunchEnd), node('strong', '', 'Pauză de masă'));
+      if (firstAfternoon < 0) rows.push(lunch);
+      else {
+        lunch.dataset.before = categories[firstAfternoon].categoryId;
+        rows.splice(firstAfternoon, 0, lunch);
+      }
+    }
+    list.append(...rows);
     if (editing) {
       const end = node('li', 'drop-end', 'Mută aici la final');
       list.append(end);
@@ -80,7 +92,7 @@ function matSection(letter, categories) {
         event.dataTransfer.dropEffect = 'move';
         const target = event.target.closest('li') ?? end;
         const bounds = target.getBoundingClientRect();
-        const after = target !== end && event.clientY > bounds.top + bounds.height / 2;
+        const after = target.dataset.category && event.clientY > bounds.top + bounds.height / 2;
         board.querySelector('.drop-before, .drop-after')?.classList.remove('drop-before', 'drop-after');
         target.classList.add(after ? 'drop-after' : 'drop-before');
       });
@@ -89,8 +101,9 @@ function matSection(letter, categories) {
         event.preventDefault();
         const target = event.target.closest('li') ?? end;
         const bounds = target.getBoundingClientRect();
-        const index = categories.findIndex(category => category.categoryId === target.dataset.category);
-        const after = event.clientY > bounds.top + bounds.height / 2;
+        const targetId = target.dataset.category ?? target.dataset.before;
+        const index = categories.findIndex(category => category.categoryId === targetId);
+        const after = target.dataset.category !== undefined && event.clientY > bounds.top + bounds.height / 2;
         const source = categories.findIndex(category => category.categoryId === dragged);
         const insertion = index < 0 ? Infinity : index + Number(after);
         const id = dragged;
@@ -120,7 +133,8 @@ function render() {
   document.querySelector('#lunch').textContent = timetable.lunchStart + ' – ' + timetable.lunchEnd;
   document.querySelector('.timetable-hours').hidden = false;
   document.querySelector('.mat-nav').hidden = !categories.length;
-  edit.hidden = download.hidden = !categories.length;
+  edit.hidden = !categories.length;
+  downloads.forEach(link => { link.hidden = !categories.length; });
   edit.textContent = editing ? 'Închide editarea' : 'Editează programul';
   instructions.hidden = !editing;
 }
@@ -142,7 +156,7 @@ async function load() {
 }
 
 async function move(id, letter, index, focusAction) {
-  if (!editing || saving || loading) return;
+  if (!editing || saving || loading || exporting) return;
   const mats = Object.fromEntries(letters.map(mat => [mat, timetable.categories
     .filter(category => category.tatami === mat && category.categoryId !== id).map(category => category.categoryId)]));
   mats[letter].splice(index, 0, id);
@@ -152,7 +166,7 @@ async function move(id, letter, index, focusAction) {
   saving = true;
   board.inert = true;
   edit.disabled = true;
-  download.setAttribute('aria-disabled', 'true');
+  downloads.forEach(link => link.setAttribute('aria-disabled', 'true'));
   status.textContent = 'Se salvează și se recalculează orele…';
   let reload = false;
   try {
@@ -168,7 +182,7 @@ async function move(id, letter, index, focusAction) {
     saving = false;
     board.inert = false;
     edit.disabled = false;
-    download.removeAttribute('aria-disabled');
+    downloads.forEach(link => link.removeAttribute('aria-disabled'));
     if (reload) {
       await load();
       if (retry.hidden) status.textContent = 'Programul s-a schimbat între timp. Ordinea actuală a fost reîncărcată.';
@@ -201,7 +215,36 @@ edit.addEventListener('click', async () => {
     edit.disabled = false;
   }
 });
-download.addEventListener('click', event => { if (saving) event.preventDefault(); });
+for (const link of downloads) {
+  link.addEventListener('click', async event => {
+    event.preventDefault();
+    if (saving || exporting) return;
+    exporting = true;
+    downloads.forEach(button => button.setAttribute('aria-disabled', 'true'));
+    status.textContent = 'Se generează PDF-ul…';
+    try {
+      const response = await fetch(link.href, { cache: 'no-store' });
+      if (response.status === 404 && link.id === 'draws-export') {
+        throw new Error('Nu există trageri publicate sau liste de start pentru categoriile din program.');
+      }
+      if (!response.ok) throw new Error('PDF-ul nu a putut fi generat.');
+      const url = URL.createObjectURL(await response.blob());
+      const file = node('a');
+      file.href = url;
+      file.download = link.download;
+      document.body.append(file);
+      file.click();
+      file.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      status.textContent = 'PDF-ul a fost generat.';
+    } catch (error) {
+      status.textContent = error.message;
+    } finally {
+      exporting = false;
+      downloads.forEach(button => button.removeAttribute('aria-disabled'));
+    }
+  });
+}
 retry.addEventListener('click', load);
 window.addEventListener('pageshow', event => { if (event.persisted) load(); });
 load();

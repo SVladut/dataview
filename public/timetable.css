@@ -9,7 +9,7 @@
 .timetable-feedback p:empty { margin: 0; }
 .timetable-feedback p:not(:empty) { margin: 0 0 12px; }
 .timetable-instructions { margin: 0 0 15px; color: var(--muted); font-size: .85rem; }
-#schedule-export[aria-disabled=true] { opacity: .5; cursor: default; }
+.timetable-controls a[download][aria-disabled=true] { opacity: .5; cursor: default; }
 .mat-nav { display: none; }
 .schedule-grid { display: grid; align-items: start; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .schedule-mat { --accent: var(--male); overflow: clip; border: 1px solid var(--line); border-top: 3px solid var(--accent); border-radius: 12px; background: var(--surface); }
@@ -26,6 +26,9 @@
 .schedule-details { display: grid; gap: 4px; padding-left: 12px; border-left: 1px solid var(--line); overflow-wrap: anywhere; }
 .schedule-details code { color: var(--muted); font-size: .76rem; }
 .schedule-details strong { font-size: .9rem; line-height: 1.45; }
+.schedule-lunch { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 10px 16px; background: #422f1a; color: #ffda92; font-size: .85rem; }
+.schedule-lunch span { font-variant-numeric: tabular-nums; }
+[data-theme=light] .schedule-lunch { background: #fff1d2; color: #784c0f; }
 .mat-empty { margin: 0; padding: 16px; }
 .move-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 0 16px 12px; }
 .drag-handle, .move-step, .move-mat { min-height: 36px; border: 1px solid var(--line); border-radius: 6px; color: var(--ink); background: var(--surface-2); }

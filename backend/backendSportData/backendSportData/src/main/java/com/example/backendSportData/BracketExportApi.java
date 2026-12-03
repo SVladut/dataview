@@ -18,6 +18,7 @@ import java.io.IOException;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 @RestController
@@ -74,6 +75,13 @@ class BracketExportApi {
         return pdfResponse("VictoryCup-TimeTable.pdf", TimetablePdf.generate(timetable));
     }
 
+    @GetMapping(value = "/api/brackets/timetable/draws/pdf", produces = MediaType.APPLICATION_PDF_VALUE)
+    ResponseEntity<byte[]> exportTimetableDraws() throws IOException {
+        var snapshot = categories.dataForExport();
+        var times = schedule.plan(snapshot.catalog(), snapshot.states(), order.read().mats());
+        return exportDraws(snapshot, List.copyOf(times.keySet()), times);
+    }
+
     @PostMapping(value = "/api/brackets/pdf", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_PDF_VALUE)
     ResponseEntity<byte[]> export(@RequestBody ExportRequest request) throws IOException {
         var ids = request.categories();
@@ -82,11 +90,16 @@ class BracketExportApi {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Lista categoriilor pentru export este invalidă.");
         }
         var snapshot = categories.dataForExport();
-        var draws = schedule.exportable(snapshot.catalog(), snapshot.states(), ids.stream().distinct().toList());
+        var times = schedule.plan(snapshot.catalog(), snapshot.states(), order.read().mats());
+        return exportDraws(snapshot, ids.stream().distinct().toList(), times);
+    }
+
+    private ResponseEntity<byte[]> exportDraws(Categories.ExportSnapshot snapshot, List<String> ids,
+                                                Map<String, CompetitionSchedule.Time> times) throws IOException {
+        var draws = schedule.exportable(snapshot.catalog(), snapshot.states(), ids);
         if (draws.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Categoriile selectate nu au trageri publicate sau liste de start.");
         }
-        var times = schedule.plan(snapshot.catalog(), snapshot.states(), order.read().mats());
         var unscheduled = new CompetitionSchedule.Time('Z', Integer.MAX_VALUE);
         var ordered = draws.stream().sorted(Comparator
             .comparingInt((Categories.ExportDraw draw) -> times.getOrDefault(draw.id(), unscheduled).tatami())

@@ -11,6 +11,8 @@ import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 class CompetitionScheduleTest {
     private final JsonMapper json = new JsonMapper();
@@ -83,14 +85,54 @@ class CompetitionScheduleTest {
         assertEquals("09:42:30", moved.start());
         assertEquals("Traseu Feminin Sub 6 ani 10–9 KYU", moved.categoryName());
         try (var pdf = Loader.loadPDF(TimetablePdf.generate(timetable))) {
-            assertEquals(3, pdf.getNumberOfPages());
+            assertEquals(1, pdf.getNumberOfPages());
+            String text = new PDFTextStripper().getText(pdf);
+            assertTrue(text.contains("Tatami A") && text.contains("Tatami B") && text.contains("Tatami C"));
+            assertTrue(text.contains("09:42:30") && text.contains("12:30 – 13:00"));
+            assertTrue(text.indexOf("FKAT3") < text.indexOf("FT1"));
+            assertTrue(text.indexOf("FMM1") < text.indexOf("FKAT3"));
+        }
+    }
+
+    @Test
+    void showsTheLunchRowBeforeAfternoonCategoriesEvenOnAContinuationPage() throws Exception {
+        var rows = new ArrayList<CompetitionSchedule.ScheduledCategory>();
+        for (int i = 1; i <= 16; i++) {
+            rows.add(new CompetitionSchedule.ScheduledCategory("FT" + i, "Traseu", 'A', "11:00", false));
+        }
+        rows.add(new CompetitionSchedule.ScheduledCategory("FT17", "Traseu", 'A', "13:00", true));
+        var timetable = new CompetitionSchedule.Timetable(0, "09:30", "12:30", "13:00", rows);
+        try (var pdf = Loader.loadPDF(TimetablePdf.generate(timetable))) {
+            assertEquals(2, pdf.getNumberOfPages());
             var stripper = new PDFTextStripper();
             stripper.setStartPage(2);
-            stripper.setEndPage(2);
             String text = stripper.getText(pdf);
-            assertTrue(text.contains("Tatami B") && text.contains("09:42:30"));
-            assertTrue(text.indexOf("FKAT3") < text.indexOf("FT1"));
-            assertFalse(text.contains("FMM1"));
+            assertTrue(text.contains("Tatami A") && text.contains("Tatami B") && text.contains("Tatami C"));
+            int lunch = text.indexOf("Pauză de masă", text.indexOf("Tatami A"));
+            assertTrue(lunch >= 0 && lunch < text.indexOf("FT17"));
+            assertFalse(text.contains("FT16"));
+        }
+    }
+
+    @Test
+    void timetableDrawExportUsesTheSavedMatAndTimeOnEachSheet() throws Exception {
+        var document = json.readTree("""
+            {"draw":{"categoryName":"Kata 10–9 KYU", "state":{"slots":[{"id":"a","name":"Ana"},{"id":"b","name":"Maria"}]}}}
+            """);
+        var catalog = catalog(Map.of("FKAT1", 2, "FKAT2", 2, "FKAT3", 2));
+        var states = List.of(new Categories.ExportDraw("FKAT1", null, document), new Categories.ExportDraw("FKAT2", null, document));
+        var categories = mock(Categories.class);
+        when(categories.dataForExport()).thenReturn(new Categories.ExportSnapshot(catalog, states));
+        var order = mock(TimetableOrder.class);
+        when(order.read()).thenReturn(new TimetableOrder.Layout(2, Map.of(
+            "A", List.of(), "B", List.of("FKAT3"), "C", List.of("FKAT2", "FKAT1"))));
+        var api = new BracketExportApi(categories, new CompetitionSchedule(json), new BracketPdf(), mock(Access.class), order);
+        try (var pdf = Loader.loadPDF(api.exportTimetableDraws().getBody())) {
+            assertEquals(2, pdf.getNumberOfPages());
+            String text = new PDFTextStripper().getText(pdf);
+            assertTrue(text.indexOf("FKAT2") < text.indexOf("FKAT1"));
+            assertTrue(text.contains("C · 09:30") && text.contains("C · 09:37:30"));
+            assertFalse(text.contains("FKAT3"));
         }
     }
 

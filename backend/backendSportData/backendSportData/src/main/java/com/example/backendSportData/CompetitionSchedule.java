@@ -37,7 +37,7 @@ class CompetitionSchedule {
         String label() { return formatTime(seconds); }
     }
 
-    record ScheduledCategory(String categoryId, String categoryName, char tatami, String start) {}
+    record ScheduledCategory(String categoryId, String categoryName, char tatami, String start, boolean afterLunch) {}
     record Timetable(long revision, String opening, String lunchStart, String lunchEnd, List<ScheduledCategory> categories) {}
 
     private static String formatTime(int seconds) {
@@ -159,7 +159,7 @@ class CompetitionSchedule {
         var rows = plan(snapshot.catalog(), snapshot.states(), layout.mats()).entrySet().stream()
             .sorted(Map.Entry.comparingByValue(Comparator.comparingInt(Time::seconds).thenComparingInt(Time::tatami)))
             .map(entry -> new ScheduledCategory(entry.getKey(), names.getOrDefault(entry.getKey(), entry.getKey()),
-                entry.getValue().tatami(), entry.getValue().label()))
+                entry.getValue().tatami(), entry.getValue().label(), entry.getValue().seconds() >= RESUME))
             .toList();
         return new Timetable(layout.revision(), formatTime(OPENING), formatTime(LUNCH), formatTime(RESUME), rows);
     }
