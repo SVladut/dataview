@@ -10,8 +10,8 @@
     <link rel="icon" href="./favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="./styles.css?v=15">
     <link rel="stylesheet" href="./bottom-menu.css?v=2">
-    <link rel="stylesheet" href="./brackets.css?v=3">
-    <script src="./brackets.js?v=8" type="module"></script>
+    <link rel="stylesheet" href="./brackets.css?v=4">
+    <script src="./brackets.js?v=9" type="module"></script>
   </head>
   <body>
     <main class="container brackets-main">
@@ -22,8 +22,11 @@
           <p>Găsește sportivii clubului tău și urmărește meciurile, de la tragerea la sorți până la finală.</p>
         </div>
         <div class="brackets-header-actions">
-          <a id="brackets-share" class="brackets-header-action" href="./brackets.html?view=public" hidden>Distribuie</a>
-          <button id="brackets-export" class="brackets-header-action" type="button" aria-describedby="brackets-export-hint" hidden disabled>Exportă PDF</button>
+          <div class="brackets-action-row">
+            <a id="brackets-share" class="brackets-header-action" href="./brackets.html?view=public" hidden>Distribuie</a>
+            <button id="brackets-export" class="brackets-header-action" type="button" aria-describedby="brackets-export-hint" hidden disabled>Exportă PDF</button>
+            <a class="brackets-header-action timetable-link" href="./timetable.html" hidden>TimeTable</a>
+          </div>
           <p id="brackets-export-hint" role="status" hidden></p>
         </div>
       </header>

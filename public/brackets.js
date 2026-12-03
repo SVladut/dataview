@@ -25,7 +25,7 @@ const share = document.querySelector('#brackets-share');
 const exportButton = document.querySelector('#brackets-export');
 const exportHint = document.querySelector('#brackets-export-hint');
 if (publicView) {
-  exportButton.hidden = exportHint.hidden = false;
+  document.querySelector('.timetable-link').hidden = exportButton.hidden = exportHint.hidden = false;
   exportHint.textContent = 'Se încarcă tragerile pentru export…';
 } else {
   share.hidden = false;

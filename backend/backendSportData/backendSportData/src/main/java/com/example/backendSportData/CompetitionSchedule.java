@@ -12,6 +12,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -28,13 +29,20 @@ class CompetitionSchedule {
     private static final int MATCH_SECONDS = 150;
     private static final Pattern CODE = Pattern.compile("^([FM])(KATOPEN|KAT|KTEAM|KUOPEN|KU|MM|T)([0-9]+)$");
     private static final Pattern NUMBER = Pattern.compile("[0-9]{1,3}");
+    private static final Map<String, String> LABELS = Map.of("T", "Traseu", "MM", "Makiwara", "KAT", "Kata",
+        "KATOPEN", "Kata Open", "KTEAM", "Kata echipe", "KU", "Kumite", "KUOPEN", "Kumite Open");
     private enum Event { COURSE, MAKIWARA, KATA, KUMITE }
 
     record Time(char tatami, int seconds) {
-        String label() {
-            String minutes = String.format(Locale.ROOT, "%02d:%02d", seconds / 3600, seconds / 60 % 60);
-            return seconds % 60 == 0 ? minutes : minutes + String.format(Locale.ROOT, ":%02d", seconds % 60);
-        }
+        String label() { return formatTime(seconds); }
+    }
+
+    record ScheduledCategory(String categoryId, String categoryName, char tatami, String start) {}
+    record Timetable(long revision, String opening, String lunchStart, String lunchEnd, List<ScheduledCategory> categories) {}
+
+    private static String formatTime(int seconds) {
+        String minutes = String.format(Locale.ROOT, "%02d:%02d", seconds / 3600, seconds / 60 % 60);
+        return seconds % 60 == 0 ? minutes : minutes + String.format(Locale.ROOT, ":%02d", seconds % 60);
     }
 
     private record Rule(String age, String grade) {}
@@ -55,6 +63,10 @@ class CompetitionSchedule {
     }
 
     Map<String, Time> plan(Registrations.Catalog catalog, List<Categories.ExportDraw> published) {
+        return plan(catalog, published, Map.of());
+    }
+
+    Map<String, Time> plan(Registrations.Catalog catalog, List<Categories.ExportDraw> published, Map<String, List<String>> order) {
         var groups = new HashMap<String, List<Categories.ExportDraw>>();
         var states = new HashMap<String, Categories.ExportDraw>();
         for (var state : published) {
@@ -103,7 +115,62 @@ class CompetitionSchedule {
         int[] next = { OPENING, OPENING };
         int afterKata = scheduleOnTwo(entries, Event.KATA, next, OPENING, schedule);
         scheduleOnTwo(entries, Event.KUMITE, next, afterKata, schedule);
-        return schedule;
+        if (order.isEmpty()) return schedule;
+
+        var durations = new HashMap<String, Integer>();
+        entries.forEach(entry -> durations.put(entry.id(), duration(entry)));
+        var assigned = new HashSet<String>();
+        var custom = new LinkedHashMap<String, Time>();
+        for (String mat : TimetableOrder.TATAMIS) {
+            for (String id : order.getOrDefault(mat, List.of())) {
+                if (durations.containsKey(id) && assigned.add(id)) custom.put(id, new Time(mat.charAt(0), OPENING));
+            }
+        }
+        schedule.forEach(custom::putIfAbsent);
+
+        var result = new LinkedHashMap<String, Time>();
+        for (String mat : TimetableOrder.TATAMIS) {
+            char letter = mat.charAt(0);
+            int available = OPENING;
+            for (var entry : custom.entrySet()) {
+                if (entry.getValue().tatami() != letter) continue;
+                int length = durations.get(entry.getKey());
+                int start = startAt(available, length);
+                result.put(entry.getKey(), new Time(letter, start));
+                available = start + length + CHANGEOVER;
+            }
+        }
+        return result;
+    }
+
+    Timetable timetable(Categories.ExportSnapshot snapshot, TimetableOrder.Layout layout) {
+        var names = new HashMap<String, String>();
+        for (var category : snapshot.catalog().document().path("categories")) {
+            String id = category.path("id").asText();
+            String name = category.path("name").asText(id);
+            names.put(id, name.equals(id) ? categoryName(id, name) : name);
+        }
+        for (var state : snapshot.states()) {
+            var document = state.document();
+            var published = document.path("course").isObject() ? document.path("course") : document.path("draw");
+            String name = published.path("categoryName").asText("");
+            if (!name.isBlank()) names.put(state.id(), name);
+        }
+        var rows = plan(snapshot.catalog(), snapshot.states(), layout.mats()).entrySet().stream()
+            .sorted(Map.Entry.comparingByValue(Comparator.comparingInt(Time::seconds).thenComparingInt(Time::tatami)))
+            .map(entry -> new ScheduledCategory(entry.getKey(), names.getOrDefault(entry.getKey(), entry.getKey()),
+                entry.getValue().tatami(), entry.getValue().label()))
+            .toList();
+        return new Timetable(layout.revision(), formatTime(OPENING), formatTime(LUNCH), formatTime(RESUME), rows);
+    }
+
+    private String categoryName(String id, String fallback) {
+        var code = CODE.matcher(id);
+        if (!code.matches()) return fallback;
+        var rule = rules.get(code.group(2) + code.group(3));
+        if (rule == null) return fallback;
+        String gender = "F".equals(code.group(1)) ? "Feminin" : "Masculin";
+        return (LABELS.get(code.group(2)) + " " + gender + " " + rule.age() + " " + rule.grade()).strip();
     }
 
     private static int scheduleOnTwo(List<Entry> entries, Event event, int[] next, int earliest, Map<String, Time> schedule) {
@@ -170,11 +237,8 @@ class CompetitionSchedule {
                 || states.stream().anyMatch(state -> id.equals(state.parentId()))) continue;
             var code = CODE.matcher(id);
             if (!code.matches() || !"T".equals(code.group(2))) continue;
-            var rule = rules.get("T" + code.group(3));
-            String categoryName = rule == null ? category.path("name").asText(id)
-                : "Traseu " + ("F".equals(code.group(1)) ? "Feminin " : "Masculin ") + rule.age() + " " + rule.grade();
             var document = json.createObjectNode();
-            var course = document.putObject("course").put("categoryName", categoryName.strip());
+            var course = document.putObject("course").put("categoryName", categoryName(id, category.path("name").asText(id)));
             var roster = course.putArray("athletes");
             course.putObject("runs");
             for (var registration : catalog.document().path("registrations")) {

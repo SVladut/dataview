@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ro" data-theme="dark">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0b0e14">
+    <meta name="description" content="Programul VictoryCup pe tatami, cu orele estimate de start pentru fiecare categorie.">
+    <title>TimeTable · VictoryCup</title>
+    <script>try{document.documentElement.dataset.theme=localStorage.getItem('victorycup-theme')==='light'?'light':'dark'}catch{}</script>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="./styles.css?v=15">
+    <link rel="stylesheet" href="./brackets.css?v=4">
+    <link rel="stylesheet" href="./timetable.css?v=1">
+    <script src="./timetable.js?v=1" type="module"></script>
+  </head>
+  <body>
+    <main class="container brackets-main">
+      <a class="timetable-back" href="./brackets.html?view=public"><span aria-hidden="true">←</span> Trageri și scoruri</a>
+      <header class="brackets-header timetable-header">
+        <div>
+          <p class="section-kicker">VICTORYCUP</p>
+          <h1>TimeTable<span>.</span></h1>
+          <p>Programul pe tatami, cu ora estimată de start a fiecărei categorii.</p>
+        </div>
+        <div class="timetable-controls">
+          <dl class="timetable-hours" hidden>
+            <div><dt>Start competiție</dt><dd id="day-start"></dd></div>
+            <div><dt>Pauză de masă</dt><dd id="lunch"></dd></div>
+          </dl>
+          <div class="brackets-action-row">
+            <button type="button" class="brackets-header-action" id="schedule-edit" hidden>Editează programul</button>
+            <a class="brackets-header-action timetable-link" id="schedule-export" href="./api/brackets/timetable/pdf" download hidden>Exportă programul PDF</a>
+          </div>
+        </div>
+      </header>
+      <div class="timetable-feedback">
+        <p id="schedule-status" role="status">Se încarcă programul…</p>
+        <button id="schedule-retry" type="button" class="quiet-button" hidden>Reîncearcă</button>
+      </div>
+      <p class="timetable-instructions" hidden>Trage categoriile în ordinea dorită sau mută-le pe alt tatami. Poți folosi și săgețile sau selectorul de tatami. Fiecare modificare se salvează automat.</p>
+      <nav class="mat-nav" aria-label="Mergi la suprafață" hidden>
+        <a href="#tatami-A">Tatami A</a><a href="#tatami-B">Tatami B</a><a href="#tatami-C">Tatami C</a>
+      </nav>
+      <div id="schedule" class="schedule-grid"></div>
+    </main>
+  </body>
+</html>

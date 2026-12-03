@@ -4,9 +4,12 @@
 .brackets-header h1 span { color: var(--female); -webkit-text-stroke: 0; }
 .brackets-header > div:first-child p:last-child { margin: 14px 0 0; max-width: 60ch; color: var(--muted); }
 .brackets-header-actions { display: grid; justify-items: end; gap: 8px; }
+.brackets-action-row { display: flex; flex-wrap: wrap; gap: 8px; }
 .brackets-header-action { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 18px; border: 1px solid var(--male); border-radius: 8px; background: var(--male); color: var(--bg); font-size: .875rem; font-weight: 800; text-decoration: none; }
 .brackets-header-action:hover:not(:disabled) { background: var(--ink); border-color: var(--ink); }
 .brackets-header-action:disabled { opacity: .5; cursor: default; }
+.brackets-header-action.timetable-link { background: var(--surface); color: var(--male); }
+.brackets-header-action.timetable-link:hover { background: var(--male-badge); border-color: var(--male); }
 #brackets-export-hint { max-width: 32ch; margin: 0; color: var(--muted); font-size: .8125rem; text-align: right; }
 @media (max-width: 680px) {
   .brackets-header-actions { justify-items: start; }

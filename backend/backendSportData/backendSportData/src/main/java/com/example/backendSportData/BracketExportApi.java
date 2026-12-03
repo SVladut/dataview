@@ -1,19 +1,24 @@
 package com.example.backendSportData;
 
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.CacheControl;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.io.IOException;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @RestController
 class BracketExportApi {
@@ -22,11 +27,51 @@ class BracketExportApi {
     private final Categories categories;
     private final CompetitionSchedule schedule;
     private final BracketPdf pdf;
+    private final Access access;
+    private final TimetableOrder order;
 
-    BracketExportApi(Categories categories, CompetitionSchedule schedule, BracketPdf pdf) {
+    BracketExportApi(Categories categories, CompetitionSchedule schedule, BracketPdf pdf, Access access, TimetableOrder order) {
         this.categories = categories;
         this.schedule = schedule;
         this.pdf = pdf;
+        this.access = access;
+        this.order = order;
+    }
+
+    @GetMapping("/api/brackets/timetable")
+    ResponseEntity<CompetitionSchedule.Timetable> timetable() {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(schedule.timetable(categories.dataForExport(), order.read()));
+    }
+
+    @GetMapping("/api/operator/timetable")
+    ResponseEntity<CompetitionSchedule.Timetable> operatorTimetable(HttpServletRequest request) {
+        access.operator(request);
+        return timetable();
+    }
+
+    @PutMapping(value = "/api/operator/timetable", consumes = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<CompetitionSchedule.Timetable> reorder(@RequestBody TimetableOrder.Layout layout, HttpServletRequest request) {
+        access.operator(request);
+        if (layout.mats() == null || !layout.mats().keySet().equals(Set.copyOf(TimetableOrder.TATAMIS))) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Lista suprafețelor este invalidă.");
+        }
+        var proposed = new HashSet<String>();
+        for (var lane : layout.mats().values()) {
+            if (lane == null || lane.stream().anyMatch(id -> id == null || !proposed.add(id))) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Fiecare categorie trebuie să apară o singură dată.");
+            }
+        }
+        var snapshot = categories.dataForExport();
+        if (!proposed.equals(schedule.plan(snapshot.catalog(), snapshot.states()).keySet())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Lista categoriilor s-a schimbat. Ordinea actuală a fost reîncărcată.");
+        }
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(schedule.timetable(snapshot, order.save(layout)));
+    }
+
+    @GetMapping(value = "/api/brackets/timetable/pdf", produces = MediaType.APPLICATION_PDF_VALUE)
+    ResponseEntity<byte[]> exportTimetable() throws IOException {
+        var timetable = schedule.timetable(categories.dataForExport(), order.read());
+        return pdfResponse("VictoryCup-TimeTable.pdf", TimetablePdf.generate(timetable));
     }
 
     @PostMapping(value = "/api/brackets/pdf", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_PDF_VALUE)
@@ -41,13 +86,16 @@ class BracketExportApi {
         if (draws.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Categoriile selectate nu au trageri publicate sau liste de start.");
         }
-        var times = schedule.plan(snapshot.catalog(), snapshot.states());
+        var times = schedule.plan(snapshot.catalog(), snapshot.states(), order.read().mats());
         var unscheduled = new CompetitionSchedule.Time('Z', Integer.MAX_VALUE);
         var ordered = draws.stream().sorted(Comparator
             .comparingInt((Categories.ExportDraw draw) -> times.getOrDefault(draw.id(), unscheduled).tatami())
             .thenComparingInt(draw -> times.getOrDefault(draw.id(), unscheduled).seconds())).toList();
+        return pdfResponse("VictoryCup-Trageri.pdf", pdf.generate(ordered, times));
+    }
+
+    private static ResponseEntity<byte[]> pdfResponse(String name, byte[] bytes) {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).contentType(MediaType.APPLICATION_PDF)
-            .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment().filename("VictoryCup-Trageri.pdf").build().toString())
-            .body(pdf.generate(ordered, times));
+            .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment().filename(name).build().toString()).body(bytes);
     }
 }

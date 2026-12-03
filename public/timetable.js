@@ -1,0 +1,207 @@
+import { operatorRequest, readCatalog } from './competition-api.js?v=8';
+import { node } from './public-bracket-view.js?v=2';
+
+const board = document.querySelector('#schedule');
+const status = document.querySelector('#schedule-status');
+const retry = document.querySelector('#schedule-retry');
+const edit = document.querySelector('#schedule-edit');
+const download = document.querySelector('#schedule-export');
+const instructions = document.querySelector('.timetable-instructions');
+const letters = ['A', 'B', 'C'];
+const operatorPath = 'operator/timetable';
+let timetable;
+let editing = false;
+let loading = false;
+let saving = false;
+let dragged;
+
+function categoryRow(category, letter, index, length) {
+  const row = node('li');
+  row.dataset.category = category.categoryId;
+  const link = node(editing ? 'div' : 'a', 'schedule-category');
+  if (!editing) link.href = './brackets.html?' + new URLSearchParams({ view: 'public', tablou: category.categoryId });
+  const time = node('time', 'schedule-time', category.start);
+  time.dateTime = category.start;
+  const details = node('span', 'schedule-details');
+  details.append(node('code', '', category.categoryId), node('strong', '', category.categoryName || category.categoryId));
+  link.append(time, details);
+  row.append(link);
+  if (editing) {
+    const controls = node('div', 'move-controls');
+    const handle = node('span', 'drag-handle', '⠿');
+    handle.draggable = true;
+    handle.title = 'Trage categoria ' + category.categoryId;
+    handle.setAttribute('aria-hidden', 'true');
+    handle.addEventListener('dragstart', event => {
+      dragged = category.categoryId;
+      event.dataTransfer.setData('text/plain', dragged);
+      event.dataTransfer.effectAllowed = 'move';
+      row.classList.add('is-dragging');
+    });
+    handle.addEventListener('dragend', clearDrag);
+    controls.append(handle);
+    for (const [action, label, symbol, offset] of [['up', 'Mută mai sus', '↑', -1], ['down', 'Mută mai jos', '↓', 1]]) {
+      const button = node('button', 'move-step', symbol);
+      button.type = 'button';
+      button.dataset.action = action;
+      button.title = label;
+      button.setAttribute('aria-label', label + ' ' + category.categoryId);
+      button.disabled = index + offset < 0 || index + offset >= length;
+      button.addEventListener('click', () => move(category.categoryId, letter, index + offset, action));
+      controls.append(button);
+    }
+    const select = node('select', 'move-mat');
+    select.dataset.action = 'mat';
+    select.setAttribute('aria-label', 'Schimbă tatamiul pentru ' + category.categoryId);
+    select.append(...letters.map(mat => new Option('Tatami ' + mat, mat)));
+    select.value = letter;
+    select.addEventListener('change', () => move(category.categoryId, select.value, Infinity, 'mat'));
+    controls.append(select);
+    row.append(controls);
+  }
+  return row;
+}
+
+function matSection(letter, categories) {
+  const section = node('section', 'schedule-mat');
+  section.id = 'tatami-' + letter;
+  const header = node('header', 'mat-heading');
+  header.append(node('h2', '', 'Tatami ' + letter), node('span', '', categories.length === 1 ? '1 categorie' : categories.length + ' categorii'));
+  section.append(header);
+  if (categories.length || editing) {
+    const list = node('ol', 'mat-categories');
+    list.append(...categories.map((category, index) => categoryRow(category, letter, index, categories.length)));
+    if (editing) {
+      const end = node('li', 'drop-end', 'Mută aici la final');
+      list.append(end);
+      list.addEventListener('dragover', event => {
+        if (!dragged || saving) return;
+        event.preventDefault();
+        event.dataTransfer.dropEffect = 'move';
+        const target = event.target.closest('li') ?? end;
+        const bounds = target.getBoundingClientRect();
+        const after = target !== end && event.clientY > bounds.top + bounds.height / 2;
+        board.querySelector('.drop-before, .drop-after')?.classList.remove('drop-before', 'drop-after');
+        target.classList.add(after ? 'drop-after' : 'drop-before');
+      });
+      list.addEventListener('drop', event => {
+        if (!dragged || saving) return;
+        event.preventDefault();
+        const target = event.target.closest('li') ?? end;
+        const bounds = target.getBoundingClientRect();
+        const index = categories.findIndex(category => category.categoryId === target.dataset.category);
+        const after = event.clientY > bounds.top + bounds.height / 2;
+        const source = categories.findIndex(category => category.categoryId === dragged);
+        const insertion = index < 0 ? Infinity : index + Number(after);
+        const id = dragged;
+        clearDrag();
+        move(id, letter, source >= 0 && source < insertion ? insertion - 1 : insertion);
+      });
+    }
+    section.append(list);
+  } else {
+    section.append(node('p', 'mat-empty', 'Nicio categorie programată.'));
+  }
+  return section;
+}
+
+function clearDrag() {
+  dragged = undefined;
+  board.querySelectorAll('.is-dragging, .drop-before, .drop-after').forEach(element =>
+    element.classList.remove('is-dragging', 'drop-before', 'drop-after'));
+}
+
+function render() {
+  const { categories } = timetable;
+  const sections = categories.length ? letters.map(letter =>
+    matSection(letter, categories.filter(category => category.tatami === letter))) : [];
+  board.replaceChildren(...sections);
+  document.querySelector('#day-start').textContent = timetable.opening;
+  document.querySelector('#lunch').textContent = timetable.lunchStart + ' – ' + timetable.lunchEnd;
+  document.querySelector('.timetable-hours').hidden = false;
+  document.querySelector('.mat-nav').hidden = !categories.length;
+  edit.hidden = download.hidden = !categories.length;
+  edit.textContent = editing ? 'Închide editarea' : 'Editează programul';
+  instructions.hidden = !editing;
+}
+
+async function load() {
+  if (loading || saving) return;
+  loading = true;
+  retry.hidden = true;
+  try {
+    timetable = await readCatalog('brackets/timetable');
+    render();
+    status.textContent = timetable.categories.length ? '' : 'Nu există încă nicio categorie programată.';
+  } catch {
+    status.textContent = board.children.length ? 'Programul afișat nu a putut fi actualizat.' : 'Programul nu poate fi încărcat momentan.';
+    retry.hidden = false;
+  } finally {
+    loading = false;
+  }
+}
+
+async function move(id, letter, index, focusAction) {
+  if (!editing || saving || loading) return;
+  const mats = Object.fromEntries(letters.map(mat => [mat, timetable.categories
+    .filter(category => category.tatami === mat && category.categoryId !== id).map(category => category.categoryId)]));
+  mats[letter].splice(index, 0, id);
+  const current = timetable.categories.filter(category => category.tatami === letter);
+  if (current.length === mats[letter].length && current.every((category, i) => category.categoryId === mats[letter][i])) return;
+
+  saving = true;
+  board.inert = true;
+  edit.disabled = true;
+  download.setAttribute('aria-disabled', 'true');
+  status.textContent = 'Se salvează și se recalculează orele…';
+  let reload = false;
+  try {
+    const response = await operatorRequest(operatorPath, {
+      method: 'PUT', body: JSON.stringify({ revision: timetable.revision, mats }),
+    });
+    timetable = await response.json();
+    status.textContent = 'Ordinea a fost salvată. Orele au fost actualizate.';
+  } catch (error) {
+    reload = error.status === 409;
+    status.textContent = reload ? 'Programul s-a schimbat între timp.' : 'Ordinea nu a putut fi salvată. Încearcă din nou.';
+  } finally {
+    saving = false;
+    board.inert = false;
+    edit.disabled = false;
+    download.removeAttribute('aria-disabled');
+    if (reload) {
+      await load();
+      if (retry.hidden) status.textContent = 'Programul s-a schimbat între timp. Ordinea actuală a fost reîncărcată.';
+    } else render();
+    if (focusAction) {
+      const row = [...board.querySelectorAll('[data-category]')].find(item => item.dataset.category === id);
+      const control = row?.querySelector(`[data-action="${focusAction}"]:not(:disabled)`) ?? row?.querySelector('select');
+      control?.focus();
+    }
+  }
+}
+
+edit.addEventListener('click', async () => {
+  if (editing) {
+    editing = false;
+    render();
+    status.textContent = '';
+    return;
+  }
+  edit.disabled = true;
+  try {
+    const response = await operatorRequest(operatorPath);
+    timetable = await response.json();
+    editing = true;
+    status.textContent = '';
+    render();
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    edit.disabled = false;
+  }
+});
+download.addEventListener('click', event => { if (saving) event.preventDefault(); });
+retry.addEventListener('click', load);
+window.addEventListener('pageshow', event => { if (event.persisted) load(); });
+load();

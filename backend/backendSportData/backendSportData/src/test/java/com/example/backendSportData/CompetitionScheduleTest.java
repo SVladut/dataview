@@ -1,5 +1,7 @@
 package com.example.backendSportData;
 
+import org.apache.pdfbox.Loader;
+import org.apache.pdfbox.text.PDFTextStripper;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
@@ -63,6 +65,33 @@ class CompetitionScheduleTest {
         assertTime(times, "FMM1", 'A', "09:30");
         assertTime(times, "FMM2", 'A', "09:40");
         assertTime(times, "FMM3", 'A', "09:45");
+    }
+
+    @Test
+    void recalculatesManualMovesAndUsesTheSameOrderInThePdf() throws Exception {
+        var catalog = catalog(Map.of("FT1", 2, "FMM1", 3, "FKAT3", 4, "MKAT3", 8));
+        var snapshot = new Categories.ExportSnapshot(catalog, List.of());
+        var layout = new TimetableOrder.Layout(3, Map.of(
+            "A", List.of("obsolete", "FMM1"), "B", List.of("FKAT3", "FT1"), "C", List.of()));
+        var planner = new CompetitionSchedule(json);
+        var timetable = planner.timetable(snapshot, layout);
+        assertEquals(3L, timetable.revision());
+        assertEquals(List.of("FMM1", "FKAT3", "MKAT3", "FT1"),
+            timetable.categories().stream().map(CompetitionSchedule.ScheduledCategory::categoryId).toList());
+        var moved = timetable.categories().get(3);
+        assertEquals('B', moved.tatami());
+        assertEquals("09:42:30", moved.start());
+        assertEquals("Traseu Feminin Sub 6 ani 10–9 KYU", moved.categoryName());
+        try (var pdf = Loader.loadPDF(TimetablePdf.generate(timetable))) {
+            assertEquals(3, pdf.getNumberOfPages());
+            var stripper = new PDFTextStripper();
+            stripper.setStartPage(2);
+            stripper.setEndPage(2);
+            String text = stripper.getText(pdf);
+            assertTrue(text.contains("Tatami B") && text.contains("09:42:30"));
+            assertTrue(text.indexOf("FKAT3") < text.indexOf("FT1"));
+            assertFalse(text.contains("FMM1"));
+        }
     }
 
     @Test
