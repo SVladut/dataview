@@ -97,13 +97,30 @@ class CompetitionScheduleTest {
     }
 
     @Test
+    void reportsTheSharedIntervalForTheSameAgeAndGradeAcrossTatamis() throws Exception {
+        var catalog = catalog(Map.of("FT3", 10, "FMM3", 3, "FKAT3", 1, "MKAT4", 2, "FT5", 1));
+        var snapshot = new Categories.ExportSnapshot(catalog, List.of(courseGroup("FT3A", 10)));
+        var planner = new CompetitionSchedule(json);
+        var layout = new TimetableOrder.Layout(1, Map.of(
+            "A", List.of("FT3A"), "B", List.of("FKAT3", "FMM3"), "C", List.of("FT5", "MKAT4")));
+        var timetable = planner.timetable(snapshot, layout);
+        assertEquals(List.of(new CompetitionSchedule.Overlap("FT3A", "FMM3", "6–7 ani", "10–9 KYU", "09:35", "09:36")),
+            timetable.overlaps());
+
+        var moved = new TimetableOrder.Layout(2, Map.of(
+            "A", List.of("FT3A"), "B", List.of("MKAT4", "FMM3"), "C", List.of("FKAT3", "FT5")));
+        // FMM3 now starts at 09:37:30, the exact end of FT3A.
+        assertTrue(planner.timetable(snapshot, moved).overlaps().isEmpty());
+    }
+
+    @Test
     void showsTheLunchRowBeforeAfternoonCategoriesEvenOnAContinuationPage() throws Exception {
         var rows = new ArrayList<CompetitionSchedule.ScheduledCategory>();
         for (int i = 1; i <= 16; i++) {
             rows.add(new CompetitionSchedule.ScheduledCategory("FT" + i, "Traseu", 'A', "11:00", false));
         }
         rows.add(new CompetitionSchedule.ScheduledCategory("FT17", "Traseu", 'A', "13:00", true));
-        var timetable = new CompetitionSchedule.Timetable(0, "09:30", "12:30", "13:00", rows);
+        var timetable = new CompetitionSchedule.Timetable(0, "09:30", "12:30", "13:00", rows, List.of());
         try (var pdf = Loader.loadPDF(TimetablePdf.generate(timetable))) {
             assertEquals(2, pdf.getNumberOfPages());
             var stripper = new PDFTextStripper();

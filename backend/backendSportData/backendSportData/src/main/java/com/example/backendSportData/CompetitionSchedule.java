@@ -39,7 +39,9 @@ class CompetitionSchedule {
     }
 
     record ScheduledCategory(String categoryId, String categoryName, char tatami, String start, boolean afterLunch) {}
-    record Timetable(long revision, String opening, String lunchStart, String lunchEnd, List<ScheduledCategory> categories) {}
+    record Overlap(String firstCategoryId, String secondCategoryId, String ageGroup, String grade, String start, String end) {}
+    record Timetable(long revision, String opening, String lunchStart, String lunchEnd,
+                     List<ScheduledCategory> categories, List<Overlap> overlaps) {}
 
     private static String formatTime(int seconds) {
         String minutes = String.format(Locale.ROOT, "%02d:%02d", seconds / 3600, seconds / 60 % 60);
@@ -47,7 +49,8 @@ class CompetitionSchedule {
     }
 
     private record Rule(String age, String grade) {}
-    private record Entry(String id, Event event, int age, int grade, int gender, int number, int participants) {}
+    private record Entry(String id, Event event, Rule rule, int gender, int number, int participants) {}
+    private record Interval(Entry entry, Time start, int end) {}
     private final Map<String, Rule> rules = new HashMap<>();
     private final JsonMapper json;
 
@@ -68,6 +71,10 @@ class CompetitionSchedule {
     }
 
     Map<String, Time> plan(Registrations.Catalog catalog, List<Categories.ExportDraw> published, Map<String, List<String>> order) {
+        return plan(entries(catalog, published), order);
+    }
+
+    private List<Entry> entries(Registrations.Catalog catalog, List<Categories.ExportDraw> published) {
         var groups = new HashMap<String, List<Categories.ExportDraw>>();
         var states = new HashMap<String, Categories.ExportDraw>();
         for (var state : published) {
@@ -83,27 +90,28 @@ class CompetitionSchedule {
             String prefix = code.group(2);
             var event = event(prefix);
             var rule = rules.getOrDefault(prefix + code.group(3), new Rule(category.path("ageGroup").asText(""), ""));
-            int age = firstAge(rule.age());
             int gender = "F".equals(code.group(1)) ? 0 : 1;
             int number = code.group(3).length() < 9 ? Integer.parseInt(code.group(3)) : Integer.MAX_VALUE;
-            int grade = kyuOrder(rule.grade());
             if (groups.containsKey(id)) {
                 for (var child : groups.get(id)) {
-                    entries.add(new Entry(child.id(), event, age, grade, gender, number, rosterSize(child)));
+                    entries.add(new Entry(child.id(), event, rule, gender, number, rosterSize(child)));
                 }
             } else {
                 var totals = catalog.statistics().path("categoryTotals").path(id);
                 var state = states.get(id);
                 int participants = state != null ? rosterSize(state)
                     : totals.path(prefix.equals("KTEAM") ? "teamCount" : "athleteCount").asInt(0);
-                entries.add(new Entry(id, event, age, grade, gender, number, participants));
+                entries.add(new Entry(id, event, rule, gender, number, participants));
             }
         }
         entries.removeIf(entry -> entry.participants() == 0);
-        entries.sort(Comparator.comparing(Entry::event).thenComparingInt(Entry::age)
-            .thenComparingInt(Entry::grade).thenComparingInt(Entry::gender)
+        entries.sort(Comparator.comparing(Entry::event).thenComparingInt(entry -> firstAge(entry.rule().age()))
+            .thenComparingInt(entry -> kyuOrder(entry.rule().grade())).thenComparingInt(Entry::gender)
             .thenComparingInt(Entry::number).thenComparing(Entry::id));
+        return entries;
+    }
 
+    private static Map<String, Time> plan(List<Entry> entries, Map<String, List<String>> order) {
         var schedule = new LinkedHashMap<String, Time>();
         int nextA = OPENING;
         for (var entry : entries) {
@@ -157,12 +165,40 @@ class CompetitionSchedule {
             String name = published.path("categoryName").asText("");
             if (!name.isBlank()) names.put(state.id(), name);
         }
-        var rows = plan(snapshot.catalog(), snapshot.states(), layout.mats()).entrySet().stream()
+        var entries = entries(snapshot.catalog(), snapshot.states());
+        var times = plan(entries, layout.mats());
+        var rows = times.entrySet().stream()
             .sorted(Map.Entry.comparingByValue(Comparator.comparingInt(Time::seconds).thenComparingInt(Time::tatami)))
             .map(entry -> new ScheduledCategory(entry.getKey(), names.getOrDefault(entry.getKey(), entry.getKey()),
                 entry.getValue().tatami(), entry.getValue().label(), entry.getValue().seconds() >= RESUME))
             .toList();
-        return new Timetable(layout.revision(), formatTime(OPENING), formatTime(LUNCH), formatTime(RESUME), rows);
+        return new Timetable(layout.revision(), formatTime(OPENING), formatTime(LUNCH), formatTime(RESUME),
+            rows, overlaps(entries, times));
+    }
+
+    private static List<Overlap> overlaps(List<Entry> entries, Map<String, Time> times) {
+        var intervals = entries.stream()
+            .filter(entry -> !entry.rule().age().isBlank() && !entry.rule().grade().isBlank())
+            .map(entry -> {
+                Time start = times.get(entry.id());
+                return new Interval(entry, start, start.seconds() + duration(entry));
+            })
+            .filter(interval -> interval.end() > interval.start().seconds())
+            .sorted(Comparator.comparingInt((Interval interval) -> interval.start().seconds())
+                .thenComparingInt(interval -> interval.start().tatami()))
+            .toList();
+        var overlaps = new ArrayList<Overlap>();
+        for (int i = 0; i < intervals.size(); i++) {
+            var later = intervals.get(i);
+            for (var earlier : intervals.subList(0, i)) {
+                var rule = later.entry().rule();
+                if (earlier.end() <= later.start().seconds() || earlier.start().tatami() == later.start().tatami()
+                    || !earlier.entry().rule().equals(rule)) continue;
+                overlaps.add(new Overlap(earlier.entry().id(), later.entry().id(), rule.age(), rule.grade(),
+                    later.start().label(), formatTime(Math.min(earlier.end(), later.end()))));
+            }
+        }
+        return overlaps;
     }
 
     private String categoryName(String id, String fallback) {

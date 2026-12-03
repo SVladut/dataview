@@ -5,6 +5,10 @@ const board = document.querySelector('#schedule');
 const status = document.querySelector('#schedule-status');
 const retry = document.querySelector('#schedule-retry');
 const edit = document.querySelector('#schedule-edit');
+const check = document.querySelector('#schedule-check');
+const overlapPanel = document.querySelector('#schedule-overlaps');
+const overlapStatus = document.querySelector('#overlaps-status');
+const overlapList = document.querySelector('#overlaps-list');
 const downloads = document.querySelectorAll('.timetable-controls a[download]');
 const instructions = document.querySelector('.timetable-instructions');
 const letters = ['A', 'B', 'C'];
@@ -18,7 +22,9 @@ let dragged;
 
 function categoryRow(category, letter, index, length) {
   const row = node('li');
+  row.id = 'schedule-' + category.categoryId;
   row.dataset.category = category.categoryId;
+  row.tabIndex = -1;
   const link = node(editing ? 'div' : 'a', 'schedule-category');
   if (!editing) link.href = './brackets.html?' + new URLSearchParams({ view: 'public', tablou: category.categoryId });
   const time = node('time', 'schedule-time', category.start);
@@ -134,9 +140,39 @@ function render() {
   document.querySelector('.timetable-hours').hidden = false;
   document.querySelector('.mat-nav').hidden = !categories.length;
   edit.hidden = !categories.length;
+  check.hidden = !categories.length;
   downloads.forEach(link => { link.hidden = !categories.length; });
   edit.textContent = editing ? 'Închide editarea' : 'Editează programul';
   instructions.hidden = !editing;
+  renderOverlaps();
+}
+
+function renderOverlaps() {
+  const { categories, overlaps = [] } = timetable;
+  overlapPanel.hidden = check.hidden || check.getAttribute('aria-expanded') !== 'true';
+  const affected = new Set(overlapPanel.hidden ? [] : overlaps.flatMap(pair => [pair.firstCategoryId, pair.secondCategoryId]));
+  board.querySelectorAll('[data-category]').forEach(row =>
+    row.classList.toggle('has-overlap', affected.has(row.dataset.category)));
+  if (overlapPanel.hidden) return;
+
+  const byId = new Map(categories.map(category => [category.categoryId, category]));
+  overlapStatus.textContent = overlaps.length === 0 ? 'Nicio suprapunere găsită.'
+    : overlaps.length === 1 ? '1 suprapunere găsită.' : `${overlaps.length} suprapuneri găsite.`;
+  overlapList.replaceChildren(...overlaps.map(pair => {
+    const item = node('li', 'overlap-result');
+    const details = node('div', 'overlap-details');
+    details.append(node('strong', '', `${pair.start} – ${pair.end}`), node('span', '', `${pair.ageGroup} · ${pair.grade}`));
+    const links = node('div', 'overlap-categories');
+    for (const id of [pair.firstCategoryId, pair.secondCategoryId]) {
+      const category = byId.get(id);
+      const link = node('a', 'overlap-category');
+      link.href = '#schedule-' + id;
+      link.append(node('strong', '', `${id} · Tatami ${category.tatami}`), node('span', '', category.categoryName));
+      links.append(link);
+    }
+    item.append(details, links);
+    return item;
+  }));
 }
 
 async function load() {
@@ -166,6 +202,7 @@ async function move(id, letter, index, focusAction) {
   saving = true;
   board.inert = true;
   edit.disabled = true;
+  check.disabled = true;
   downloads.forEach(link => link.setAttribute('aria-disabled', 'true'));
   status.textContent = 'Se salvează și se recalculează orele…';
   let reload = false;
@@ -182,6 +219,7 @@ async function move(id, letter, index, focusAction) {
     saving = false;
     board.inert = false;
     edit.disabled = false;
+    check.disabled = false;
     downloads.forEach(link => link.removeAttribute('aria-disabled'));
     if (reload) {
       await load();
@@ -195,6 +233,12 @@ async function move(id, letter, index, focusAction) {
   }
 }
 
+check.addEventListener('click', () => {
+  const open = check.getAttribute('aria-expanded') === 'true';
+  check.setAttribute('aria-expanded', String(!open));
+  check.textContent = open ? 'Verifică suprapunerile' : 'Ascunde suprapunerile';
+  renderOverlaps();
+});
 edit.addEventListener('click', async () => {
   if (editing) {
     editing = false;
