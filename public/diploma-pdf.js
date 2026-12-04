@@ -3,7 +3,7 @@ import { athleteDisplayName } from './model.js?v=16';
 const width = 1754;
 const height = 1240;
 const pointsToPixels = height / 595.2756;
-const rankInkTop = height * .645 - 29 * .708 * pointsToPixels;
+const rankInkTop = height * (.645 + 2.5 / 210) - 29 * .708 * pointsToPixels;
 const rankSize = 43.5;
 const medalPlaces = new Set([1, 2, 3]);
 

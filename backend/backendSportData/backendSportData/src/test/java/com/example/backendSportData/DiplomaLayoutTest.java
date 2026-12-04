@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class DiplomaLayoutTest {
     @Test
-    void enlargesTheTextDownwardFromTheApprovedTopEdge() throws Exception {
+    void positionsTheEnlargedTextAtTheCalibratedHeight() throws Exception {
         verify("Kata Feminin 9–10 ani · Începători și avansați", "Ana Țară Șerban", true);
     }
 
@@ -67,11 +67,10 @@ class DiplomaLayoutTest {
                         assertEquals(rgb & 255, (rgb >> 8) & 255);
                     }
                 }
-                // The old sample started at 128.2 mm and ended near 150 mm.
-                // The printed sheet has 15 mm below that, so leave a small bottom margin.
-                assertEquals(128.2, firstInk * 25.4 / dpi, .35);
+                // The previous enlarged sample started at 128.2 mm. Move every row down 2.5 mm.
+                assertEquals(130.7, firstInk * 25.4 / dpi, .35);
                 double bottomMm = lastInk * 25.4 / dpi;
-                assertTrue(bottomMm >= 159 && bottomMm <= 163, "Bottom of text: " + bottomMm + " mm");
+                assertTrue(bottomMm >= 161.5 && bottomMm <= 165.5, "Bottom of text: " + bottomMm + " mm");
             }
         }
     }

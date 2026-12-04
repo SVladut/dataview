@@ -27,7 +27,7 @@ class DiplomaPdf {
     private static final float HEIGHT = PDRectangle.A4.getWidth();
     private static final float TEXT_WIDTH = WIDTH * .60f;
     // The top of LOCUL is 0.708 em above its baseline in Barlow Condensed Bold.
-    private static final float RANK_INK_TOP = HEIGHT * .645f - 29 * .708f;
+    private static final float RANK_INK_TOP = HEIGHT * (.645f + 2.5f / 210) - 29 * .708f;
     private static final float RANK_SIZE = 43.5f;
 
     static List<byte[]> renderPages(byte[] pdf, float dpi) throws IOException {
@@ -70,7 +70,7 @@ class DiplomaPdf {
 
     private static void printPage(PDPageContentStream stream, PDFont font, Standings.DiplomaPage diploma,
                                   String category) throws IOException {
-        // Keep the approved top edge fixed and use the measured space below it.
+        // All three rows follow the rank's calibrated top edge.
         float rankBaseline = RANK_INK_TOP + RANK_SIZE * .708f;
         float categoryBaseline = rankBaseline + 27;
         stream.setNonStrokingColor(0f, 0f, 0f);
