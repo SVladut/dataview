@@ -17,12 +17,11 @@
 #files small { color: var(--muted); }
 #files [data-printed=true] small { color: var(--male); }
 #paper { display: none; }
-@page { size: A4 portrait; margin: 0; }
+@page { size: A4 landscape; margin: 0; }
 @media print {
-  html, body { background: white; color: black; margin: 0; padding: 0; }
+  html, body { background: white; color: black; margin: 0; padding: 0; width: 297mm; }
   body > :not(#paper) { display: none !important; }
-  #paper { display: block; }
-  #paper img { display: block; width: 100%; max-height: 100vh; object-fit: contain; break-inside: avoid; }
+  #paper { display: block; line-height: 0; }
+  #paper img { display: block; width: 297mm; height: 210mm; max-width: none; object-fit: contain; break-inside: avoid; }
   #paper img + img { break-before: page; }
-  #paper p { padding: 20mm; font: 20pt sans-serif; }
 }

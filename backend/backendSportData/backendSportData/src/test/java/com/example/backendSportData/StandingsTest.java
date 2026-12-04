@@ -46,9 +46,10 @@ class StandingsTest {
             var text = new PDFTextStripper();
             String first = text.getText(parsed);
             assertTrue(first.contains("ANA ȚARĂ"));
-            assertTrue(first.contains("Club Brașov"));
-            assertTrue(first.contains("Locul 1"));
-            assertTrue(first.contains("30 noiembrie 2026"));
+            assertTrue(first.contains("KATA ECHIPE MASCULIN 9–10 ANI"));
+            assertTrue(first.contains("LOCUL 1"));
+            assertFalse(first.contains("Club Brașov"));
+            assertFalse(first.contains("30 noiembrie 2026"));
             text.setStartPage(2);
             assertTrue(text.getText(parsed).contains("IOANA ȘERBAN"));
         }

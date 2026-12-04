@@ -5,6 +5,10 @@ import org.apache.pdfbox.printing.PDFPageable;
 import tools.jackson.databind.json.JsonMapper;
 
 import javax.print.PrintService;
+import javax.print.attribute.HashPrintRequestAttributeSet;
+import javax.print.attribute.standard.MediaSizeName;
+import javax.print.attribute.standard.OrientationRequested;
+import javax.print.attribute.standard.Sides;
 import java.awt.print.PrinterException;
 import java.awt.print.PrinterJob;
 import java.io.IOException;
@@ -84,7 +88,11 @@ final class PrintAgent {
                 job.setJobName("VictoryCup " + claim.categoryId());
                 job.setPageable(new PDFPageable(document));
                 expect(request("POST", route + "/begin", claim), 204);
-                try { job.print(); }
+                var attributes = new HashPrintRequestAttributeSet();
+                attributes.add(MediaSizeName.ISO_A4);
+                attributes.add(OrientationRequested.LANDSCAPE);
+                attributes.add(Sides.ONE_SIDED);
+                try { job.print(attributes); }
                 catch (PrinterException error) {
                     expect(request("POST", route + "/failed", claim), 204);
                     throw error;

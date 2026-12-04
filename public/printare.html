@@ -6,10 +6,10 @@
   <title>Printare diplome · VictoryCup</title>
   <link rel="icon" href="./favicon.svg">
   <link rel="stylesheet" href="./styles.css?v=11">
-  <link rel="stylesheet" href="./printare.css?v=2">
+  <link rel="stylesheet" href="./printare.css?v=3">
   <link rel="stylesheet" href="./diploma-workspace.css?v=1">
   <script>try { document.documentElement.dataset.theme = localStorage.getItem('victorycup-theme') === 'light' ? 'light' : 'dark'; } catch {}</script>
-  <script type="module" src="./printare.js?v=4"></script>
+  <script type="module" src="./printare.js?v=5"></script>
 </head>
 <body>
   <header class="site-header"><div class="container header-inner">
@@ -30,6 +30,8 @@
       <section class="station" aria-label="Setări imprimare">
         <div><h2>Imprimanta stației</h2>
           <p id="printer-mode">Deschide modul de imprimare fără dialog pe calculatorul cu imprimanta configurată.</p>
+          <p>Diplome pretipărite: A4 (297 × 210 mm), orizontal, o singură față, scară 100%, fără margini și fără antete/subsoluri. Selectează A4 și în setările tăvii imprimantei.</p>
+          <p>Se imprimă în chenar: locul, categoria și numele sportivului. Pentru PDF-urile vechi, folosește „Refă diploma”, apoi „Salvează și pune în coadă”.</p>
           <button type="button" id="test" hidden>Imprimă o pagină de probă</button>
         </div>
         <div><h2>Preluare automată</h2>

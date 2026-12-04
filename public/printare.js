@@ -1,4 +1,5 @@
-import { createDiplomaWorkspace, diplomaActions } from './diploma-workspace.js?v=1';
+import { createDiplomaWorkspace, diplomaActions } from './diploma-workspace.js?v=2';
+import { diplomaCanvas } from './diploma-pdf.js?v=2';
 
 const $ = id => document.getElementById(id);
 const printStation = new URLSearchParams(location.search).get('mod') === 'automat'
@@ -195,10 +196,12 @@ $('toggle').addEventListener('click', () => {
 $('test').addEventListener('click', async () => {
   if (!printStation || printing) return;
   printing = true;
-  const sample = document.createElement('p');
-  sample.textContent = 'VictoryCup · Probă de imprimare A4';
-  $('paper').replaceChildren(sample);
   try {
+    const canvas = await diplomaCanvas({ place: 1, name: 'NUME SPORTIV' }, 'Kata Masculin 9–10 ani 10–9 KYU');
+    const sample = new Image();
+    sample.src = canvas.toDataURL('image/png');
+    await sample.decode();
+    $('paper').replaceChildren(sample);
     await printPages('VictoryCup - Proba');
     $('status').textContent = 'Verifică pagina de probă la imprimantă.';
   } catch (error) { $('status').textContent = error.message; }

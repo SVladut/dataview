@@ -66,6 +66,7 @@ export function createDiplomaWorkspace({ request, onSave = () => {}, onEdit = ()
           <label>Locul obținut<select id="diploma-edit-place"><option value="1">Locul 1</option><option value="2">Locul 2</option><option value="3">Locul 3</option></select></label>
         </fieldset>
         <p class="diploma-editor-help">Folosește selectorul de sus pentru a corecta fiecare diplomă. Categoria și data se aplică tuturor paginilor.</p>
+        <p class="diploma-editor-help">Pe diploma pretipărită se imprimă doar locul, categoria și numele sportivului, pe A4 orizontal, pe o singură față. Clubul și data rămân în evidență. Poți salva și fără corecții pentru a aplica formatul nou unui PDF vechi.</p>
         <p class="diploma-editor-help">La salvare, PDF-ul este refăcut și pus în coada de imprimare. Scorurile și clasamentul competiției rămân neschimbate.</p>
       </form>
       <section class="diploma-viewer" aria-label="Previzualizarea documentului">
@@ -115,8 +116,8 @@ export function createDiplomaWorkspace({ request, onSave = () => {}, onEdit = ()
     $('diploma-start-edit').hidden = editing || !canEdit(file);
     $('diploma-start-edit').disabled = busy || !pages.length;
     $('diploma-editor-fields').disabled = busy;
-    $('diploma-draft-preview').disabled = busy || !dirty();
-    $('diploma-save').disabled = busy || !dirty();
+    $('diploma-draft-preview').disabled = busy || !editing || !editData;
+    $('diploma-save').disabled = busy || !editing || !editData;
     dialog.querySelector('.diploma-workspace-close').disabled = saving;
     $('diploma-preview-state').textContent = editing && fingerprint() !== previewed
       ? 'Previzualizare neactualizată' : editing && dirty() ? 'Modificări previzualizate' : 'Versiunea salvată';

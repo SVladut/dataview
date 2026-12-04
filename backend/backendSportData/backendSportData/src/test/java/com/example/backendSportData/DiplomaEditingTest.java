@@ -37,7 +37,8 @@ class DiplomaEditingTest {
         for (byte[] png : images) {
             var image = ImageIO.read(new ByteArrayInputStream(png));
             assertNotNull(image);
-            assertTrue(image.getWidth() > 900 && image.getHeight() > 1200);
+            assertTrue(image.getWidth() > 1200 && image.getHeight() > 900);
+            assertTrue(image.getWidth() > image.getHeight());
         }
         assertTrue(db.writes.isEmpty());
         assertEquals(ORIGINAL, db.service().editor(ID).document());
@@ -63,8 +64,9 @@ class DiplomaEditingTest {
             var stripper = new PDFTextStripper();
             stripper.setEndPage(1);
             var text = stripper.getText(pdf);
-            assertTrue(text.contains("ANA CORECTATĂ") && text.contains("Club Nou"));
-            assertTrue(text.contains("Locul 2") && text.contains("3 decembrie 2026"));
+            assertTrue(text.contains("ANA CORECTATĂ") && text.contains("KATA FEMININ CORECTAT"));
+            assertTrue(text.contains("LOCUL 2"));
+            assertFalse(text.contains("Club Nou") || text.contains("3 decembrie 2026"));
         }
         db.writes.clear();
         db.service().synchronize("FKAT3", new Standings.Result(ORIGINAL.categoryName(), null, ORIGINAL.pages()));

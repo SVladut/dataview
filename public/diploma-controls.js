@@ -1,5 +1,5 @@
 import { operatorRequest } from './competition-api.js?v=2';
-import { createDiplomaWorkspace, diplomaActions } from './diploma-workspace.js?v=1';
+import { createDiplomaWorkspace, diplomaActions } from './diploma-workspace.js?v=2';
 
 const printLabels = { pending: 'În așteptare', claimed: 'Rezervat', printing: 'Trimitere la imprimantă',
   printed: 'Trimis la imprimantă', review: 'De verificat', superseded: 'Înlocuit' };
