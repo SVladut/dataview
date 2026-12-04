@@ -67,12 +67,12 @@ class DiplomaPdf {
 
     private static void printPage(PDPageContentStream stream, PDFont font, Standings.DiplomaPage diploma,
                                   String category) throws IOException {
-        // Text only, over preprinted A4 landscape stationery. The supplied artwork's
-        // inner panel spans roughly 54–72% of the page height; keep all three rows inside it.
+        // The printed sheet needs the rank just below the old category position.
+        // Keep the remaining rows close together so Romanian accents clear the frame.
         stream.setNonStrokingColor(0f, 0f, 0f);
-        text(stream, font, "Locul " + diploma.place(), HEIGHT * .590f, 32);
-        text(stream, font, category, HEIGHT * .636f, 22);
-        text(stream, font, diploma.name(), HEIGHT * .682f, 28);
+        text(stream, font, "Locul " + diploma.place(), HEIGHT * .645f, 29);
+        text(stream, font, category, HEIGHT * .675f, 20);
+        text(stream, font, diploma.name(), HEIGHT * .708f, 22);
     }
 
     private static void text(PDPageContentStream stream, PDFont font, String value, float top, float size) throws IOException {

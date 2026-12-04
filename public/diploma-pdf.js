@@ -23,9 +23,9 @@ function drawDiploma(context, page, category) {
   context.textBaseline = 'alphabetic';
   // Match the server PDF: three centered rows in the preprinted panel.
   for (const [value, top, size] of [
-    [`Locul ${page.place}`, .590, 32],
-    [category, .636, 22],
-    [page.name, .682, 28],
+    [`Locul ${page.place}`, .645, 29],
+    [category, .675, 20],
+    [page.name, .708, 22],
   ]) {
     const text = value.trim().replace(/\s+/g, ' ').toLocaleUpperCase('ro-RO');
     const pixels = size * width / 841.8898;

@@ -42,7 +42,7 @@ class DiplomaLayoutTest {
             var rows = text.lines().filter(line -> !line.isBlank()).toList();
             assertEquals(List.of("LOCUL 2", category.toUpperCase(java.util.Locale.forLanguageTag("ro-RO")),
                 name.trim().toUpperCase(java.util.Locale.forLanguageTag("ro-RO"))), rows);
-            for (float baseline : new float[] { .590f, .636f, .682f }) {
+            for (float baseline : new float[] { .645f, .675f, .708f }) {
                 var row = collector.positions.stream().filter(p -> Math.abs(p.getYDirAdj() - height * baseline) < .1).toList();
                 assertFalse(row.isEmpty());
                 float left = row.get(0).getXDirAdj();
