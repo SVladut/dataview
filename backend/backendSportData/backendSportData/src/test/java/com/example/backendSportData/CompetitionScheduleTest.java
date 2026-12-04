@@ -83,6 +83,7 @@ class CompetitionScheduleTest {
         var moved = timetable.categories().get(0);
         assertEquals('B', moved.tatami());
         assertEquals("09:30", moved.start());
+        assertEquals("09:31:30", moved.end());
         assertEquals("Traseu Feminin Sub 6 ani 10–9 KYU", moved.categoryName());
         assertEquals("09:36:30", timetable.categories().get(2).start());
         assertEquals("09:42:30", timetable.categories().get(3).start());
@@ -155,9 +156,9 @@ class CompetitionScheduleTest {
     void showsTheLunchRowBeforeAfternoonCategoriesEvenOnAContinuationPage() throws Exception {
         var rows = new ArrayList<CompetitionSchedule.ScheduledCategory>();
         for (int i = 1; i <= 16; i++) {
-            rows.add(new CompetitionSchedule.ScheduledCategory("FT" + i, "Traseu", 'A', "11:00", false));
+            rows.add(new CompetitionSchedule.ScheduledCategory("FT" + i, "Traseu", 'A', "11:00", "11:05", false));
         }
-        rows.add(new CompetitionSchedule.ScheduledCategory("FT17", "Traseu", 'A', "13:00", true));
+        rows.add(new CompetitionSchedule.ScheduledCategory("FT17", "Traseu", 'A', "13:00", "13:05", true));
         var timetable = new CompetitionSchedule.Timetable(0, "09:30", "12:30", "13:00", rows, List.of());
         try (var pdf = Loader.loadPDF(TimetablePdf.generate(timetable))) {
             assertEquals(2, pdf.getNumberOfPages());

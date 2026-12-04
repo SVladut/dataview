@@ -26,6 +26,7 @@ import java.io.IOException;
 @Service
 class Diplomas {
     record Claim(UUID id, UUID token, String categoryId) {}
+    record Completion(String categoryId, long completedAt) {}
     record File(String categoryId, byte[] content) {}
     record Entry(UUID id, String categoryId, String categoryName, LocalDateTime resultAt, boolean active,
                  boolean printed, String status, LocalDateTime printedAt, String printError, long revision) {}
@@ -93,6 +94,13 @@ class Diplomas {
         } catch (NoSuchAlgorithmException error) {
             throw new IllegalStateException(error);
         }
+    }
+
+    List<Completion> completions() {
+        return jdbc.sql("""
+            select category_id, cast(unix_timestamp(created_at) * 1000 as signed) as completed_at
+            from victorycup_diplomas where active
+            """).query(Completion.class).list();
     }
 
     List<Entry> list(boolean history) {

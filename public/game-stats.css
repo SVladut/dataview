@@ -1,4 +1,4 @@
-#open-game-stats, .game-stats {
+#open-game-stats, .game-stats, .live-mat-art {
   --aka-light: #ff7190;
   --ao-light: #83c4ff;
   --float-duration: 3.6s;
@@ -159,6 +159,7 @@ html:has(.game-stats[open]) { overflow: hidden; }
   .game-stats[open]:not(.is-intro) .game-stats-background { animation: game-stats-fade .48s ease-out both; }
   .game-stats.is-intro[open] .game-stats-background::after { animation: game-stats-grid 1.3s ease-out both; }
   #open-game-stats .game-stats-preview-tatami,
+  .live-mat-art .game-stats-preview-tatami,
   .game-stats[open] .game-stats-tatami {
     animation: game-stats-float var(--float-duration) ease-in-out var(--float-delay) infinite;
   }
@@ -166,10 +167,14 @@ html:has(.game-stats[open]) { overflow: hidden; }
     animation: game-stats-land 1.12s cubic-bezier(.15,.67,.24,1) .08s both,
       game-stats-float var(--float-duration) ease-in-out var(--float-delay) infinite;
   }
+  .live-mat-art svg {
+    animation: game-stats-land 1.12s cubic-bezier(.15,.67,.24,1) .08s both;
+  }
   .game-stats[open] .game-stats-edge:not(.game-stats-edge-orbit) {
     animation: game-stats-trace calc(var(--float-delay) - .32s) cubic-bezier(.3,.04,.18,1) .32s both;
   }
   #open-game-stats .game-stats-edge-orbit,
+  .live-mat-art .game-stats-edge-orbit,
   .game-stats[open] .game-stats-edge-orbit {
     animation: game-stats-orbit calc(2 * var(--float-duration)) ease-in-out var(--float-delay) infinite;
   }
@@ -186,7 +191,7 @@ html:has(.game-stats[open]) { overflow: hidden; }
   to { opacity: .55; transform: none; }
 }
 @keyframes game-stats-land {
-  0% { opacity: 0; transform: perspective(1500px) translateY(12vh) rotateX(48deg) scale(.56); }
+  0% { opacity: 0; transform: perspective(1500px) translateY(var(--tatami-drop, 12vh)) rotateX(48deg) scale(.56); }
   36% { opacity: 1; }
   73% { transform: perspective(1500px) translateY(-.5vh) rotateX(-1deg) scale(1.008); }
   100% { opacity: 1; transform: none; }

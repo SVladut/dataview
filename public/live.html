@@ -7,13 +7,55 @@
     <title>Live · VictoryCup</title>
     <script>try{document.documentElement.dataset.theme=localStorage.getItem('victorycup-theme')==='light'?'light':'dark'}catch{}</script>
     <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="./styles.css?v=15">
+    <link rel="stylesheet" href="./styles.css?v=20">
     <link rel="stylesheet" href="./bottom-menu.css?v=2">
+    <link rel="stylesheet" href="./game-stats.css?v=10">
+    <link rel="stylesheet" href="./live.css?v=4">
+    <script src="./live.js?v=4" type="module"></script>
     <script src="./bottom-menu.js?v=5" type="module"></script>
   </head>
   <body>
-    <main class="live-placeholder">
-      <h1 lang="en">COMING <span>SOON</span></h1>
+    <main class="container live-page">
+      <header class="live-header">
+        <h1 class="statistics-title">Competiție live<span>.</span></h1>
+        <div class="live-clock"><span class="sr-only">Ora Bucureștiului</span><time id="clock">—</time></div>
+      </header>
+      <section class="live-summary" aria-labelledby="overall-label">
+        <div><h2 id="overall-label">Progres general</h2><p id="overall-count">Se încarcă rezultatele…</p></div>
+        <div class="overall-bar"><span id="overall-fill"></span></div><strong id="overall-percent">—</strong>
+      </section>
+      <div class="live-toolbar"><a class="theme-toggle" href="./timetable.html">Program complet ↗</a></div>
+      <div id="live-feedback" role="status"></div>
+      <div id="mat-controls" class="mat-controls" role="group" aria-label="Alege tatamiul" hidden>
+        <button type="button" aria-controls="mat-1" aria-pressed="true"><span>Tatami 1</span></button>
+        <button type="button" aria-controls="mat-2" aria-pressed="false"><span>Tatami 2</span></button>
+        <button type="button" aria-controls="mat-3" aria-pressed="false"><span>Tatami 3</span></button>
+      </div>
+      <div id="live-mats"></div>
+      <template id="mat-template">
+        <section class="live-mat">
+          <header class="live-mat-art">
+            <h2>Tatami <span></span></h2>
+            <span class="art-grid" aria-hidden="true"></span>
+            <svg viewBox="32 36 536 296" fill="none" aria-hidden="true" focusable="false">
+              <path d="m70 210 230 115 230-115" class="arena-ground"/>
+              <g class="game-stats-preview-tatami">
+                <use href="./tatami.svg#mat"/>
+                <use href="./tatami.svg#orbit-ao" class="game-stats-edge game-stats-edge-orbit game-stats-edge-ao"/>
+                <use href="./tatami.svg#orbit-aka" class="game-stats-edge game-stats-edge-orbit game-stats-edge-aka"/>
+              </g>
+            </svg>
+          </header>
+          <div class="mat-content">
+            <div class="mat-progress"><p class="mat-count"></p><strong class="mat-percent"></strong></div>
+            <div class="mat-bar"><span></span></div>
+            <dl><div><dt class="finish-label">Final estimat</dt><dd class="finish"></dd></div><div><dt>Final planificat</dt><dd class="planned"></dd></div></dl>
+            <p class="mat-pace"></p>
+            <details><summary>Categorii</summary><ol></ol></details>
+          </div>
+        </section>
+      </template>
+      <noscript>Activează JavaScript pentru a vedea rezultatele live.</noscript>
     </main>
     <competition-menu page="live"></competition-menu>
   </body>

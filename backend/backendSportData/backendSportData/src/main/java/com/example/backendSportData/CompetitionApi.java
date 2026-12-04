@@ -39,6 +39,7 @@ class CompetitionApi {
     record CategorySplit(long revision, String catalogTag, List<JsonNode> draws, List<JsonNode> courses) {}
     record CancelSplit(long revision) {}
     record Statistics(JsonNode athletes, JsonNode categories, JsonNode report) {}
+    record LiveResults(List<Diplomas.Completion> completions, long serverTime) {}
 
     private final Access access;
     private final Registrations registrations;
@@ -189,6 +190,11 @@ class CompetitionApi {
     ResponseEntity<Displays.Snapshot> display(@PathVariable String tatami, @RequestBody Displays.Snapshot body, HttpServletRequest request) {
         access.operator(request);
         return noCache(displays.publish(tatami, body));
+    }
+
+    @GetMapping("/live/results")
+    ResponseEntity<LiveResults> liveResults() {
+        return noCache(new LiveResults(diplomas.completions(), System.currentTimeMillis()));
     }
 
     @GetMapping("/operator/diplomas")
