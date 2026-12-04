@@ -16,12 +16,12 @@
     <link rel="icon" href="./favicon.svg" type="image/svg+xml">
     <link rel="preload" href="./fonts/Manrope.ttf" as="font" type="font/ttf" crossorigin>
     <link rel="preload" href="./fonts/BarlowCondensed-Bold.ttf" as="font" type="font/ttf" crossorigin>
-    <link rel="stylesheet" href="./styles.css?v=19">
+    <link rel="stylesheet" href="./styles.css?v=20">
     <link rel="stylesheet" href="./category-picker.css?v=1">
     <link rel="stylesheet" href="./game-stats.css?v=9">
     <link rel="stylesheet" href="./bottom-menu.css?v=2">
     <script src="./game-stats.js?v=5" type="module"></script>
-    <script src="./app.js?v=32" type="module"></script>
+    <script src="./app.js?v=33" type="module"></script>
   </head>
   <body>
     <a class="skip-link" href="#categories">Mergi la categorii</a>
@@ -107,6 +107,20 @@
           <button type="submit">Salvează</button>
           <button type="button" id="adjustment-close">Închide</button>
         </div>
+      </form>
+    </dialog>
+    <dialog id="athlete-addition" class="operator-login category-dialog" aria-labelledby="athlete-addition-title">
+      <form>
+        <p class="dialog-kicker">GESTIONARE ÎNSCRIERI</p>
+        <h2 id="athlete-addition-title">Adaugă sportiv</h2>
+        <p id="addition-category" class="dialog-description"></p>
+        <label>Sportiv existent sau nou<select id="addition-existing"><option value="">Sportiv nou — completează mai jos</option></select></label>
+        <label>Nume sportiv<input id="addition-name" maxlength="240" autocomplete="off" required></label>
+        <label>Club<input id="addition-club" maxlength="240" autocomplete="off"></label>
+        <label id="addition-team-field" hidden>Echipă<select id="addition-team"></select></label>
+        <p class="dialog-description">Tragerea publicată se reface automat. Într-o categorie împărțită, se actualizează doar grupa selectată. Adăugarea este disponibilă înainte de începerea meciurilor sau probelor. Plățile se gestionează separat.</p>
+        <p id="addition-status" role="status"></p>
+        <div class="merge-actions"><button type="submit">Adaugă în categorie</button><button type="button" id="addition-close">Închide</button></div>
       </form>
     </dialog>
     <dialog id="category-merge" class="operator-login category-dialog category-merge" aria-labelledby="category-merge-title">

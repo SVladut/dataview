@@ -76,7 +76,8 @@ function loginDialog() {
   return login;
 }
 
-export async function operatorRequest(path, options) {
+export async function operatorRequest(path, options, { reauthenticate = false } = {}) {
+  if (reauthenticate) await loginDialog();
   try { return await request(path, options); }
   catch (error) {
     if (error.status !== 401) throw error;
@@ -178,7 +179,7 @@ export async function mergeCategories(transfer) {
 }
 
 export async function adjustAthlete(change) {
-  await operatorRequest('athletes/adjust', { method: 'POST', body: JSON.stringify(change) });
+  await operatorRequest('athletes/adjust', { method: 'POST', body: JSON.stringify(change) }, { reauthenticate: change.remove === true });
 }
 
 export async function readBrackets(withRosters = false) {

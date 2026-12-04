@@ -12,6 +12,14 @@ Proiectul Spring Boot este în `backend/backendSportData/backendSportData`. Apli
 - La confirmarea finalei sau după salvarea ultimului timp de Traseu, serverul generează în aceeași tranzacție un PDF A4 pe categorie. Fiecare membru al unei echipe medaliate are propria pagină cu locul echipei. PDF-ul este salvat în MySQL și apare în panoul **Diplome PDF**, alături de starea imprimării.
 - Setează variabila GitHub Actions `VICTORYCUP_RENDER_URL` la adresa HTTPS a serviciului. Adresele GitHub Pages redirecționează către aceeași aplicație.
 
+### Gestionarea înscrierilor din interfață
+
+În lista sportivilor, **Șterge sportivul din categorie** elimină doar înscrierea selectată. **Adaugă sportiv** apare în fiecare categorie și în fiecare grupă și permite alegerea unui sportiv existent sau introducerea unui nume și club nou. La categoriile pe echipe se alege și echipa. Adăugarea și ștergerea cer codul operatorului la fiecare operație, chiar dacă există o sesiune autentificată. Plățile se gestionează separat.
+
+Dacă există deja o tragere, adăugarea o reface și o publică automat; într-o categorie împărțită se reface doar grupa selectată. Lista de start la Traseu se actualizează în aceeași tranzacție. Modificările sunt permise înainte de începerea meciurilor sau probelor categoriei ori grupei afectate, verifică reviziile și păstrează celelalte grupe. Ștergerea poate elimina și un sportiv rămas în componența salvată după ștergerea manuală din tabelele sursă.
+
+Înscrierile adăugate și retrase se păstrează în `victorycup_athlete_adjustments`, prin migrarea Flyway V8. Citirea catalogului aplică aceste modificări peste sursă și recalculează statisticile. Adăugările au origini distincte pentru a păstra înscrierile mutate anterior; componențele înlocuite se arhivează în `victorycup_split_history`.
+
 ### Printarea din browser
 
 Codul de acces inițial pentru fereastra de printare este `1234` și poate fi schimbat prin `PRINT_DESK_CODE` pe Render. Această sesiune are acces doar la diplome.

@@ -24,6 +24,13 @@ button { color: inherit; }
 .athlete-actions { display: inline-flex; gap: 5px; margin-left: auto; }
 .athlete-actions button { min-width: 32px; min-height: 32px; padding: 2px 6px; border: 1px solid var(--line); border-radius: 5px; background: var(--surface-2); color: var(--ink); font-size: 1rem; line-height: 1; }
 .athlete-actions button:hover { border-color: var(--muted); background: var(--surface-hover); }
+.athlete-actions .danger-button, #athlete-adjustment .danger-button { color: var(--female); border-color: var(--female); }
+.athlete-actions .danger-button:hover, #athlete-adjustment .danger-button:hover { background: var(--female-badge); }
+.add-athlete-button { padding: 7px 12px; border: 1px solid var(--male); border-radius: 6px; background: var(--male-badge); color: var(--male); font-size: .8125rem; font-weight: 700; }
+.category-content > .add-athlete-button { margin-bottom: 14px; }
+#athlete-addition label { display: block; margin-block: 14px; }
+#athlete-addition input, #athlete-addition select { width: 100%; min-width: 0; max-width: 100%; padding: 10px; border: 1px solid var(--line); border-radius: 7px; color: var(--ink); background: var(--bg); }
+#addition-status { overflow-wrap: anywhere; }
 #athlete-adjustment label { display: block; margin-block: 10px; font-size: .875rem; }
 #adjustment-direction, #adjustment-status { font-size: .875rem; }
 #adjustment-status:empty { display: none; }

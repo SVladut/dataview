@@ -125,6 +125,15 @@ class CompetitionApi {
         return ResponseEntity.noContent().build();
     }
 
+    @PostMapping(value = "/athletes/add", consumes = MediaType.APPLICATION_JSON_VALUE)
+    @Transactional
+    ResponseEntity<Void> addAthlete(@RequestBody Categories.AthleteAddition body, HttpServletRequest request) {
+        access.operator(request);
+        categories.addAthlete(body);
+        displays.clearPreviousDraws(Categories.playedCode(body.destination()), null);
+        return ResponseEntity.noContent().build();
+    }
+
     @PostMapping(value = "/categories/{id}/split", consumes = MediaType.APPLICATION_JSON_VALUE)
     @Transactional
     ResponseEntity<Categories.Snapshot> split(@PathVariable String id, @RequestBody CategorySplit body, HttpServletRequest request) {

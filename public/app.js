@@ -4,7 +4,8 @@ import { groupTeams } from './team-names.js?v=1';
 import { readBrackets, readCatalog } from './competition-api.js?v=7';
 import { tatamiUrl } from './display.js?v=1';
 import { setupCategoryMerge } from './category-merge.js?v=2';
-import { setupAthleteActions } from './athlete-actions.js?v=3';
+import { setupAthleteActions } from './athlete-actions.js?v=4';
+import { setupAthleteAddition } from './athlete-addition.js?v=1';
 
 const list = document.querySelector('#category-list');
 const search = document.querySelector('#search');
@@ -27,6 +28,7 @@ let competition;
 let publishedBrackets = null;
 let visibleCategories = [];
 const openAthleteAction = setupAthleteActions(() => load(true));
+const openAthleteAddition = setupAthleteAddition(() => load(true));
 
 
 function currentFilters() {
@@ -199,10 +201,10 @@ function participantTable(category) {
 function athleteActions(athlete, category) {
   const actions = element('span', 'athlete-actions');
   const choices = category.facets.format === 'team'
-    ? [['edit', '✎', 'Editează sportivul']]
-    : [['move', '⇄', 'Mută sportivul'], ['edit', '✎', 'Editează sportivul']];
+    ? [['edit', '✎', 'Editează sportivul'], ['remove', '×', 'Șterge sportivul din categorie']]
+    : [['move', '⇄', 'Mută sportivul'], ['edit', '✎', 'Editează sportivul'], ['remove', '×', 'Șterge sportivul din categorie']];
   for (const [action, icon, label] of choices) {
-    const button = element('button', '', icon);
+    const button = element('button', action === 'remove' ? 'danger-button' : '', icon);
     button.type = 'button';
     button.title = label;
     button.setAttribute('aria-label', `${label} ${athlete.name}`);
@@ -227,11 +229,19 @@ function subgroupList(subgroups) {
     const header = element('header', 'category-subgroup-heading');
     const title = element('h3', '', group.name);
     const count = group.athleteCount;
-    header.append(title, element('span', '', `${number.format(count)} ${count === 1 ? 'sportiv' : 'sportivi'}`), bracketLink(group));
+    header.append(title, element('span', '', `${number.format(count)} ${count === 1 ? 'sportiv' : 'sportivi'}`), bracketLink(group), addAthleteButton(group));
     section.append(header, participantTable(group));
     list.append(section);
   }
   return list;
+}
+
+function addAthleteButton(category) {
+  const button = element('button', 'add-athlete-button', '+ Adaugă sportiv');
+  button.type = 'button';
+  button.setAttribute('aria-label', `Adaugă sportiv în ${category.id}`);
+  button.addEventListener('click', () => openAthleteAddition(category));
+  return button;
 }
 
 function categoryRow(category) {
@@ -256,6 +266,7 @@ function categoryRow(category) {
   let populated = false;
   const populate = () => {
     if (!populated && details.open) {
+      if (!category.subgroups) content.append(addAthleteButton(category));
       content.append(category.subgroups ? subgroupList(category.subgroups) : participantTable(category));
       populated = true;
     }
