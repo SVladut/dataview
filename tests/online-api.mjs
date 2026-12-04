@@ -108,6 +108,10 @@ try {
 
   const [teams, course] = buildCompetition(sample).categories.sort((a, b) => b.id.localeCompare(a.id));
   const teamsStorage = storage();
+  const timetableStatus = async categoryId => {
+    const rows = await (await expect(await api('brackets/timetable/progress'), 200)).json();
+    return rows.find(row => row.categoryId === categoryId)?.status;
+  };
   const draw = newDraw(teams, bracketEntrants(teams));
   teamsStorage.setItem(drawKey(teams.id), JSON.stringify(draw));
   const scores = {};
@@ -134,6 +138,7 @@ try {
   assert.deepEqual(official, { categoryId: teams.id, categoryName: draw.categoryName });
   const publicDraw = (await (await expect(await api(path), 200)).json()).document.draw;
   assert.deepEqual(publicDraw, draw);
+  assert.equal(await timetableStatus(teams.id), undefined);
   await expect(await api(path, { method: 'PUT', cookie: otherDevice, body: {
     revision: firstDisplay.state.revision,
     document: { ...firstDisplay.state.document, draw: { ...draw, drawId: crypto.randomUUID() } },
@@ -165,6 +170,7 @@ try {
     updateMatch(teams.id, draw.drawId, id, { type: 'finish', side: 'red' }, teamsStorage);
     scores[id] = JSON.parse(teamsStorage.getItem(scoreKey(draw.drawId, id)));
     await upload(teams.id, { draw: JSON.parse(teamsStorage.getItem(drawKey(teams.id))), scores, course: null });
+    assert.equal(await timetableStatus(teams.id), id === '1-0' ? 'awaiting-print' : 'started');
   }
   const finalSelection = { category: teams.id, draw: draw.drawId, match: '1-0', epoch: scores['1-0'].epoch, podium: true };
   const sharedPdf = await expect(await api('brackets/pdf', { method: 'POST', body: { categories: [teams.id] } }), 200);
@@ -181,6 +187,7 @@ try {
   await expect(await api(`print/${first.job.id}/complete`, first.options), 204);
   const firstFile = (await (await api('operator/diplomas', { cookie })).json()).find(file => file.id === first.job.id);
   assert.equal(firstFile.printed, true);
+  assert.equal(await timetableStatus(teams.id), 'printed');
 
   const timedState = async id => (await (await expect(await api(`categories/${id}/state`), 200)).json());
   const timedTag = (await expect(await api('registrations'), 200)).headers.get('etag');
@@ -229,6 +236,7 @@ try {
     revision: (await timedState(course.id)).revision,
   } }), 200);
   assert.equal((await timedState(firstTimed.categoryId)).document.withdrawn, true);
+  assert.equal(await timetableStatus(firstTimed.categoryId), undefined);
   assert.deepEqual((await timedState(course.id)).document.course, initialCourse);
   assert.equal((await view('timed-split')).display.selection, null);
 
@@ -238,6 +246,10 @@ try {
     updateCourse(course.id, athlete.id, { type: 'toggle' }, courseStorage, 1000);
     updateCourse(course.id, athlete.id, { type: 'toggle' }, courseStorage, 1500 + index * 100);
     updateCourse(course.id, athlete.id, { type: 'finish', count: index % 2 }, courseStorage, 2100 + index);
+    if (index === 0) {
+      await upload(course.id, { course: JSON.parse(courseStorage.getItem(courseKey(course.id))), scores: {}, draw: null });
+      assert.equal(await timetableStatus(course.id), 'started');
+    }
   }
   await upload(course.id, { course: JSON.parse(courseStorage.getItem(courseKey(course.id))), scores: {}, draw: null });
   await expect(await api('displays/alt-tatami', { method: 'PUT', cookie, body: {
@@ -267,8 +279,10 @@ try {
   await expect(await deskClaim(), 204);
   const deskFile = async () => (await (await api('print-desk/files', options)).json()).find(file => file.id === job.id);
   assert.equal((await deskFile()).printed, false);
+  assert.equal(await timetableStatus(course.id), 'awaiting-print');
   await expect(await api(`print-desk/files/${job.id}/resolve`, { ...options, method: 'POST', body: { printed: true } }), 204);
   assert.equal((await deskFile()).printed, true);
+  assert.equal(await timetableStatus(course.id), 'printed');
 
   // Preview is read-only; corrections create a new revision without changing the official results.
   const editorRoute = `print-desk/files/${job.id}`;
@@ -294,6 +308,7 @@ try {
   assert.equal(rebuilt.document.pages[0].name, 'NUME CORECTAT');
   assert.equal((await deskFile()).status, 'pending');
   assert.equal((await deskFile()).printed, false);
+  assert.equal(await timetableStatus(course.id), 'awaiting-print');
   await expect(await api(`operator/diplomas/${job.id}/rebuild`, { method: 'POST', cookie, body: editedDiploma }), 409);
   const courseAfterEdit = await (await api(`categories/${course.id}/state`)).json();
   assert.equal(courseAfterEdit.revision, officialCourse.revision);

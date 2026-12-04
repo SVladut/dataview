@@ -15,7 +15,14 @@ const letters = ['A', 'B', 'C'];
 const operatorPath = 'operator/timetable';
 const showingOverlaps = () => check.getAttribute('aria-expanded') === 'true';
 const recommendationQuery = '?recommend=true';
+const progressLabels = new Map([
+  ['started', 'În desfășurare'],
+  ['awaiting-print', 'Așteaptă tipărirea'],
+  ['printed', 'Finalizată · Diplome tipărite'],
+]);
 let timetable;
+let progress = new Map();
+let loadingProgress = false;
 let editing = false;
 let loading = false;
 let saving = false;
@@ -32,7 +39,9 @@ function categoryRow(category, letter, index, length) {
   const time = node('time', 'schedule-time', category.start);
   time.dateTime = category.start;
   const details = node('span', 'schedule-details');
-  details.append(node('code', '', category.categoryId), node('strong', '', category.categoryName || category.categoryId));
+  const badge = node('span', 'schedule-progress');
+  badge.hidden = true;
+  details.append(node('code', '', category.categoryId), node('strong', '', category.categoryName || category.categoryId), badge);
   link.append(time, details);
   row.append(link);
   if (editing) {
@@ -137,6 +146,7 @@ function render() {
   const sections = categories.length ? letters.map(letter =>
     matSection(letter, categories.filter(category => category.tatami === letter))) : [];
   board.replaceChildren(...sections);
+  renderProgress();
   document.querySelector('#day-start').textContent = timetable.opening;
   document.querySelector('#lunch').textContent = timetable.lunchStart + ' – ' + timetable.lunchEnd;
   document.querySelector('.timetable-hours').hidden = false;
@@ -147,6 +157,29 @@ function render() {
   edit.textContent = editing ? 'Închide editarea' : 'Editează programul';
   instructions.hidden = !editing;
   renderOverlaps();
+}
+
+function renderProgress() {
+  for (const row of board.querySelectorAll('[data-category]')) {
+    const state = progress.get(row.dataset.category) ?? '';
+    if (row.dataset.progress === state) continue;
+    row.dataset.progress = state;
+    const badge = row.querySelector('.schedule-progress');
+    badge.textContent = progressLabels.get(state) ?? '';
+    badge.hidden = !badge.textContent;
+  }
+}
+
+async function refreshProgress() {
+  if (document.hidden || loadingProgress) return;
+  loadingProgress = true;
+  try {
+    const rows = await readCatalog('brackets/timetable/progress');
+    progress = new Map(rows.map(row => [row.categoryId, row.status]));
+    renderProgress();
+  } catch {
+    // Keep the last confirmed markings and retry on the next refresh.
+  } finally { loadingProgress = false; }
 }
 
 function renderOverlaps() {
@@ -312,5 +345,13 @@ for (const link of downloads) {
   });
 }
 retry.addEventListener('click', () => load());
-window.addEventListener('pageshow', event => { if (event.persisted) load(); });
+window.addEventListener('pageshow', event => {
+  if (event.persisted) {
+    load();
+    refreshProgress();
+  }
+});
+document.addEventListener('visibilitychange', refreshProgress);
+setInterval(refreshProgress, 12000);
 load();
+refreshProgress();

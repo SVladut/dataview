@@ -46,6 +46,11 @@ class BracketExportApi {
             .body(schedule.timetable(categories.dataForExport(), order.read(), recommend));
     }
 
+    @GetMapping("/api/brackets/timetable/progress")
+    ResponseEntity<List<Categories.TimetableProgress>> timetableProgress() {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(categories.timetableProgress());
+    }
+
     @GetMapping("/api/operator/timetable")
     ResponseEntity<CompetitionSchedule.Timetable> operatorTimetable(
         @RequestParam(defaultValue = "false") boolean recommend, HttpServletRequest request) {

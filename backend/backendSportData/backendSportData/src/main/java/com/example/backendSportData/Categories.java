@@ -33,6 +33,7 @@ class Categories {
                          @JsonInclude(JsonInclude.Include.NON_NULL) JsonNode slots) {}
     record ExportDraw(String id, String parentId, JsonNode document) {}
     record ExportSnapshot(Registrations.Catalog catalog, List<ExportDraw> states) {}
+    record TimetableProgress(String categoryId, String status) {}
 
     record Snapshot(long revision, JsonNode document, long serverTime,
                     @JsonInclude(JsonInclude.Include.NON_NULL) String parentCategoryId) {
@@ -110,6 +111,21 @@ class Categories {
                 return group;
             }).list().forEach(groups::add);
         return groups;
+    }
+
+    List<TimetableProgress> timetableProgress() {
+        return jdbc.sql("""
+            select s.category_id, case
+                when d.printed then 'printed'
+                when d.id is not null then 'awaiting-print'
+                else 'started'
+            end as status
+            from victorycup_category_state s
+            left join victorycup_diplomas d on d.active_category = s.category_id
+            where d.id is not null
+               or json_length(s.document->'$.draw.results') > 0
+               or json_contains(json_extract(s.document, '$.course.runs.*.finished'), 'true')
+            """).query(TimetableProgress.class).list();
     }
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
