@@ -2,6 +2,9 @@ import { athleteDisplayName } from './model.js?v=16';
 
 const width = 1754;
 const height = 1240;
+const pointsToPixels = height / 595.2756;
+const rankInkTop = height * .645 - 29 * .708 * pointsToPixels;
+const rankSize = 43.5;
 const medalPlaces = new Set([1, 2, 3]);
 
 export function diplomaPages(places) {
@@ -21,18 +24,20 @@ function drawDiploma(context, page, category) {
   context.fillStyle = '#000000';
   context.textAlign = 'center';
   context.textBaseline = 'alphabetic';
-  // Match the server PDF: three centered rows in the preprinted panel.
-  for (const [value, top, size] of [
-    [`Locul ${page.place}`, .645, 29],
-    [category, .675, 20],
-    [page.name, .708, 22],
+  // Match the server PDF, including the fixed top of the printed rank.
+  const rankBaseline = rankInkTop + rankSize * .708 * pointsToPixels;
+  const categoryBaseline = rankBaseline + 27 * pointsToPixels;
+  for (const [value, baseline, size] of [
+    [`Locul ${page.place}`, rankBaseline, rankSize],
+    [category, categoryBaseline, 30],
+    [page.name, categoryBaseline + 34 * pointsToPixels, 32],
   ]) {
     const text = value.trim().replace(/\s+/g, ' ').toLocaleUpperCase('ro-RO');
-    const pixels = size * width / 841.8898;
+    const pixels = size * pointsToPixels;
     context.font = `700 ${pixels}px "Barlow Condensed", Arial, sans-serif`;
     const scale = Math.min(1, width * .60 / Math.max(1, context.measureText(text).width));
     context.font = `700 ${pixels * scale}px "Barlow Condensed", Arial, sans-serif`;
-    context.fillText(text, width / 2, height * top);
+    context.fillText(text, width / 2, baseline);
   }
 }
 

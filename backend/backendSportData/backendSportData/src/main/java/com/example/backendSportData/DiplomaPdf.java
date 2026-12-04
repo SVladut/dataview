@@ -26,6 +26,9 @@ class DiplomaPdf {
     private static final float WIDTH = PDRectangle.A4.getHeight();
     private static final float HEIGHT = PDRectangle.A4.getWidth();
     private static final float TEXT_WIDTH = WIDTH * .60f;
+    // The top of LOCUL is 0.708 em above its baseline in Barlow Condensed Bold.
+    private static final float RANK_INK_TOP = HEIGHT * .645f - 29 * .708f;
+    private static final float RANK_SIZE = 43.5f;
 
     static List<byte[]> renderPages(byte[] pdf, float dpi) throws IOException {
         List<byte[]> pages = new ArrayList<>();
@@ -67,12 +70,13 @@ class DiplomaPdf {
 
     private static void printPage(PDPageContentStream stream, PDFont font, Standings.DiplomaPage diploma,
                                   String category) throws IOException {
-        // The printed sheet needs the rank just below the old category position.
-        // Keep the remaining rows close together so Romanian accents clear the frame.
+        // Keep the approved top edge fixed and use the measured space below it.
+        float rankBaseline = RANK_INK_TOP + RANK_SIZE * .708f;
+        float categoryBaseline = rankBaseline + 27;
         stream.setNonStrokingColor(0f, 0f, 0f);
-        text(stream, font, "Locul " + diploma.place(), HEIGHT * .645f, 29);
-        text(stream, font, category, HEIGHT * .675f, 20);
-        text(stream, font, diploma.name(), HEIGHT * .708f, 22);
+        text(stream, font, "Locul " + diploma.place(), rankBaseline, RANK_SIZE);
+        text(stream, font, category, categoryBaseline, 30);
+        text(stream, font, diploma.name(), categoryBaseline + 34, 32);
     }
 
     private static void text(PDPageContentStream stream, PDFont font, String value, float top, float size) throws IOException {

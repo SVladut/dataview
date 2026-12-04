@@ -1,5 +1,5 @@
 import { createDiplomaWorkspace, diplomaActions } from './diploma-workspace.js?v=2';
-import { diplomaCanvas } from './diploma-pdf.js?v=3';
+import { diplomaCanvas } from './diploma-pdf.js?v=4';
 
 const $ = id => document.getElementById(id);
 const printStation = new URLSearchParams(location.search).get('mod') === 'automat'

@@ -11,13 +11,14 @@ import java.io.IOException;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class DiplomaLayoutTest {
     @Test
-    void printsOnlyThreeBlackUppercaseRowsInsideThePreprintedPanel() throws Exception {
-        verify("Kata Feminin 9–10 ani · Grupa A", "Ana Țară Șerban", true);
+    void enlargesTheTextDownwardFromTheApprovedTopEdge() throws Exception {
+        verify("Kata Feminin 9–10 ani · Începători și avansați", "Ana Țară Șerban", true);
     }
 
     @Test
@@ -42,9 +43,9 @@ class DiplomaLayoutTest {
             var rows = text.lines().filter(line -> !line.isBlank()).toList();
             assertEquals(List.of("LOCUL 2", category.toUpperCase(java.util.Locale.forLanguageTag("ro-RO")),
                 name.trim().toUpperCase(java.util.Locale.forLanguageTag("ro-RO"))), rows);
-            for (float baseline : new float[] { .645f, .675f, .708f }) {
-                var row = collector.positions.stream().filter(p -> Math.abs(p.getYDirAdj() - height * baseline) < .1).toList();
-                assertFalse(row.isEmpty());
+            var positionsByRow = collector.positions.stream().collect(Collectors.groupingBy(TextPosition::getYDirAdj));
+            assertEquals(3, positionsByRow.size());
+            for (var row : positionsByRow.values()) {
                 float left = row.get(0).getXDirAdj();
                 var last = row.get(row.size() - 1);
                 float right = last.getXDirAdj() + last.getWidthDirAdj();
@@ -52,20 +53,25 @@ class DiplomaLayoutTest {
                 assertTrue(left >= width * .199f && right <= width * .801f);
             }
             if (inspectRaster) {
-                var image = new PDFRenderer(pdf).renderImageWithDPI(0, 72);
-                int ink = 0;
+                int dpi = 144;
+                var image = new PDFRenderer(pdf).renderImageWithDPI(0, dpi);
+                int firstInk = image.getHeight(), lastInk = -1;
                 for (int y = 0; y < image.getHeight(); y++) {
                     for (int x = 0; x < image.getWidth(); x++) {
                         int rgb = image.getRGB(x, y) & 0xffffff;
                         if (rgb == 0xffffff) continue;
-                        ink++;
+                        firstInk = Math.min(firstInk, y);
+                        lastInk = y;
                         assertTrue(x >= image.getWidth() * .19 && x <= image.getWidth() * .81);
-                        assertTrue(y >= image.getHeight() * .54 && y <= image.getHeight() * .72);
                         assertEquals((rgb >> 16) & 255, (rgb >> 8) & 255);
                         assertEquals(rgb & 255, (rgb >> 8) & 255);
                     }
                 }
-                assertTrue(ink > 500);
+                // The old sample started at 128.2 mm and ended near 150 mm.
+                // The printed sheet has 15 mm below that, so leave a small bottom margin.
+                assertEquals(128.2, firstInk * 25.4 / dpi, .35);
+                double bottomMm = lastInk * 25.4 / dpi;
+                assertTrue(bottomMm >= 159 && bottomMm <= 163, "Bottom of text: " + bottomMm + " mm");
             }
         }
     }
