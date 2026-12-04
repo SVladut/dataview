@@ -1,5 +1,5 @@
 import { readCatalog } from './competition-api.js?v=8';
-import { clockTime, liveMats, timeLabel } from './live-model.js?v=1';
+import { clockTime, liveMats, liveOverview, timeLabel } from './live-model.js?v=2';
 
 const $ = selector => document.querySelector(selector);
 const mats = $('#live-mats');
@@ -13,7 +13,6 @@ const cards = [1, 2, 3].map(number => {
   title.id = 'live-tatami-' + number;
   title.querySelector('span').textContent = number;
   card.setAttribute('aria-labelledby', title.id);
-  card.querySelector('details').open = !matchMedia('(max-width: 800px)').matches;
   mats.append(card);
   return card;
 });
@@ -123,15 +122,38 @@ function categoryRow(category) {
   return row;
 }
 
+function renderCategoryList(details, categories) {
+  const key = JSON.stringify(categories);
+  if (renderedRows.get(details) === key) return;
+  details.querySelector('ol').replaceChildren(...categories.map(categoryRow));
+  details.querySelector('summary span').textContent = '(' + categories.length + ')';
+  details.hidden = !categories.length;
+  renderedRows.set(details, key);
+}
+
 function render() {
   if (!results || !schedule) return;
-  const views = liveMats(schedule, results.completions, now());
+  const time = now();
+  const views = liveMats(schedule, results.completions, time);
   const total = schedule.categories.length;
   const done = views.reduce((sum, mat) => sum + mat.done, 0);
   const percent = total ? Math.floor(done * 100 / total) : 0;
   $('#overall-count').textContent = total ? done + ' din ' + total + ' categorii finalizate' : 'Nicio categorie programată';
   $('#overall-percent').textContent = percent + '%';
   $('#overall-fill').style.width = percent + '%';
+  const overview = liveOverview(schedule, views, time);
+  $('.overall-times').hidden = !overview;
+  if (overview) {
+    $('#overall-planned').textContent = timeLabel(overview.planned);
+    $('#overall-finish').textContent = timeLabel(overview.eta);
+    $('#overall-finish-label').textContent = overview.finished ? 'Încheiat la' : 'Final estimat';
+    const pace = $('#overall-pace');
+    pace.textContent = overview.pace;
+    pace.dataset.pace = overview.paceTone;
+    $('#overall-redistribution').hidden = overview.finished;
+    $('#overall-redistributed').textContent = timeLabel(overview.redistributed);
+    $('#overall-saving').textContent = overview.saving || 'Fără câștig estimat';
+  }
   views.forEach((v, i) => {
     const card = cards[i];
     card.querySelector('.mat-percent').textContent = v.total ? v.percent + '%' : '—';
@@ -143,13 +165,8 @@ function render() {
     const pace = card.querySelector('.mat-pace');
     pace.textContent = [v.status, v.pace].filter(Boolean).join(' · ');
     pace.dataset.pace = !v.pace ? '' : v.eta >= v.planned + 30 ? 'late' : 'ok';
-    const list = card.querySelector('ol');
-    const key = JSON.stringify(v.categories);
-    if (renderedRows.get(list) !== key) {
-      list.replaceChildren(...v.categories.map(categoryRow));
-      renderedRows.set(list, key);
-    }
-    card.querySelector('details').hidden = !v.total;
+    renderCategoryList(card.querySelector('[data-categories="pending"]'), v.categories.filter(category => category.completedAt == null));
+    renderCategoryList(card.querySelector('[data-categories="done"]'), v.categories.filter(category => category.completedAt != null));
   });
 }
 
@@ -180,7 +197,11 @@ function tick() {
   const minute = Math.floor(time / 60000);
   if (minute !== lastMinute) { lastMinute = minute; render(); }
 }
-document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) return;
+  scheduleAt = -Infinity;
+  refresh();
+});
 setInterval(refresh, 12000);
 setInterval(tick, 1000);
 tick();

@@ -17,6 +17,21 @@ export function timeLabel(value) {
     + (days ? ' (+' + days + ' zi)' : '');
 }
 
+function durationLabel(minutes) {
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  return [hours && hours + ' h', (rest || !hours) && rest + ' min'].filter(Boolean).join(' ');
+}
+
+function paceLabel(eta, planned) {
+  const minutes = Math.round(Math.abs(eta - planned) / 60);
+  return minutes ? durationLabel(minutes) + (eta > planned ? ' întârziere' : ' avans') : 'La timp';
+}
+
+function workTime(time, lunch, resume) {
+  return time - Math.max(0, Math.min(time, resume) - lunch);
+}
+
 export function liveMats(schedule, results, now) {
   const completed = new Map(results.map(row => [row.categoryId, row.completedAt]));
   const today = localDay.format(now);
@@ -24,7 +39,7 @@ export function liveMats(schedule, results, now) {
   const lunch = seconds(schedule.lunchStart);
   const resume = seconds(schedule.lunchEnd);
   // Compare scheduled work on a clock that stops during lunch.
-  const work = time => time - Math.max(0, Math.min(time, resume) - lunch);
+  const work = time => workTime(time, lunch, resume);
   const current = seconds(clockTime(now));
 
   return ['A', 'B', 'C'].map((letter, index) => {
@@ -63,11 +78,74 @@ export function liveMats(schedule, results, now) {
       status = current < seconds(categories[0].start) && !done.length ? 'În program'
         : current >= lunch && current < resume ? 'Pauză de masă' : 'În desfășurare';
     }
-    if (finished || (activeToday && total)) {
-      const minutes = Math.round(Math.abs(eta - planned) / 60);
-      pace = !minutes ? 'La timp' : minutes + (eta > planned ? ' min întârziere' : ' min avans');
-    }
+    if (finished || (activeToday && total)) pace = paceLabel(eta, planned);
     return { number: index + 1, categories, total, done: done.length, percent: total ? Math.floor(done.length * 100 / total) : 0,
       planned, eta, finished, status, pace };
   });
+}
+
+function redistributionFinish(mats, earliest, lunch, resume) {
+  const work = time => workTime(time, lunch, resume);
+  const lanes = mats.map(mat => {
+    let previousEnd = null;
+    const remaining = [];
+    for (const category of mat.categories) {
+      const start = seconds(category.start);
+      const end = seconds(category.end);
+      const gap = previousEnd == null ? 0 : Math.max(0, work(start) - work(previousEnd));
+      if (category.completedAt == null) remaining.push({ duration: end - start, gap });
+      previousEnd = end;
+    }
+    return { finish: mat.eta, remaining, received: false };
+  });
+
+  for (;;) {
+    const latest = Math.max(...lanes.map(lane => lane.finish));
+    let best;
+    for (const source of lanes) {
+      // Keep the first unfinished category on its surface. Take later categories from the end of the queue.
+      if (source.finish !== latest || source.received || source.remaining.length < 2) continue;
+      const { duration, gap } = source.remaining.at(-1);
+      const shorter = work(source.finish) - duration - gap;
+      const sourceEnd = Math.max(earliest, shorter > lunch ? shorter + resume - lunch : shorter);
+      if (sourceEnd >= latest) continue;
+      for (const target of lanes) {
+        if (target === source) continue;
+        const available = Math.max(earliest, target.finish + gap);
+        const start = available < resume && (available >= lunch || available + duration > lunch) ? resume : available;
+        const targetEnd = start + duration;
+        if (targetEnd >= latest) continue;
+        const pairEnd = Math.max(sourceEnd, targetEnd);
+        if (!best || pairEnd < best.pairEnd || (pairEnd === best.pairEnd && targetEnd < best.targetEnd)) {
+          best = { source, target, sourceEnd, targetEnd, pairEnd };
+        }
+      }
+    }
+    if (!best) return latest;
+    best.source.remaining.pop();
+    best.source.finish = best.sourceEnd;
+    best.target.finish = best.targetEnd;
+    best.target.received = true;
+  }
+}
+
+export function liveOverview(schedule, views, now) {
+  const mats = views.filter(mat => mat.total);
+  if (!mats.length) return null;
+  const planned = Math.max(...mats.map(mat => mat.planned));
+  const eta = Math.max(...mats.map(mat => mat.eta));
+  const finished = mats.every(mat => mat.finished);
+  const today = localDay.format(now);
+  const activeToday = mats.some(mat => mat.categories.some(category =>
+    category.completedAt != null && localDay.format(category.completedAt) === today));
+  const earliest = activeToday ? seconds(clockTime(now)) : Math.min(...schedule.categories.map(category => seconds(category.start)));
+  const redistributed = finished || mats.length < 2 ? eta
+    : redistributionFinish(mats, earliest, seconds(schedule.lunchStart), seconds(schedule.lunchEnd));
+  const savedMinutes = Math.round((eta - redistributed) / 60);
+  const measured = finished || activeToday;
+  const pace = measured ? paceLabel(eta, planned) : 'Estimare după program';
+
+  return { planned, eta, finished, pace, paceTone: measured ? (eta - planned >= 30 ? 'late' : 'ok') : '',
+    redistributed: savedMinutes ? redistributed : null,
+    saving: savedMinutes ? durationLabel(savedMinutes) + ' mai devreme' : '' };
 }

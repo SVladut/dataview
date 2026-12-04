@@ -1,4 +1,13 @@
 import { buildCompetition, categoriesWithGroups } from './model.js?v=20';
+import { getCategoryAgeGroup } from './category-names.js?v=10';
+
+function bronzeLimit(category) {
+  const ageGroup = getCategoryAgeGroup(category.parentCategoryId ?? category.id) ?? category.ageGroup;
+  const ageRange = /^(?:(sub)\s+|\d+\s*[–-]\s*)?(\d+)\s+ani$/i.exec(ageGroup?.trim() ?? '');
+  if (!ageRange) return 2;
+  const upperAge = Number(ageRange[2]) - (ageRange[1] ? 1 : 0);
+  return upperAge <= 12 ? 3 : 2;
+}
 
 export function calculateAwards(data) {
   const { categories } = buildCompetition(data);
@@ -18,7 +27,7 @@ export function calculateAwards(data) {
     awardedCategories++;
     totals.gold += perPlace;
     totals.silver += perPlace;
-    totals.bronze += Math.min(count - 2, 2) * perPlace;
+    totals.bronze += Math.min(count - 2, bronzeLimit(category)) * perPlace;
   }
 
   totals.diplomas = totals.gold + totals.silver + totals.bronze;

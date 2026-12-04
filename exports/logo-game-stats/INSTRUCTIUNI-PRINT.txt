@@ -1,0 +1,18 @@
+LOGO GAME STATS — FISIERE PENTRU IMPRIMARE
+
+game-stats-tricouri-inchise.png: pentru tricouri negre / inchise; text GAME alb.
+game-stats-tricouri-deschise.png: pentru tricouri albe / deschise; text GAME inchis.
+
+Ambele PNG-uri: 6000 x 4500 pixeli, RGBA, fundal transparent, 300 DPI.
+Dimensiune intreaga imagine la 300 DPI: 50,8 x 38,1 cm, inclusiv margini transparente.
+Pentru o imprimare pe piept de aproximativ 28–32 cm latime exista rezolutie suficienta.
+Pastrati proportiile si stabiliti dimensiunea finala in cm cu atelierul.
+Nu imprimati fundalul de previzualizare; trimiteti PNG-ul corespunzator.
+
+SVG-urile contin textul convertit in contururi, nu necesita fonturi sau alte fisiere.
+Pot fi scalate pentru alte dimensiuni. PNG-ul este exportat direct din vectori.
+Grafica provine din public/tatami.svg si fontul original Barlow Condensed Bold.
+Accentele luminoase ale animatiei sunt fixate intr-un cadru static.
+
+previzualizare.jpg este doar pentru alegerea variantei, NU pentru imprimare.
+Fisierele sunt in culori RGB; atelierul aplica profilul propriu de imprimare.

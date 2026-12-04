@@ -1,6 +1,6 @@
 import './bottom-menu.js?v=5';
 import { readCatalog } from './competition-api.js?v=7';
-import { calculateAwards } from './necesar-model.js?v=1';
+import { calculateAwards } from './necesar-model.js?v=2';
 
 const results = document.querySelector('#awards-results');
 const panel = document.querySelector('#awards-panel');

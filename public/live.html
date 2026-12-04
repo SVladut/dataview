@@ -10,8 +10,8 @@
     <link rel="stylesheet" href="./styles.css?v=20">
     <link rel="stylesheet" href="./bottom-menu.css?v=2">
     <link rel="stylesheet" href="./game-stats.css?v=10">
-    <link rel="stylesheet" href="./live.css?v=4">
-    <script src="./live.js?v=4" type="module"></script>
+    <link rel="stylesheet" href="./live.css?v=6">
+    <script src="./live.js?v=6" type="module"></script>
     <script src="./bottom-menu.js?v=5" type="module"></script>
   </head>
   <body>
@@ -23,6 +23,13 @@
       <section class="live-summary" aria-labelledby="overall-label">
         <div><h2 id="overall-label">Progres general</h2><p id="overall-count">Se încarcă rezultatele…</p></div>
         <div class="overall-bar"><span id="overall-fill"></span></div><strong id="overall-percent">—</strong>
+        <dl class="overall-times" hidden>
+          <div><dt>Final planificat</dt><dd id="overall-planned"></dd></div>
+          <div><dt id="overall-finish-label">Final estimat</dt><dd id="overall-finish"></dd><dd id="overall-pace"></dd></div>
+          <div id="overall-redistribution">
+            <dt>Cu redistribuire</dt><dd id="overall-redistributed"></dd><dd id="overall-saving"></dd>
+          </div>
+        </dl>
       </section>
       <div class="live-toolbar"><a class="theme-toggle" href="./timetable.html">Program complet ↗</a></div>
       <div id="live-feedback" role="status"></div>
@@ -51,7 +58,14 @@
             <div class="mat-bar"><span></span></div>
             <dl><div><dt class="finish-label">Final estimat</dt><dd class="finish"></dd></div><div><dt>Final planificat</dt><dd class="planned"></dd></div></dl>
             <p class="mat-pace"></p>
-            <details><summary>Categorii</summary><ol></ol></details>
+            <details class="mat-category-list" data-categories="pending" open hidden>
+              <summary>Categorii nefinalizate <span></span></summary>
+              <ol></ol>
+            </details>
+            <details class="mat-category-list" data-categories="done" hidden>
+              <summary>Categorii finalizate <span></span></summary>
+              <ol></ol>
+            </details>
           </div>
         </section>
       </template>

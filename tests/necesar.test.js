@@ -14,13 +14,19 @@ function entries(categoryId, count, team = false) {
   }));
 }
 
-test('awards only populated podiums from two entrants and allocates three medals per team place', () => {
-  for (const [count, expected] of [[0, [0, 0, 0]], [1, [0, 0, 0]], [2, [1, 1, 0]],
-    [3, [1, 1, 1]], [4, [1, 1, 2]], [8, [1, 1, 2]]]) {
-    for (const team of [false, true]) {
-      const id = team ? 'FKTEAM3' : 'FKAT3';
+test('allows three bronze places through age 12 and allocates three medals per team place', () => {
+  for (const [count, goldPlaces, silverPlaces, bronzePlaces] of [
+    [0, 0, 0, 0], [1, 0, 0, 0], [2, 1, 1, 0], [3, 1, 1, 1], [4, 1, 1, 2], [5, 1, 1, 3], [8, 1, 1, 3],
+  ]) {
+    for (const [id, team, older] of [
+      ['FKAT1', false, false], ['FKAT14', false, false], ['FKTEAM4', true, false],
+      ['FKAT18', false, true], ['FKTEAM5', true, true],
+    ]) {
       const { totals } = calculateAwards(catalog([{ id }], entries(id, count, team)));
-      const [gold, silver, bronze] = expected.map(value => value * (team ? 3 : 1));
+      const perPlace = team ? 3 : 1;
+      const gold = goldPlaces * perPlace;
+      const silver = silverPlaces * perPlace;
+      const bronze = (older ? Math.min(bronzePlaces, 2) : bronzePlaces) * perPlace;
       assert.deepEqual(totals, { gold, silver, bronze, diplomas: gold + silver + bronze }, `${id} / ${count}`);
     }
   }
@@ -42,8 +48,8 @@ test('counts merged destinations and published subgroups once, including splits 
     })),
   ];
   assert.deepEqual(calculateAwards(data), {
-    totals: { gold: 9, silver: 9, bronze: 6, diplomas: 24 },
-    recommended: { gold: 10, silver: 10, bronze: 7, diplomas: 26 },
+    totals: { gold: 9, silver: 9, bronze: 7, diplomas: 25 },
+    recommended: { gold: 10, silver: 10, bronze: 8, diplomas: 27 },
     awardedCategories: 5,
   });
 });
@@ -52,10 +58,10 @@ test('uses server totals when present and rounds the reserve separately for each
   const categories = Array.from({ length: 20 }, (_, index) => ({ id: `FKAT${index + 1}` }));
   const data = catalog([...categories, { id: 'FKTEAM3' }]);
   data.statisticsCategories = Object.fromEntries(categories.map(({ id }) => [id, { athleteCount: 2 }]));
-  data.statisticsCategories.FKTEAM3 = { athleteCount: 12, teamCount: 2 };
+  data.statisticsCategories.FKTEAM3 = { athleteCount: 15, teamCount: 5 };
   assert.deepEqual(calculateAwards(data), {
-    totals: { gold: 23, silver: 23, bronze: 0, diplomas: 46 },
-    recommended: { gold: 25, silver: 25, bronze: 0, diplomas: 49 },
+    totals: { gold: 23, silver: 23, bronze: 9, diplomas: 55 },
+    recommended: { gold: 25, silver: 25, bronze: 10, diplomas: 58 },
     awardedCategories: 21,
   });
   delete data.statisticsCategories.FKTEAM3;

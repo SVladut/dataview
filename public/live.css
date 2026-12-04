@@ -9,6 +9,21 @@
 .live-summary { display: grid; align-items: center; grid-template-columns: minmax(200px, auto) 1fr auto; gap: 22px; background: var(--surface); border: 1px solid var(--line); padding: 18px 22px; border-radius: 12px; }
 .live-summary h2 { margin: 0; font-size: 1.05rem; }
 .live-summary p, .mat-count { margin: 3px 0 0; color: var(--muted); font-size: .8rem; }
+.overall-times {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 12px;
+  margin: 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.overall-times dt, #overall-pace, #overall-saving { color: var(--muted); font-size: .75rem; }
+.overall-times dd { margin: 3px 0 0; font: 700 1.8rem/1.1 'Barlow Condensed', sans-serif; font-variant-numeric: tabular-nums; }
+#overall-pace, #overall-saving { font-family: inherit; line-height: 1.4; }
+#overall-pace[data-pace=late] { color: var(--red); }
+#overall-pace[data-pace=ok] { color: var(--green); }
 .overall-bar, .mat-bar { height: 6px; border-radius: 10px; background: var(--line); overflow: hidden; }
 .overall-bar span, .mat-bar span { display: block; height: 100%; background: var(--green); }
 .live-toolbar { display: flex; justify-content: flex-end; margin-block: 23px 15px; font-size: .8rem; }
@@ -63,7 +78,9 @@
 .live-mat .planned { color: var(--muted); }
 .mat-pace { font-size: .78rem; min-height: 1.6em; margin: 8px 0 16px; }
 .live-mat ol { list-style: none; padding: 0; margin: 0; }
+.mat-category-list:not([hidden]) + .mat-category-list { border-top: 1px solid var(--line); }
 .live-mat summary { padding-block: 8px; color: var(--muted); font-weight: 650; font-size: .79rem; cursor: pointer; }
+.mat-category-list summary span { margin-inline-start: 4px; font-variant-numeric: tabular-nums; }
 .live-mat li { border-top: 1px solid var(--line); }
 .live-mat li a { display: grid; grid-template-columns: 17px 1fr auto; gap: 7px; align-items: baseline; padding-block: 10px; text-decoration: none; font-size: .78rem; }
 .live-mat li a:hover { background: var(--surface-hover); }
