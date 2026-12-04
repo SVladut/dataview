@@ -1,5 +1,5 @@
 import { athleteDisplayName } from './model.js?v=16';
-import { courseElapsed, courseRanking, courseRun, formatCourseTime, nextCourseAthlete, PENALTY_SECONDS } from './course-model.js?v=2';
+import { changeCourseRun, courseElapsed, courseRanking, courseRun, formatCourseTime, nextCourseAthlete, PENALTY_SECONDS } from './course-model.js?v=2';
 import { readCourse, updateCourse } from './course-session.js?v=2';
 import { categoryStorage, changeCategory, selectDisplay, serverNow, syncCategory } from './competition-api.js?v=5';
 import { courseSelection, openDisplayWindow, tatami, tatamiUrl } from './display.js?v=1';
@@ -22,6 +22,9 @@ export function setupCourseScore(audience, podium) {
   let next;
   let frame;
   let autoPodium;
+  let saving = false;
+  let finalizing = false;
+  const pendingActions = [];
 
   function text(id, value) {
     const element = byId(id);
@@ -68,11 +71,12 @@ export function setupCourseScore(audience, podium) {
     text('course-next-message', complete ? 'Categoria s-a încheiat.' : 'Ultimul sportiv din categorie.');
     text('course-next-name', next ? athleteDisplayName(next.name) : '');
     text('course-next-club', next?.club || '');
-    toggle.disabled = run.finished;
+    toggle.disabled = finalizing || run.finished;
     toggle.textContent = running ? 'Oprește · Space' : stopped ? 'Reia · Space' : 'Pornește · Space';
-    mistakes.disabled = finish.disabled = !stopped || run.finished;
+    mistakes.disabled = finish.disabled = finalizing || !stopped || run.finished;
     if (run.finished) mistakes.value = String(run.mistakes);
-    reset.disabled = !running && !stopped;
+    reset.disabled = finalizing || (!running && !stopped);
+    startNext.disabled = showPodium.disabled = finalizing;
     startNext.hidden = !run.finished || !next;
     showPodium.hidden = !complete;
     if (complete) {
@@ -89,6 +93,8 @@ export function setupCourseScore(audience, podium) {
   }
 
   function load(categoryId, athleteId) {
+    // Polling must not replace local stopwatch actions awaiting confirmation.
+    if (saving) return;
     view.hidden = false;
     try {
       course = readCourse(categoryId, categoryStorage(categoryId));
@@ -115,26 +121,48 @@ export function setupCourseScore(audience, podium) {
     }
   }
 
-  async function act(action) {
-    if (audience || !athlete) return;
+  function act(action) {
+    if (audience || !athlete || finalizing) return;
+    const time = serverNow();
+    try {
+      const expected = run;
+      const preview = changeCourseRun(run, action, time);
+      finalizing = action.type !== 'toggle';
+      if (!finalizing) course = { ...course, runs: { ...course.runs, [athlete.id]: preview } };
+      pendingActions.push({ action, time, expected });
+      if (!saving) saveActions();
+      render();
+    } catch (error) { text('course-message', error.message); }
+  }
+
+  async function saveActions() {
+    saving = true;
     const categoryId = course.categoryId;
     const athleteId = athlete.id;
-    const expected = run;
+    let failure;
     try {
-      await changeCategory(categoryId, (storage, time) => {
-        const latestCourse = readCourse(categoryId, storage);
-        if (!latestCourse) throw new Error('Lista de start a fost modificată. Revino la categorie.');
-        const latest = courseRun(latestCourse, athleteId);
-        if (['startedAt', 'elapsedMs', 'finishedAt', 'finished', 'mistakes'].some(field => expected[field] !== latest[field])) {
-          throw new Error('Cronometrarea s-a schimbat. Verifică timpul și încearcă din nou.');
-        }
-        return updateCourse(categoryId, athleteId, action, storage, time);
-      });
-      load(categoryId, athleteId);
+      while (pendingActions.length) {
+        const { action, time, expected } = pendingActions.shift();
+        await changeCategory(categoryId, storage => {
+          const latestCourse = readCourse(categoryId, storage);
+          if (!latestCourse) throw new Error('Lista de start a fost modificată. Revino la categorie.');
+          const latest = courseRun(latestCourse, athleteId);
+          if (['startedAt', 'elapsedMs', 'finishedAt', 'finished', 'mistakes'].some(field => expected[field] !== latest[field])) {
+            throw new Error('Cronometrarea s-a schimbat. Verifică timpul și încearcă din nou.');
+          }
+          return updateCourse(categoryId, athleteId, action, storage, time);
+        });
+      }
     } catch (error) {
+      pendingActions.length = 0;
+      finalizing = true;
       await syncCategory(categoryId).catch(() => {});
+      failure = error;
+    } finally {
+      saving = false;
+      finalizing = false;
       load(categoryId, athleteId);
-      text('course-message', error.message);
+      if (failure) text('course-message', `Salvarea nu a fost confirmată. ${failure.message}`);
     }
   }
 
