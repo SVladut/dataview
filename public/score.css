@@ -19,6 +19,9 @@
 .score-message { margin: 0; min-height: 32px; padding: 4px 20px; font-size: .875rem; color: #c4cfdd; }
 .score-arena { display: grid; grid-template-columns: minmax(0, 1fr) minmax(180px, .62fr) minmax(0, 1fr); flex: 1; min-height: 0; }
 .score-arena.is-unavailable { opacity: .35; pointer-events: none; }
+[data-scoring=kata] .score-arena { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+[data-scoring=kata] :is(.score-center, .point-controls, .penalty-grid),
+#match-view:not([data-scoring=kata]) .kata-only { display: none; }
 .fighter { min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 16px; text-align: center; border-top: 4px solid var(--side); }
 .fighter-red { --side: #ff788b; background: linear-gradient(160deg, #582330, #1b121c); order: 2; }
 .fighter-blue { --side: #7bb4ff; background: linear-gradient(160deg, #193f70, #101b2c); order: 0; }
@@ -30,6 +33,11 @@
 .points { font-family: 'Barlow Condensed', sans-serif; font-size: clamp(64px, 20vh, 240px); line-height: .9; font-weight: 700; font-variant-numeric: tabular-nums; }
 .point-controls { display: flex; gap: 12px; }
 .point-controls button { min-width: 64px; font-size: 1.25rem; font-weight: 700; }
+.flag-controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: min(100%, 235px); gap: 5px; }
+.score-page .flag-controls button { padding-inline: 5px; font-size: 1rem; font-weight: 750; }
+.score-page .flag-controls button[aria-pressed=true] {
+  border-color: var(--side); background: color-mix(in srgb, var(--side) 22%, #171f2e); color: var(--side); opacity: 1;
+}
 .penalty-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-block: 8px; }
 .penalty-column { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .penalty-column > span:first-child { font-weight: 700; font-size: 1rem; }

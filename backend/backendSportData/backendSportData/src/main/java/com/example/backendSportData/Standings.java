@@ -235,6 +235,18 @@ final class Standings {
                 && penalties.isArray() && penalties.size() == 6, "Scor invalid.");
             for (var penalty : penalties) require(penalty.isBoolean(), "Penalizare invalidă.");
         }
+        if ("kata-flags".equals(score.path("scoring").asText())) validateKataFlags(draw, score);
+    }
+
+    private static void validateKataFlags(JsonNode draw, JsonNode score) {
+        var points = score.path("scores");
+        long red = points.path("red").asLong();
+        long blue = points.path("blue").asLong();
+        String winner = score.path("winner").asText("");
+        require(CategoryRules.isKata(draw.path("categoryId").asText())
+            && red <= 3 && blue <= 3 && (red + blue == 3 || (red + blue == 0 && winner.isEmpty()))
+            && (winner.isEmpty() || winner.equals(red > blue ? "red" : "blue")),
+            "Rezultatul Kata trebuie să reflecte majoritatea celor trei stegulețe.");
     }
 
     private static void addPages(List<DiplomaPage> pages, JsonNode entrant, int place) {

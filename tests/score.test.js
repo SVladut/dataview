@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createScore, changeScore, remainingTime, formatTime } from '../public/score-model.js';
+import { createScore, changeScore, remainingTime, formatTime, kataFlagWinner } from '../public/score-model.js';
 import { newDraw, saveDraw, restoreDraw, readDraw, drawKey, scoreKey, bracketMatchScores, matchContext, prepareMatch, currentScore, updateMatch, upcomingMatch } from '../public/score-session.js';
 import { bracketRounds, podiumPlaces } from '../public/bracket-model.js';
 import { diplomaPages } from '../public/diploma-pdf.js';
@@ -83,6 +83,47 @@ test('duration changes require a stopped clock and invalid score commands are re
   assert.throws(() => changeScore(match, { type: 'adjust', seconds: 999 }));
 });
 
+test('individual, Open and team Kata split three flags and confirm only the majority', () => {
+  for (const categoryId of ['FKAT1AB', 'MKATOPEN2', 'MKTEAM1A']) {
+    let match = createScore({ ...context, categoryId });
+    assert.equal(match.remainingMs, 0);
+    assert.equal(kataFlagWinner(match), null);
+    assert.throws(() => changeScore(match, { type: 'finish', side: 'red' }));
+    assert.throws(() => changeScore(match, { type: 'start' }));
+    assert.throws(() => changeScore(match, { type: 'penalty', side: 'blue', index: 0 }));
+    for (const [side, opponent] of [['red', 'blue'], ['blue', 'red']]) {
+      for (const amount of [1, 2, 3]) {
+        match = changeScore(match, { type: 'flags', side, amount });
+        assert.deepEqual(match.scores, { [side]: amount, [opponent]: 3 - amount });
+        assert.equal(kataFlagWinner(match), amount === 1 ? opponent : side);
+        assert.equal(match.winner, null);
+      }
+    }
+    assert.throws(() => changeScore(match, { type: 'finish', side: 'red' }));
+    match = changeScore(match, { type: 'finish', side: 'blue' });
+    assert.equal(match.winner, 'blue');
+    assert.throws(() => changeScore(match, { type: 'flags', side: 'red', amount: 3 }));
+    match = changeScore(match, { type: 'reset' });
+    assert.equal(kataFlagWinner(match), null);
+    assert.deepEqual(match.scores, { red: 0, blue: 0 });
+  }
+  assert.throws(() => changeScore(createScore(context), { type: 'flags', side: 'red', amount: 2 }));
+});
+
+test('the first Kata vote replaces a legacy live score and stops its old clock', () => {
+  const legacy = changeScore(createScore(context), { type: 'start' }, 1000);
+  legacy.categoryId = 'FKAT1A';
+  legacy.scores.red = 5;
+  legacy.penalties.blue[0] = true;
+  assert.equal(kataFlagWinner(legacy), null);
+  const voted = changeScore(legacy, { type: 'flags', side: 'red', amount: 3 }, 2000);
+  assert.deepEqual(voted.scores, { red: 3, blue: 0 });
+  assert.equal(voted.running, false);
+  assert.equal(voted.deadline, null);
+  assert.equal(voted.remainingMs, 0);
+  assert.ok(voted.penalties.blue.every(active => !active));
+});
+
 function fixture() {
   const category = { id: 'MKU1', fullName: 'Kumite Masculin 8–9 ani 8–7 KYU' };
   const entrants = Array.from({ length: 4 }, (_, i) => ({ id: `a${i}`, name: `Sportiv ${i}`, club: `Club ${i}`, members: [] }));
@@ -90,6 +131,21 @@ function fixture() {
   const draw = saveDraw(newDraw(category, entrants), store);
   return { category, entrants, store, draw };
 }
+
+test('the complemented Kata vote survives navigation and sends its winner through the bracket', () => {
+  const { entrants } = fixture();
+  const store = storage();
+  const category = { id: 'FKATOPEN1A', fullName: 'Kata Open' };
+  const draw = saveDraw(newDraw(category, entrants), store);
+  const match = prepareMatch(draw, '0-0', store);
+  updateMatch(category.id, draw.drawId, '0-0', { type: 'flags', side: 'red', amount: 1 }, store);
+  const saved = currentScore(category.id, draw.drawId, '0-0', store);
+  assert.deepEqual(saved.scores, { red: 1, blue: 2 });
+  updateMatch(category.id, draw.drawId, '0-0', { type: 'finish', side: 'blue' }, store);
+  const latest = readDraw(category.id, store);
+  assert.equal(latest.state.winners['0-0'], match.blue.id);
+  assert.deepEqual(latest.results['0-0'].scores, { red: 1, blue: 2 });
+});
 
 test('draw, scores and confirmed winners survive navigation and advance the correct red/blue entrant', () => {
   const { category, entrants, store, draw } = fixture();
@@ -151,6 +207,7 @@ test('renaming saved teams preserves the draw, the completed match and the podiu
   const draw = saveDraw(newDraw(category, oldEntrants), store);
   const context = matchContext(draw, '0-0');
   const result = { ...createScore(context), scores: { red: 2, blue: 1 }, winner: 'red' };
+  delete result.scoring;
   draw.state.winners['0-0'] = context.red.id;
   draw.results['0-0'] = result;
   saveDraw(draw, store);

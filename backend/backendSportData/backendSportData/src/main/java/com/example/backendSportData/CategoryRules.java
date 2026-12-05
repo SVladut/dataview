@@ -16,9 +16,14 @@ import java.util.regex.Pattern;
 
 final class CategoryRules {
     private static final Pattern AGE_RANGE = Pattern.compile("^(?:(sub)\\s+|\\d+\\s*[–-]\\s*)?(\\d+)\\s+ani$", Pattern.CASE_INSENSITIVE);
+    private static final Pattern KATA_CATEGORY = Pattern.compile("[MF](?:KAT(?:OPEN)?|KTEAM)[1-9]\\d*[A-Z]*", Pattern.CASE_INSENSITIVE);
     private static final Set<String> THREE_BRONZE = threeBronzeCategories();
 
     private CategoryRules() {}
+
+    static boolean isKata(String id) {
+        return KATA_CATEGORY.matcher(id).matches();
+    }
 
     static int bronzeLimit(String id) {
         String base = id.toUpperCase(Locale.ROOT).replaceFirst("(?<=\\d)[A-Z]+$", "");

@@ -1,5 +1,5 @@
 import { createBracket, bracketRounds, selectWinner, roundLabel } from './bracket-model.js?v=21';
-import { SIDES, createScore, changeScore } from './score-model.js?v=15';
+import { SIDES, createScore, changeScore } from './score-model.js?v=16';
 import { nameTeams } from './team-names.js?v=1';
 
 export const drawKey = categoryId => `victorycup-draw:${categoryId}`;

@@ -3,6 +3,7 @@ package com.example.backendSportData;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.text.PDFTextStripper;
 import org.junit.jupiter.api.Test;
+import org.springframework.web.server.ResponseStatusException;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
 
@@ -68,6 +69,21 @@ class StandingsTest {
             String text = new PDFTextStripper().getText(parsed);
             assertEquals(3, text.lines().filter(line -> line.strip().equals("LOCUL 3")).count());
         }
+    }
+
+    @Test
+    void flaggedKataResultsRequireThreeVotesAndTheMajorityWinner() {
+        var document = completeBracket("FKAT15AB");
+        assertNotNull(Standings.podium("FKAT15AB", document));
+        var finalScore = (ObjectNode) document.path("scores").path("2-0");
+        finalScore.put("scoring", "kata-flags");
+        var votes = (ObjectNode) finalScore.path("scores");
+        votes.put("red", 1).put("blue", 2);
+        assertNotNull(Standings.podium("FKAT15AB", document));
+        votes.put("blue", 3);
+        assertThrows(ResponseStatusException.class, () -> Standings.podium("FKAT15AB", document));
+        votes.put("red", 2).put("blue", 1);
+        assertThrows(ResponseStatusException.class, () -> Standings.podium("FKAT15AB", document));
     }
 
     @Test

@@ -5,13 +5,13 @@
     <title>Meci · VictoryCup</title>
     <meta name="description" content="Scor, penalizări și cronometru pentru meciul curent VictoryCup.">
     <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="./styles.css?v=11"><link rel="stylesheet" href="./score.css?v=18">
+    <link rel="stylesheet" href="./styles.css?v=11"><link rel="stylesheet" href="./score.css?v=19">
     <link rel="stylesheet" href="./podium.css?v=5">
     <link rel="stylesheet" href="./course.css?v=2">
     <link rel="stylesheet" href="./diploma-workspace.css?v=1">
     <script>document.documentElement.dataset.view=new URLSearchParams(location.search).get('view')==='public'?'public':'operator'</script>
     <link rel="stylesheet" href="./operator.css?v=1">
-    <script src="./score.js?v=34" type="module"></script>
+    <script src="./score.js?v=35" type="module"></script>
   </head>
   <body class="score-page">
     <div id="match-view" class="score-view">
@@ -21,6 +21,7 @@
       <button type="button" data-diploma-settings data-operator>Diplome PDF</button>
       <button id="open-public" type="button" data-operator>Deschide ecranul public</button>
       <a data-display-link data-operator target="_blank" rel="noopener">Link public</a>
+      <button id="kata-reset-match" class="kata-only" type="button" data-match-reset data-operator>Resetează meciul</button>
       <button id="score-fullscreen" type="button">Ecran complet</button>
     </header>
     <p id="score-message" class="score-message" role="status" aria-live="polite">Se încarcă meciul…</p>
@@ -30,6 +31,11 @@
         <h1 id="name-red">—</h1><p class="fighter-club" id="club-red"></p><p class="fighter-members" id="members-red"></p>
         <div id="points-red" class="points" aria-label="Scor roșu">0</div>
         <div class="point-controls" data-operator><button type="button" data-side="red" data-score="1" aria-label="Adaugă un punct pentru roșu">+1</button><button type="button" data-side="red" data-score="-1" aria-label="Scade un punct pentru roșu">−1</button></div>
+        <div class="flag-controls kata-only" data-operator role="group" aria-label="Stegulețe roșu">
+          <button type="button" data-side="red" data-flags="1" aria-pressed="false">1/3</button>
+          <button type="button" data-side="red" data-flags="2" aria-pressed="false">2/3</button>
+          <button type="button" data-side="red" data-flags="3" aria-pressed="false">3/3</button>
+        </div>
         <div class="penalty-grid" id="penalties-red" aria-label="Penalizări roșu"></div>
         <button class="confirm-winner" type="button" data-finish="red" data-operator>Confirmă câștigător AKA</button>
       </section>
@@ -42,7 +48,7 @@
           <select id="duration"><option value="60">1 minut</option><option value="90">1 min 30 sec</option><option value="120">2 minute</option></select>
           <button id="toggle-clock" type="button">Start cronometru</button>
           <div class="adjust-clock"><button id="minus-time" type="button" aria-label="Scade o secundă">−1 s</button><button id="plus-time" type="button" aria-label="Adaugă o secundă">+1 s</button></div>
-          <button id="reset-match" type="button">Resetează meciul</button>
+          <button id="reset-match" type="button" data-match-reset>Resetează meciul</button>
         </div>
         <strong class="score-wordmark">VICTORYCUP.</strong>
         <p class="hdmi-help" data-operator>Mută fereastra pentru public pe ecranul HDMI și activează „Ecran complet”.</p>
@@ -52,6 +58,11 @@
         <h1 id="name-blue">—</h1><p class="fighter-club" id="club-blue"></p><p class="fighter-members" id="members-blue"></p>
         <div id="points-blue" class="points" aria-label="Scor albastru">0</div>
         <div class="point-controls" data-operator><button type="button" data-side="blue" data-score="1" aria-label="Adaugă un punct pentru albastru">+1</button><button type="button" data-side="blue" data-score="-1" aria-label="Scade un punct pentru albastru">−1</button></div>
+        <div class="flag-controls kata-only" data-operator role="group" aria-label="Stegulețe albastru">
+          <button type="button" data-side="blue" data-flags="1" aria-pressed="false">1/3</button>
+          <button type="button" data-side="blue" data-flags="2" aria-pressed="false">2/3</button>
+          <button type="button" data-side="blue" data-flags="3" aria-pressed="false">3/3</button>
+        </div>
         <div class="penalty-grid" id="penalties-blue" aria-label="Penalizări albastru"></div>
         <button class="confirm-winner" type="button" data-finish="blue" data-operator>Confirmă câștigător AO</button>
       </section>

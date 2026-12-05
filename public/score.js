@@ -1,8 +1,8 @@
-import { SIDES, changeScore, remainingTime, formatTime } from './score-model.js?v=15';
+import { SIDES, changeScore, remainingTime, formatTime, isKataCategory, kataFlagWinner } from './score-model.js?v=16';
 import { athleteDisplayName } from './model.js?v=16';
 import { getCategoryFullName, withoutGroupSuffix } from './category-names.js?v=11';
 import { podiumPlaces } from './bracket-model.js?v=22';
-import { currentScore, updateMatch, channelName, notifyMatch, readDraw, upcomingMatch, prepareMatch } from './score-session.js?v=22';
+import { currentScore, updateMatch, channelName, notifyMatch, readDraw, upcomingMatch, prepareMatch } from './score-session.js?v=23';
 import { setupCourseScore } from './course-score.js?v=10';
 import { createPodium } from './podium.js?v=4';
 import { setupDiplomaControls } from './diploma-controls.js?v=5';
@@ -25,6 +25,7 @@ const clock = document.querySelector('#match-timer');
 const podium = createPodium();
 const courseScore = setupCourseScore(audience, podium, workflow);
 const matchView = document.querySelector('#match-view');
+matchView.dataset.scoring = isKataCategory(categoryId) ? 'kata' : 'points';
 const showPodium = document.querySelector('#show-podium');
 const reviewResults = document.querySelector('#review-match-results');
 if (!audience) setupDiplomaControls();
@@ -109,7 +110,7 @@ for (const side of SIDES) {
 }
 
 function paintClock() {
-  if (!match || !available) return;
+  if (!match || !available || isKataCategory(match.categoryId)) return;
   const time = remainingTime(match, serverNow());
   text('match-timer', formatTime(time));
   clock.classList.toggle('is-urgent', time <= 30000);
@@ -154,8 +155,12 @@ function render() {
 
 function renderControls() {
   const controlsDisabled = finalizing || Boolean(match.winner);
+  const kata = isKataCategory(match.categoryId);
+  const flagWinner = kata ? kataFlagWinner(match) : null;
+  matchView.dataset.scoring = kata ? 'kata' : 'points';
   for (const side of SIDES) {
-    text(`points-${side}`, String(match.scores[side]));
+    text(`points-${side}`, String(!kata || match.winner || flagWinner ? match.scores[side] : 0));
+    if (kata) continue;
     for (const [index, active] of match.penalties[side].entries()) {
       const pip = document.querySelector(`[data-side="${side}"][data-penalty="${index}"]`);
       pip.classList.toggle('is-active', active);
@@ -164,18 +169,30 @@ function renderControls() {
     }
   }
   if (!audience) {
-    const duration = document.querySelector('#duration');
-    duration.value = String(match.durationMs / 1000);
-    duration.disabled = controlsDisabled || match.running;
-    const toggle = document.querySelector('#toggle-clock');
-    toggle.textContent = match.running ? 'Stop cronometru' : 'Start cronometru';
-    toggle.disabled = controlsDisabled || remainingTime(match, serverNow()) <= 0;
-    document.querySelectorAll('[data-score], #minus-time, #plus-time').forEach(button => { button.disabled = controlsDisabled; });
-    document.querySelectorAll('[data-finish], #reset-match').forEach(button => { button.disabled = finalizing; });
+    if (kata) {
+      document.querySelectorAll('[data-flags]').forEach(button => {
+        button.disabled = controlsDisabled;
+        button.setAttribute('aria-pressed', String(Boolean(flagWinner) && match.scores[button.dataset.side] === Number(button.dataset.flags)));
+      });
+    } else {
+      const duration = document.querySelector('#duration');
+      duration.value = String(match.durationMs / 1000);
+      duration.disabled = controlsDisabled || match.running;
+      const toggle = document.querySelector('#toggle-clock');
+      toggle.textContent = match.running ? 'Stop cronometru' : 'Start cronometru';
+      toggle.disabled = controlsDisabled || remainingTime(match, serverNow()) <= 0;
+      document.querySelectorAll('[data-score], #minus-time, #plus-time').forEach(button => { button.disabled = controlsDisabled; });
+    }
+    document.querySelectorAll('[data-finish]').forEach(button => {
+      button.disabled = finalizing || (kata && (Boolean(match.winner) || flagWinner !== button.dataset.finish));
+    });
+    document.querySelectorAll('[data-match-reset]').forEach(button => { button.disabled = finalizing; });
   }
   text('score-message', saving ? 'Se salvează modificările…'
     : match.winner ? `Câștigător: ${athleteDisplayName(match[match.winner].name)} · Rezultat confirmat`
-    : audience ? 'Meciul curent' : 'Notează scorul și penalizările. La final, confirmă câștigătorul pentru avansarea în bracket.');
+    : audience ? 'Meciul curent'
+      : kata ? 'Alege stegulețele pentru una dintre culori, apoi confirmă câștigătorul.'
+        : 'Notează scorul și penalizările. La final, confirmă câștigătorul pentru avansarea în bracket.');
   paintClock();
 }
 
@@ -209,7 +226,7 @@ function refresh() {
     refreshPodium(null);
     message.textContent = error.message;
     arena.classList.add('is-unavailable');
-    document.querySelectorAll('#score-arena button, #duration, #start-next').forEach(button => { button.disabled = true; });
+    document.querySelectorAll('#score-arena button, #duration, #start-next, [data-match-reset]').forEach(button => { button.disabled = true; });
     document.querySelector('#next-pair').hidden = true;
     document.querySelector('#next-message').hidden = false;
     text('next-message', 'Selectează meciul curent din bracket.');
@@ -337,12 +354,13 @@ if (!audience) {
     } catch (error) { message.textContent = error.message; }
   });
   document.querySelectorAll('[data-score]').forEach(button => button.addEventListener('click', () => act({ type: 'score', side: button.dataset.side, amount: Number(button.dataset.score) })));
+  document.querySelectorAll('[data-flags]').forEach(button => button.addEventListener('click', () => act({ type: 'flags', side: button.dataset.side, amount: Number(button.dataset.flags) })));
   document.querySelectorAll('[data-finish]').forEach(button => button.addEventListener('click', () => act({ type: 'finish', side: button.dataset.finish })));
   document.querySelector('#duration').addEventListener('change', event => act({ type: 'duration', seconds: Number(event.target.value) }));
   document.querySelector('#toggle-clock').addEventListener('click', () => act({ type: 'toggle-clock' }));
   document.querySelector('#minus-time').addEventListener('click', () => act({ type: 'adjust', seconds: -1 }));
   document.querySelector('#plus-time').addEventListener('click', () => act({ type: 'adjust', seconds: 1 }));
-  document.querySelector('#reset-match').addEventListener('click', () => act({ type: 'reset' }));
+  document.querySelectorAll('[data-match-reset]').forEach(button => button.addEventListener('click', () => act({ type: 'reset' })));
 
   bindShortcut('Space', document.querySelector('#toggle-clock'), 'Space');
   bindShortcut('ArrowLeft', document.querySelector('#minus-time'), '←');
@@ -353,11 +371,11 @@ if (!audience) {
   bindShortcut('.', document.querySelector('[data-side="red"][data-score="-1"]'));
 
   document.addEventListener('keydown', event => {
-    if (podium.open) return;
+    if (!available || isKataCategory(match.categoryId) || podium.open) return;
     if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.altKey || event.metaKey) return;
     if (event.target.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])')) return;
     const button = shortcuts.get(event.key.toLowerCase());
-    if (!button || !available) return;
+    if (!button) return;
     event.preventDefault();
     if (!event.repeat && !button.disabled) button.click();
   });
@@ -383,7 +401,8 @@ channel?.addEventListener('message', () => syncAndRefresh(true));
 setInterval(syncAndRefresh, 800);
 setInterval(() => {
   paintClock();
-  if (!audience && !saving && available && match?.running && remainingTime(match, serverNow()) <= 0) act({ type: 'expire' });
+  if (!audience && !saving && available && match?.running && !isKataCategory(match.categoryId)
+      && remainingTime(match, serverNow()) <= 0) act({ type: 'expire' });
 }, 200);
 if (audience) trackDisplayWindow();
 for (const link of document.querySelectorAll('[data-display-link]')) link.href = displayUrl();

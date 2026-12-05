@@ -1,21 +1,54 @@
 export const SIDES = ['red', 'blue'];
+const KATA_FLAGS = 3;
+const KATA_SCORING = 'kata-flags';
+
+export function isKataCategory(id) {
+  return /^[MF](?:KAT(?:OPEN)?|KTEAM)[1-9]\d*[A-Z]*$/i.test(id ?? '');
+}
+
+export function kataFlagWinner(match) {
+  const { red, blue } = match.scores;
+  if (match.scoring !== KATA_SCORING || red + blue !== KATA_FLAGS) return null;
+  return red > blue ? 'red' : 'blue';
+}
 
 export function remainingTime(match, now = Date.now()) {
   return Math.max(0, match.running ? match.deadline - now : match.remainingMs);
 }
 
 export function createScore(context) {
-  return { version: 1, ...context, scores: { red: 0, blue: 0 },
+  const score = { version: 1, ...context, scores: { red: 0, blue: 0 },
     penalties: { red: Array(6).fill(false), blue: Array(6).fill(false) },
     durationMs: 60000, remainingMs: 60000, running: false, deadline: null, winner: null, revision: 0 };
+  if (isKataCategory(context.categoryId)) setKataScoring(score);
+  return score;
+}
+
+function setKataScoring(score) {
+  score.scoring = KATA_SCORING;
+  score.durationMs = score.remainingMs = 0;
+  score.running = false;
+  score.deadline = null;
+  for (const side of SIDES) score.penalties[side].fill(false);
 }
 
 export function changeScore(match, action, now = Date.now()) {
   const next = structuredClone(match);
-  const time = remainingTime(match, now);
+  const kata = isKataCategory(match.categoryId);
+  const time = kata ? 0 : remainingTime(match, now);
   if (action.side !== undefined && !SIDES.includes(action.side)) throw new Error('Culoare invalidă.');
   if (match.winner && !['finish', 'reset'].includes(action.type)) throw new Error('Resetează meciul înainte de a modifica rezultatul confirmat.');
+  if (kata && !['flags', 'finish', 'reset'].includes(action.type)) throw new Error('La Kata, scorul se stabilește prin stegulețe.');
   switch (action.type) {
+    case 'flags': {
+      if (!kata || !SIDES.includes(action.side) || ![1, 2, KATA_FLAGS].includes(action.amount)) {
+        throw new Error('Alege între unu și trei stegulețe pentru o culoare.');
+      }
+      const opponent = action.side === 'red' ? 'blue' : 'red';
+      next.scores = { [action.side]: action.amount, [opponent]: KATA_FLAGS - action.amount };
+      setKataScoring(next);
+      break;
+    }
     case 'score':
       if (![1, -1].includes(action.amount) || !SIDES.includes(action.side)) throw new Error('Punctaj invalid.');
       next.scores[action.side] = Math.max(0, match.scores[action.side] + action.amount);
@@ -55,9 +88,11 @@ export function changeScore(match, action, now = Date.now()) {
       next.deadline = null;
       next.winner = null;
       delete next.finishedAt;
+      if (kata) setKataScoring(next);
       break;
     case 'finish':
       if (!SIDES.includes(action.side)) throw new Error('Alege câștigătorul meciului.');
+      if (kata && kataFlagWinner(match) !== action.side) throw new Error('Confirmă sportivul cu majoritatea stegulețelor.');
       next.winner = action.side;
       next.remainingMs = time;
       next.running = false;

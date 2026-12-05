@@ -157,19 +157,19 @@ try {
   assert.equal((await view('alt-tatami')).display.selection, null);
   const scoreRed = structuredClone(firstDisplay.state.document);
   const scoreBlue = structuredClone(firstDisplay.state.document);
-  scoreRed.scores['0-0'].scores.red = 1;
-  scoreBlue.scores['0-0'].scores.blue = 1;
+  scoreRed.scores['0-0'].scores = { red: 2, blue: 1 };
+  scoreBlue.scores['0-0'].scores = { red: 1, blue: 2 };
   const edits = await Promise.all([[cookie, scoreRed], [otherDevice, scoreBlue]].map(([session, document]) => api(path, {
     method: 'PUT', cookie: session, body: { revision: firstDisplay.state.revision, document },
   })));
   assert.deepEqual(edits.map(response => response.status).sort(), [200, 409]);
   const accepted = (await view('tatami-test')).state.document.scores['0-0'].scores;
-  assert.equal(accepted.red + accepted.blue, 1);
+  assert.equal(accepted.red + accepted.blue, 3);
   teamsStorage.setItem(scoreKey(draw.drawId, '0-0'), JSON.stringify((await view('tatami-test')).state.document.scores['0-0']));
 
   for (const id of ['0-0', '0-1', '1-0']) {
     prepareMatch(draw, id, teamsStorage);
-    updateMatch(teams.id, draw.drawId, id, { type: 'score', side: 'red', amount: 1 }, teamsStorage);
+    updateMatch(teams.id, draw.drawId, id, { type: 'flags', side: 'red', amount: 2 }, teamsStorage);
     updateMatch(teams.id, draw.drawId, id, { type: 'finish', side: 'red' }, teamsStorage);
     scores[id] = JSON.parse(teamsStorage.getItem(scoreKey(draw.drawId, id)));
     await upload(teams.id, { draw: JSON.parse(teamsStorage.getItem(drawKey(teams.id))), scores, course: null });
@@ -441,7 +441,7 @@ try {
   groupStorage.setItem(drawKey(groupB.categoryId), JSON.stringify(groupB));
   const groupMatch = bracketRounds(groupB.state).flat().find(match => match.ready && !match.automatic);
   prepareMatch(groupB, groupMatch.id, groupStorage);
-  const scored = updateMatch(groupB.categoryId, groupB.drawId, groupMatch.id, { type: 'score', side: 'red', amount: 1 }, groupStorage);
+  const scored = updateMatch(groupB.categoryId, groupB.drawId, groupMatch.id, { type: 'flags', side: 'red', amount: 1 }, groupStorage);
   await upload(groupB.categoryId, { draw: groupB, course: null, scores: { [groupMatch.id]: scored } });
   const scoredB = (await readState(groupB.categoryId)).document;
 
@@ -485,6 +485,7 @@ try {
     const key = drawKey(draw.categoryId);
     local.setItem(key, JSON.stringify(draw));
     prepareMatch(draw, '0-0', local);
+    updateMatch(draw.categoryId, draw.drawId, '0-0', { type: 'flags', side: 'red', amount: 3 }, local);
     const score = updateMatch(draw.categoryId, draw.drawId, '0-0', { type: 'finish', side: 'red' }, local);
     await upload(draw.categoryId, { draw: JSON.parse(local.getItem(key)), scores: { '0-0': score }, course: null });
   }
