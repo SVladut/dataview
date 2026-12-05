@@ -1,9 +1,9 @@
 import { SIDES, changeScore, remainingTime, formatTime } from './score-model.js?v=15';
 import { athleteDisplayName } from './model.js?v=16';
-import { getCategoryFullName } from './category-names.js?v=10';
+import { getCategoryFullName, withoutGroupSuffix } from './category-names.js?v=11';
 import { podiumPlaces } from './bracket-model.js?v=20';
 import { currentScore, updateMatch, channelName, notifyMatch, readDraw, upcomingMatch, prepareMatch } from './score-session.js?v=22';
-import { setupCourseScore } from './course-score.js?v=7';
+import { setupCourseScore } from './course-score.js?v=8';
 import { createPodium } from './podium.js?v=4';
 import { setupDiplomaControls } from './diploma-controls.js?v=5';
 import { categoryStorage, changeCategory, readDisplayView, selectDisplay, serverNow, syncCategory } from './competition-api.js?v=5';
@@ -111,7 +111,8 @@ function paintClock() {
 function render() {
   if (!match || !available) return;
   arena.classList.remove('is-unavailable');
-  const categoryName = getCategoryFullName(match.categoryId) ?? match.categoryName;
+  const name = getCategoryFullName(match.categoryId) ?? match.categoryName;
+  const categoryName = audience ? withoutGroupSuffix(name) : name;
   text('score-category', categoryName);
   text('score-round', `${match.roundName} · Meciul ${match.index + 1}`);
   document.title = `${audience ? 'Public' : 'Operator'} · ${athleteDisplayName(match.red.name)} / ${athleteDisplayName(match.blue.name)}`;

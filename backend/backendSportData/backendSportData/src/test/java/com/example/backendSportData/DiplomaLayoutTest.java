@@ -26,6 +26,18 @@ class DiplomaLayoutTest {
         verify("Kata echipe Masculin 14–15 ani 10–9 KYU · Grupa A — Finala", "Alexandru Ștefan Constantin Popescu Ionescu ".repeat(5), false);
     }
 
+    @Test
+    void printsTheBaseCategoryForANewGroupDiploma() throws Exception {
+        String category = "Kata Feminin 11–12 ani 8–7 KYU";
+        byte[] bytes = new DiplomaPdf().generate("FKAT12B",
+            new Standings.Result(category + " · Grupa B", null, List.of(new Standings.DiplomaPage("Ana", "Club", 1))),
+            Instant.parse("2026-12-04T08:00:00Z"));
+        try (var pdf = Loader.loadPDF(bytes)) {
+            assertEquals(List.of("LOCUL 1", "KATA FEMININ 11–12 ANI 8–7 KYU", "ANA"),
+                new PDFTextStripper().getText(pdf).lines().toList());
+        }
+    }
+
     private static void verify(String category, String name, boolean inspectRaster) throws Exception {
         byte[] bytes = new DiplomaPdf().generate("FKAT3", new Standings.Result(category, null,
             List.of(new Standings.DiplomaPage(name, "Club Brașov", 2))), Instant.parse("2026-12-04T08:00:00Z"));

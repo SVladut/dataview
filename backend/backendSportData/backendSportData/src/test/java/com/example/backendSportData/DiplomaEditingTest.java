@@ -89,6 +89,48 @@ class DiplomaEditingTest {
     }
 
     @Test
+    void showsTheCategoryWithoutTheGroupOnSavedAndRebuiltDiplomas() throws Exception {
+        var db = new Fixture();
+        String category = "Kata Feminin 11–12 ani 8–7 KYU";
+        String group = category + " · Grupa AB";
+        var draft = new Diplomas.Draft(group, ORIGINAL.date(), CORRECTED.pages());
+        db.row.put("category_name", group);
+        db.row.put("category_id", "FKAT12AB");
+        db.row.put("editable_document", JSON.writeValueAsString(draft));
+
+        assertEquals(category, db.service().editor(ID).document().categoryName());
+        for (var file : List.of(db.service().download(ID), db.service().downloadClaim(ID, ID))) {
+            assertEquals("FKAT12AB", file.categoryId());
+            try (var pdf = Loader.loadPDF(file.content())) {
+                var text = new PDFTextStripper().getText(pdf);
+                assertTrue(text.contains("KATA FEMININ 11–12 ANI 8–7 KYU"));
+                assertTrue(text.contains("ANA CORECTATĂ"));
+                assertFalse(text.contains("GRUPA"));
+            }
+        }
+        assertTrue(db.writes.isEmpty());
+        assertEquals(category, db.service().rebuild(ID, new Diplomas.Edit(0, draft)).document().categoryName());
+        assertEquals(group, db.writes.get(1).params().get("name"));
+    }
+
+    @Test
+    void doesNotReturnAnActiveLegacyPdfWithAGroupWhenItsResultCannotBeRebuilt() {
+        var db = new Fixture();
+        db.row.put("category_name", "Kata Feminin 11–12 ani 8–7 KYU · Grupa A");
+        db.row.put("category_id", "FT1");
+        db.row.put("editable_document", null);
+        db.state = """
+            {"scores":{},"course":{"version":1,"categoryId":"FT1","categoryName":"Traseu Feminin",
+             "athletes":[{"id":"a","name":"Ana","club":"Club A"},{"id":"b","name":"Ioana","club":"Club B"}],
+             "runs":{"a":{"elapsedMs":6000,"mistakes":0,"startedAt":null,"finished":true,"finishedAt":1000},
+                     "b":{"elapsedMs":9000,"mistakes":0,"startedAt":null,"finished":true,"finishedAt":1100}}}}
+            """;
+
+        assertEquals(HttpStatus.CONFLICT, assertThrows(ResponseStatusException.class,
+            () -> db.service().download(ID)).getStatusCode());
+    }
+
+    @Test
     void validatesPlacesTextAndDatesButAllowsSharedMedalsForTeams() {
         assertThrows(ResponseStatusException.class, () -> Diplomas.validate(new Diplomas.Draft("Kata", ORIGINAL.date(),
             List.of(new Standings.DiplomaPage("Ana", "Club", 4)))));
@@ -149,6 +191,7 @@ class DiplomaEditingTest {
         String state;
         Fixture() {
             row.put("category_id", "FKAT3"); row.put("active", true); row.put("status", "pending"); row.put("revision", 0L);
+            row.put("category_name", ORIGINAL.categoryName());
             row.put("result_at", Timestamp.from(Instant.parse("2026-12-02T10:00:00Z")));
             row.put("editable_document", JSON.writeValueAsString(ORIGINAL));
             try {

@@ -1,4 +1,5 @@
 import { athleteDisplayName } from './model.js?v=16';
+import { withoutGroupSuffix } from './category-names.js?v=11';
 import { changeCourseRun, courseElapsed, courseRanking, courseRun, formatCourseTime, nextCourseAthlete, PENALTY_SECONDS } from './course-model.js?v=2';
 import { readCourse, updateCourse } from './course-session.js?v=2';
 import { categoryStorage, changeCategory, selectDisplay, serverNow, syncCategory } from './competition-api.js?v=5';
@@ -60,7 +61,8 @@ export function setupCourseScore(audience, podium) {
     const running = run.startedAt !== null;
     const stopped = !running && run.elapsedMs > 0;
     const position = course.athletes.indexOf(athlete) + 1;
-    text('course-category', course.categoryName);
+    const categoryName = audience ? withoutGroupSuffix(course.categoryName) : course.categoryName;
+    text('course-category', categoryName);
     text('course-progress', `Sportivul ${position} din ${course.athletes.length}`);
     text('course-athlete', athleteDisplayName(athlete.name));
     text('course-club', athlete.club || '');
@@ -83,7 +85,7 @@ export function setupCourseScore(audience, podium) {
       const places = ranking.filter(result => result.place <= 3)
         .map(result => ({ ...result, detail: formatCourseTime(result.time) }));
       const key = JSON.stringify(['traseu', course.categoryId, places.map(({ entrant, time }) => [entrant.id, time])]);
-      if (podium.render(places, { categoryName: course.categoryName, key }) && audience) autoPodium = key;
+      if (podium.render(places, { categoryName, key }) && audience) autoPodium = key;
     } else {
       autoPodium = null;
       podium.clear();

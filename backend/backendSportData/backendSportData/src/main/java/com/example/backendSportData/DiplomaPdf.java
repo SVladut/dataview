@@ -19,6 +19,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.regex.Pattern;
 import javax.imageio.ImageIO;
 
 @Component
@@ -29,6 +30,11 @@ class DiplomaPdf {
     // The top of LOCUL is 0.708 em above its baseline in Barlow Condensed Bold.
     private static final float RANK_INK_TOP = HEIGHT * (.645f + 2.5f / 210) - 29 * .708f;
     private static final float RANK_SIZE = 43.5f;
+    private static final Pattern GROUP_SUFFIX = Pattern.compile("(?iU)\\s*·\\s*grupa\\s+[\\p{L}\\d]+\\s*$");
+
+    static String categoryTitle(String name) {
+        return GROUP_SUFFIX.matcher(name).replaceFirst("");
+    }
 
     static List<byte[]> renderPages(byte[] pdf, float dpi) throws IOException {
         List<byte[]> pages = new ArrayList<>();
@@ -54,11 +60,12 @@ class DiplomaPdf {
             preferences.setPrintScaling(PDViewerPreferences.PRINT_SCALING.None);
             preferences.setDuplex(PDViewerPreferences.DUPLEX.Simplex);
             document.getDocumentCatalog().setViewerPreferences(preferences);
+            String category = categoryTitle(result.categoryName());
             for (var diploma : result.pages()) {
                 var page = new PDPage(new PDRectangle(WIDTH, HEIGHT));
                 document.addPage(page);
                 try (var stream = new PDPageContentStream(document, page)) {
-                    printPage(stream, font, diploma, result.categoryName());
+                    printPage(stream, font, diploma, category);
                 }
             }
             document.save(output);

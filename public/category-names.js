@@ -25,3 +25,7 @@ export function getCategoryFullName(id) {
   return [labels[category.family], category.gender === 'M' ? 'Masculin' : 'Feminin', category.age, category.grade]
     .filter(Boolean).join(' ');
 }
+
+export function withoutGroupSuffix(name) {
+  return name.replace(/\s*·\s*grupa\s+[\p{L}\d]+\s*$/iu, '');
+}

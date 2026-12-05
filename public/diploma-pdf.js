@@ -1,4 +1,5 @@
 import { athleteDisplayName } from './model.js?v=16';
+import { withoutGroupSuffix } from './category-names.js?v=11';
 
 const width = 1754;
 const height = 1240;
@@ -29,7 +30,7 @@ function drawDiploma(context, page, category) {
   const categoryBaseline = rankBaseline + 27 * pointsToPixels;
   for (const [value, baseline, size] of [
     [`Locul ${page.place}`, rankBaseline, rankSize],
-    [category, categoryBaseline, 30],
+    [withoutGroupSuffix(category), categoryBaseline, 30],
     [page.name, categoryBaseline + 34 * pointsToPixels, 32],
   ]) {
     const text = value.trim().replace(/\s+/g, ' ').toLocaleUpperCase('ro-RO');

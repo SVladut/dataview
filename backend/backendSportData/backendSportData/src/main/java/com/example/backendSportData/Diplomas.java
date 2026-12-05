@@ -10,6 +10,8 @@ import tools.jackson.databind.json.JsonMapper;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.LocalDate;
@@ -32,8 +34,13 @@ class Diplomas {
                  boolean printed, String status, LocalDateTime printedAt, String printError, long revision) {}
     record Draft(String categoryName, LocalDate date, List<Standings.DiplomaPage> pages) {}
     record Edit(long revision, Draft document) {}
-    private record Saved(String categoryId, String key, LocalDateTime resultAt, boolean active,
+    private record Saved(String categoryId, String categoryName, String key, LocalDateTime resultAt, boolean active,
                          String status, long revision, String document) {}
+    private record StoredPdf(Saved saved, byte[] content) {}
+    private static final String PDF_QUERY = """
+        select category_id, category_name, podium_key, result_at, active, status, revision, editable_document, pdf
+        from victorycup_diplomas where id = :id
+        """;
     private static final ZoneId BUCHAREST = ZoneId.of("Europe/Bucharest");
 
     private final JdbcClient jdbc;
@@ -68,7 +75,8 @@ class Diplomas {
             values (:id, :category, :name, :key, :date, :pdf, :document)
             """).params(Map.of("id", UUID.randomUUID().toString(), "category", category, "name", result.categoryName(),
                 "key", key, "date", LocalDateTime.ofInstant(date, ZoneOffset.UTC), "pdf", pdf.generate(category, result, date),
-                "document", json.writeValueAsString(new Draft(result.categoryName(), LocalDate.ofInstant(date, BUCHAREST), result.pages())))).update();
+                "document", json.writeValueAsString(new Draft(DiplomaPdf.categoryTitle(result.categoryName()),
+                    LocalDate.ofInstant(date, BUCHAREST), result.pages())))).update();
     }
 
     private void supersede(String category) {
@@ -114,9 +122,29 @@ class Diplomas {
     }
 
     File download(UUID id) {
-        return jdbc.sql("select category_id, pdf from victorycup_diplomas where id = :id").param("id", id.toString())
-            .query((rs, row) -> new File(rs.getString("category_id"), rs.getBytes("pdf"))).optional()
+        return jdbc.sql(PDF_QUERY).param("id", id.toString())
+            .query(Diplomas::storedPdf).optional().map(this::printableFile)
             .orElseThrow(() -> error(HttpStatus.NOT_FOUND, "Diploma nu există."));
+    }
+
+    private static StoredPdf storedPdf(ResultSet rs, int row) throws SQLException {
+        return new StoredPdf(readSaved(rs, row), rs.getBytes("pdf"));
+    }
+
+    private File printableFile(StoredPdf stored) {
+        var saved = stored.saved();
+        if (!DiplomaPdf.categoryTitle(saved.categoryName()).equals(saved.categoryName())
+            && (saved.document() != null || saved.active())) {
+            try {
+                var previous = draft(saved);
+                var current = printableDraft(previous);
+                if (!current.equals(previous)) return new File(saved.categoryId(), generateDraft(saved.categoryId(), current));
+            } catch (ResponseStatusException error) {
+                // A legacy copy can only be rebuilt from a draft or its matching official result.
+                if (!error.getStatusCode().equals(HttpStatus.CONFLICT) || saved.active()) throw error;
+            }
+        }
+        return new File(saved.categoryId(), stored.content());
     }
 
     List<byte[]> preview(UUID id) throws IOException {
@@ -126,7 +154,7 @@ class Diplomas {
     Edit editor(UUID id) {
         var saved = saved(id, false);
         requireActive(saved);
-        return new Edit(saved.revision(), draft(saved));
+        return new Edit(saved.revision(), printableDraft(draft(saved)));
     }
 
     List<byte[]> previewDraft(UUID id, Edit edit) throws IOException {
@@ -148,6 +176,8 @@ class Diplomas {
             throw error(HttpStatus.CONFLICT, "Confirmă mai întâi imprimarea exemplarului existent, apoi redeschide editorul.");
         }
         var draft = validate(edit.document());
+        String label = draft.categoryName().equals(DiplomaPdf.categoryTitle(saved.categoryName()))
+            ? saved.categoryName() : draft.categoryName();
         byte[] content = generateDraft(category, draft);
         jdbc.sql("""
             insert into victorycup_diploma_edits
@@ -161,7 +191,7 @@ class Diplomas {
               status = 'pending', printed = false, printed_at = null, print_error = null,
               claim_token = null, lease_until = null
             where id = :id
-            """).param("id", id.toString()).param("name", draft.categoryName())
+            """).param("id", id.toString()).param("name", label)
             .param("date", LocalDateTime.ofInstant(draft.date().atStartOfDay(BUCHAREST).toInstant(), ZoneOffset.UTC))
             .param("pdf", content).param("document", json.writeValueAsString(draft)).update();
         return new Edit(saved.revision() + 1, draft);
@@ -169,13 +199,17 @@ class Diplomas {
 
     private Saved saved(UUID id, boolean lock) {
         return jdbc.sql("""
-            select category_id, podium_key, result_at, active, status, revision, editable_document
+            select category_id, category_name, podium_key, result_at, active, status, revision, editable_document
             from victorycup_diplomas where id = :id
             """ + (lock ? " for update" : "")).param("id", id.toString())
-            .query((rs, row) -> new Saved(rs.getString("category_id"), rs.getString("podium_key"),
-                rs.getObject("result_at", LocalDateTime.class), rs.getBoolean("active"),
-                rs.getString("status"), rs.getLong("revision"), rs.getString("editable_document"))).optional()
+            .query(Diplomas::readSaved).optional()
             .orElseThrow(() -> error(HttpStatus.NOT_FOUND, "Diploma nu există."));
+    }
+
+    private static Saved readSaved(ResultSet rs, int row) throws SQLException {
+        return new Saved(rs.getString("category_id"), rs.getString("category_name"), rs.getString("podium_key"),
+            rs.getObject("result_at", LocalDateTime.class), rs.getBoolean("active"),
+            rs.getString("status"), rs.getLong("revision"), rs.getString("editable_document"));
     }
 
     private Draft draft(Saved saved) {
@@ -195,12 +229,16 @@ class Diplomas {
         return pdf.generate(category, new Standings.Result(draft.categoryName(), date, draft.pages()), date);
     }
 
+    private static Draft printableDraft(Draft draft) {
+        return new Draft(DiplomaPdf.categoryTitle(draft.categoryName()), draft.date(), draft.pages());
+    }
+
     static Draft validate(Draft draft) {
         if (draft == null || draft.date() == null || draft.date().getYear() < 1900 || draft.date().getYear() > 2100
             || draft.pages() == null || draft.pages().isEmpty() || draft.pages().size() > 40) {
             throw error(HttpStatus.BAD_REQUEST, "Completează data și cel puțin o diplomă (maximum 40).");
         }
-        String category = text(draft.categoryName(), "categoria");
+        String category = text(DiplomaPdf.categoryTitle(text(draft.categoryName(), "categoria")), "categoria");
         var pages = draft.pages().stream().map(page -> {
             if (page == null || page.place() < 1 || page.place() > 3) {
                 throw error(HttpStatus.BAD_REQUEST, "Locul trebuie să fie 1, 2 sau 3.");
@@ -245,11 +283,11 @@ class Diplomas {
     }
 
     File downloadClaim(UUID id, UUID token) {
-        return jdbc.sql("""
-            select category_id, pdf from victorycup_diplomas where id = :id and claim_token = :token
+        return jdbc.sql(PDF_QUERY + """
+            and claim_token = :token
               and active and status = 'claimed' and lease_until >= now()
             """).param("id", id.toString()).param("token", token.toString())
-            .query((rs, row) -> new File(rs.getString("category_id"), rs.getBytes("pdf"))).optional()
+            .query(Diplomas::storedPdf).optional().map(this::printableFile)
             .orElseThrow(() -> error(HttpStatus.CONFLICT, "Rezervarea diplomei a expirat."));
     }
 

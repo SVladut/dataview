@@ -4,6 +4,16 @@ import { createScore, changeScore, remainingTime, formatTime } from '../public/s
 import { newDraw, saveDraw, restoreDraw, readDraw, drawKey, scoreKey, bracketMatchScores, matchContext, prepareMatch, currentScore, updateMatch, upcomingMatch } from '../public/score-session.js';
 import { bracketRounds, podiumPlaces } from '../public/bracket-model.js';
 import { diplomaPages } from '../public/diploma-pdf.js';
+import { withoutGroupSuffix } from '../public/category-names.js';
+
+test('public category labels omit the group suffix and leave other suffixes unchanged', () => {
+  assert.equal(withoutGroupSuffix('Kata Feminin 11–12 ani 8–7 KYU · Grupa A'),
+    'Kata Feminin 11–12 ani 8–7 KYU');
+  assert.equal(withoutGroupSuffix('Kata Feminin 11–12 ani 8–7 KYU · Grupa AB'),
+    'Kata Feminin 11–12 ani 8–7 KYU');
+  assert.equal(withoutGroupSuffix('Kata Feminin 11–12 ani 8–7 KYU · Începători'),
+    'Kata Feminin 11–12 ani 8–7 KYU · Începători');
+});
 
 test('diplomas have one page per medalist and inherit the team place and member club', () => {
   const places = [
