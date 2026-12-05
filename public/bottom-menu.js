@@ -18,6 +18,7 @@ class CompetitionMenu extends HTMLElement {
     if (this.firstElementChild) return;
     const page = this.getAttribute('page') ?? 'registrations';
     const current = name => page === name ? ' aria-current="page"' : '';
+    const settings = ['brackets', 'awards', 'rankings'].includes(page) ? current(page) : '';
     const liveTarget = page === 'live' ? '' : ' target="_blank" rel="noopener"';
     this.innerHTML = `
       <nav class="bottom-menu" aria-label="Navigare principală">
@@ -33,13 +34,14 @@ class CompetitionMenu extends HTMLElement {
         <a class="bottom-menu-item bottom-menu-live" data-live${current('live')}${liveTarget}>
           ${icon('live')}<span>Live</span>
         </a>
-        <button type="button" class="bottom-menu-item" popovertarget="menu-settings"${page === 'awards' ? current('awards') : current('brackets')}>
+        <button type="button" class="bottom-menu-item" popovertarget="menu-settings"${settings}>
           ${icon('settings')}<span>Setări</span>
         </button>
       </nav>
       <section id="menu-settings" class="bottom-settings" popover aria-labelledby="menu-settings-title">
         <h2 id="menu-settings-title">Setări</h2>
         <a data-brackets class="theme-toggle"${current('brackets')}>Brackets</a>
+        <a data-rankings class="theme-toggle"${current('rankings')}>Clasament</a>
         <a data-awards class="theme-toggle"${current('awards')}>Necesar</a>
         <a data-merge-categories class="theme-toggle">Comasează categorii</a>
         <button id="theme-toggle" class="theme-toggle" type="button" autofocus>
@@ -51,6 +53,7 @@ class CompetitionMenu extends HTMLElement {
     this.querySelector('[data-statistics]').href = tatamiUrl('./statistici.html');
     this.querySelector('[data-live]').href = tatamiUrl('./live.html');
     this.querySelector('[data-brackets]').href = tatamiUrl('./brackets.html');
+    this.querySelector('[data-rankings]').href = tatamiUrl('./clasament.html');
     this.querySelector('[data-awards]').href = tatamiUrl('./necesar.html');
     this.querySelector('[data-merge-categories]').href = tatamiUrl('./?manage=merges#categories');
     setupThemeToggle(this.querySelector('#theme-toggle'));

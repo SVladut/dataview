@@ -17,6 +17,8 @@ final class Standings {
 
     record DiplomaPage(String name, String club, int place) {}
     record Result(String categoryName, Instant date, List<DiplomaPage> pages) {}
+    record Placement(JsonNode entrant, int place) {}
+    record Podium(String categoryName, Instant date, List<Placement> placements) {}
     private record Slot(JsonNode entrant, boolean resolved) {}
     private record Duel(JsonNode winner, JsonNode loser, boolean resolved) {}
     private record Timed(JsonNode athlete, long time, int errors) {}
@@ -32,6 +34,14 @@ final class Standings {
     }
 
     static Result from(String categoryId, JsonNode document) {
+        var podium = podium(categoryId, document);
+        if (podium == null) return null;
+        List<DiplomaPage> pages = new ArrayList<>();
+        for (var placement : podium.placements()) addPages(pages, placement.entrant(), placement.place());
+        return new Result(podium.categoryName(), podium.date(), pages);
+    }
+
+    static Podium podium(String categoryId, JsonNode document) {
         var draw = document.path("draw");
         var course = document.path("course");
         require(document.isObject() && document.path("scores").isObject(), "Datele categoriei sunt invalide.");
@@ -43,7 +53,7 @@ final class Standings {
         return draw.isObject() ? bracket(categoryId, draw, document.path("scores")) : null;
     }
 
-    private static Result bracket(String categoryId, JsonNode draw, JsonNode scores) {
+    private static Podium bracket(String categoryId, JsonNode draw, JsonNode scores) {
         validateCategory(categoryId, draw);
         var state = draw.path("state");
         var slots = state.path("slots");
@@ -112,14 +122,14 @@ final class Standings {
         }
         require(validWinners.size() == winners.size() && validWinners.size() == results.size(), "Există rezultate pentru meciuri indisponibile.");
         if (finale == null || finale.loser() == null) return null;
-        List<DiplomaPage> pages = new ArrayList<>();
-        addPages(pages, finale.winner(), 1);
-        addPages(pages, finale.loser(), 2);
-        for (Duel semi : semifinals) if (semi.loser() != null) addPages(pages, semi.loser(), 3);
-        return new Result(draw.path("categoryName").asText(), date, pages);
+        List<Placement> placements = new ArrayList<>();
+        placements.add(new Placement(finale.winner(), 1));
+        placements.add(new Placement(finale.loser(), 2));
+        for (Duel semi : semifinals) if (semi.loser() != null) placements.add(new Placement(semi.loser(), 3));
+        return new Podium(draw.path("categoryName").asText(), date, placements);
     }
 
-    private static Result course(String categoryId, JsonNode course) {
+    private static Podium course(String categoryId, JsonNode course) {
         validateCategory(categoryId, course);
         var athletes = course.path("athletes");
         var runs = course.path("runs");
@@ -147,9 +157,11 @@ final class Standings {
         require(runs.properties().stream().allMatch(entry -> ids.contains(entry.getKey())), "Cronometrare pentru un sportiv necunoscut.");
         if (ranking.isEmpty() || ranking.size() != athletes.size()) return null;
         ranking.sort(Comparator.comparingLong(Timed::time).thenComparingInt(Timed::errors));
-        List<DiplomaPage> pages = new ArrayList<>();
-        for (int i = 0; i < Math.min(4, ranking.size()); i++) addPages(pages, ranking.get(i).athlete(), Math.min(i + 1, 3));
-        return new Result(course.path("categoryName").asText(), latest, pages);
+        List<Placement> placements = new ArrayList<>();
+        for (int i = 0; i < Math.min(4, ranking.size()); i++) {
+            placements.add(new Placement(ranking.get(i).athlete(), Math.min(i + 1, 3)));
+        }
+        return new Podium(course.path("categoryName").asText(), latest, placements);
     }
 
     private static void validateCategory(String categoryId, JsonNode state) {

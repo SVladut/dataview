@@ -129,6 +129,19 @@ class Categories {
     }
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    MedalRankings.Report medalRankings() {
+        var completed = jdbc.sql("""
+            select s.category_id, s.parent_category_id, s.document
+            from victorycup_diplomas d
+            join victorycup_category_state s on s.category_id = d.active_category
+            order by s.category_id
+            """).query((rs, row) ->
+            new ExportDraw(rs.getString(1), rs.getString(2), json.readTree(rs.getString(3)))).list();
+        return completed.isEmpty() ? new MedalRankings.Report(List.of(), List.of())
+            : MedalRankings.from(registrations.catalog().document(), completed);
+    }
+
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     ExportSnapshot dataForExport() {
         var catalog = registrations.catalog();
         var states = jdbc.sql("""

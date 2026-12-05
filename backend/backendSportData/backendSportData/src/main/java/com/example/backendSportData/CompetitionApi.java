@@ -192,6 +192,11 @@ class CompetitionApi {
         return noCache(displays.publish(tatami, body));
     }
 
+    @GetMapping("/rankings")
+    ResponseEntity<MedalRankings.Report> rankings() {
+        return noCache(categories.medalRankings());
+    }
+
     @GetMapping("/live/results")
     ResponseEntity<LiveResults> liveResults() {
         return noCache(new LiveResults(diplomas.completions(), System.currentTimeMillis()));

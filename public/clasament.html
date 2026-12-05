@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ro" data-theme="dark">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0b0e14">
+    <meta name="description" content="Clasamentul VictoryCup pe cluburi și sportivi, după punctele obținute din medalii.">
+    <title>Clasament · VictoryCup</title>
+    <script>try{document.documentElement.dataset.theme=localStorage.getItem('victorycup-theme')==='light'?'light':'dark'}catch{}</script>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="./styles.css?v=20">
+    <link rel="stylesheet" href="./bottom-menu.css?v=2">
+    <link rel="stylesheet" href="./clasament.css?v=1">
+    <script src="./clasament.js?v=1" type="module"></script>
+  </head>
+  <body>
+    <main class="container rankings-main">
+      <header class="rankings-header">
+        <h1 class="statistics-title">Clasament<span>.</span></h1>
+        <p>Aur 3 puncte <span aria-hidden="true">·</span> Argint 2 puncte <span aria-hidden="true">·</span> Bronz 1 punct</p>
+      </header>
+      <div class="rankings-controls">
+        <div class="rankings-views" role="group" aria-label="Tipul clasamentului">
+          <button type="button" data-view="clubs" aria-pressed="true" aria-controls="ranking-table">Cluburi</button>
+          <button type="button" data-view="athletes" aria-pressed="false" aria-controls="ranking-table">Sportivi</button>
+        </div>
+        <label class="rankings-search">
+          <span class="sr-only">Caută în clasament</span>
+          <input type="search" id="rankings-search" placeholder="Caută în clasament…" autocomplete="off">
+        </label>
+      </div>
+      <div class="rankings-feedback">
+        <p id="rankings-status" role="status">Se încarcă clasamentul…</p>
+        <button type="button" id="rankings-retry" class="quiet-button" hidden>Reîncearcă</button>
+      </div>
+      <div class="rankings-panel" hidden>
+        <table id="ranking-table">
+          <caption class="sr-only">Clasament pe cluburi</caption>
+          <thead>
+            <tr>
+              <th scope="col">Loc</th>
+              <th scope="col" id="rankings-name">Club</th>
+              <th scope="col">Aur</th>
+              <th scope="col">Argint</th>
+              <th scope="col">Bronz</th>
+              <th scope="col" aria-sort="descending">Puncte</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <noscript><p>Activează JavaScript pentru a vedea clasamentul.</p></noscript>
+    </main>
+    <competition-menu page="rankings"></competition-menu>
+  </body>
+</html>

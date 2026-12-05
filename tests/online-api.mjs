@@ -173,6 +173,10 @@ try {
     assert.equal(await timetableStatus(teams.id), id === '1-0' ? 'awaiting-print' : 'started');
   }
   const finalSelection = { category: teams.id, draw: draw.drawId, match: '1-0', epoch: scores['1-0'].epoch, podium: true };
+  const rankings = async () => (await (await expect(await api('rankings'), 200)).json());
+  const teamRanks = await rankings();
+  assert.deepEqual(teamRanks.athletes.filter(row => row.name.startsWith('ȘTEFAN TEST ')).map(row => row.points), [3, 3, 2, 2, 1, 1, 1, 1]);
+  assert.equal(teamRanks.clubs.filter(row => /^Club [0-3]$/.test(row.name)).reduce((sum, row) => sum + row.points, 0), 14);
   const sharedPdf = await expect(await api('brackets/pdf', { method: 'POST', body: { categories: [teams.id] } }), 200);
   assert.equal(sharedPdf.headers.get('content-type'), 'application/pdf');
   assert.match(sharedPdf.headers.get('content-disposition'), /VictoryCup-Trageri\.pdf/);
@@ -188,6 +192,7 @@ try {
   const firstFile = (await (await api('operator/diplomas', { cookie })).json()).find(file => file.id === first.job.id);
   assert.equal(firstFile.printed, true);
   assert.equal(await timetableStatus(teams.id), 'printed');
+  assert.deepEqual(await rankings(), teamRanks);
 
   const timedState = async id => (await (await expect(await api(`categories/${id}/state`), 200)).json());
   const timedTag = (await expect(await api('registrations'), 200)).headers.get('etag');

@@ -1,4 +1,4 @@
-import './bottom-menu.js?v=5';
+import './bottom-menu.js?v=6';
 import { categoryStorage, readBrackets, readCatalog, syncCategory } from './competition-api.js?v=8';
 import { readDraw, channelName } from './score-session.js?v=22';
 import { readCourse } from './course-session.js?v=2';

@@ -1,4 +1,4 @@
-import './bottom-menu.js?v=5';
+import './bottom-menu.js?v=6';
 import { readCatalog } from './competition-api.js?v=7';
 import { calculateAwards } from './necesar-model.js?v=2';
 
