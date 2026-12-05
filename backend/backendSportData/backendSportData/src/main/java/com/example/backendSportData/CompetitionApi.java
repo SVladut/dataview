@@ -223,6 +223,12 @@ class CompetitionApi {
         return noCache(diplomas.enqueueClubRankings(categories::medalRankings));
     }
 
+    @PostMapping("/operator/rankings/best-athlete-diplomas")
+    ResponseEntity<Diplomas.RankingBatch> queueBestAthletes(HttpServletRequest request) {
+        access.operator(request);
+        return noCache(diplomas.enqueueBestAthletes(categories::medalRankings));
+    }
+
     @GetMapping("/live/results")
     ResponseEntity<LiveResults> liveResults() {
         return noCache(new LiveResults(diplomas.completions(), System.currentTimeMillis()));

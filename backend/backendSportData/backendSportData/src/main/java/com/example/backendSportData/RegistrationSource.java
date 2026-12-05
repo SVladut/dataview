@@ -39,6 +39,15 @@ class RegistrationSource {
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public Snapshot read() {
+        return read(false);
+    }
+
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    public Snapshot readForRankings() {
+        return read(true);
+    }
+
+    private Snapshot read(boolean forRankings) {
         var tables = jdbc.sql("""
             select table_name from information_schema.tables where table_schema = database() order by table_name
             """).query(String.class).list();
@@ -74,7 +83,11 @@ class RegistrationSource {
                 throw new IllegalStateException("Există un sportiv fără nume în " + member.category());
             }
             var athlete = identity(member);
-            if (identities.add(athlete)) athletes.addObject().put("id", athlete).put("name", member.name()).put("club", member.club());
+            if (identities.add(athlete)) {
+                var person = athletes.addObject().put("id", athlete).put("name", member.name()).put("club", member.club());
+                if (forRankings) person.put("gender", AthleteAward.forGender(member.gender()) == null
+                    ? member.category().substring(0, 1) : member.gender());
+            }
             Long team = member.position() == 0 ? null : member.sourceId();
             if (!registered.add(new Entry(athlete, member.category(), team))) continue;
             var entry = entries.addObject().put("athleteId", athlete).put("categoryId", member.category());

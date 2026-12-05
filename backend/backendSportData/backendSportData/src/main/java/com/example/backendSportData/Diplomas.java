@@ -30,6 +30,7 @@ import java.io.IOException;
 @Service
 class Diplomas {
     static final String CLUB_RANKINGS = "clasament-cluburi";
+    static final List<String> RANKING_CATEGORIES = List.of(CLUB_RANKINGS, AthleteAward.MALE.categoryId, AthleteAward.FEMALE.categoryId);
     private static final String CLUB_RANKINGS_LABEL = "Clasament pe cluburi";
 
     record Claim(UUID id, UUID token, String categoryId) {}
@@ -59,18 +60,42 @@ class Diplomas {
         this.json = json;
     }
 
-    @Transactional(isolation = Isolation.REPEATABLE_READ)
-    RankingBatch enqueueClubRankings(Supplier<MedalRankings.Report> rankings) {
+    private void lockRanking(String categoryId) {
         // The print queue requires a category row. Lock this reserved row before reading the standings.
         jdbc.sql("""
             insert into victorycup_category_state (category_id, document) values (:category, json_object())
             on duplicate key update category_id = :category
-            """).param("category", CLUB_RANKINGS).update();
+            """).param("category", categoryId).update();
+    }
+
+    @Transactional(isolation = Isolation.REPEATABLE_READ)
+    RankingBatch enqueueClubRankings(Supplier<MedalRankings.Report> rankings) {
+        lockRanking(CLUB_RANKINGS);
         var pages = rankings.get().clubs().stream()
             .map(club -> new Standings.DiplomaPage(club.name(), club.name(), club.rank())).toList();
         if (pages.isEmpty()) throw error(HttpStatus.CONFLICT, "Nu sunt cluburi în clasament.");
         boolean changed = queue(CLUB_RANKINGS, CLUB_RANKINGS_LABEL, new Standings.Result("VICTORY CUP", null, pages));
         return new RankingBatch(pages.size(), changed);
+    }
+
+    @Transactional(isolation = Isolation.REPEATABLE_READ)
+    RankingBatch enqueueBestAthletes(Supplier<MedalRankings.Report> rankings) {
+        for (var award : AthleteAward.values()) lockRanking(award.categoryId);
+        var winners = rankings.get().bestAthletes();
+        if (winners.isEmpty()) throw error(HttpStatus.CONFLICT, "Nu există încă punctaje confirmate pentru aceste diplome.");
+        int count = 0;
+        boolean changed = false;
+        for (var award : AthleteAward.values()) {
+            var pages = winners.getOrDefault(award, List.of()).stream()
+                .map(row -> new Standings.DiplomaPage(row.name(), String.join(" · ", row.clubs()), 1)).toList();
+            if (pages.isEmpty()) {
+                supersede(award.categoryId);
+            } else {
+                changed |= queue(award.categoryId, award.title, new Standings.Result("VICTORY CUP", null, pages));
+                count += pages.size();
+            }
+        }
+        return new RankingBatch(count, changed);
     }
 
     void synchronize(String category, Standings.Result result) {
@@ -132,8 +157,8 @@ class Diplomas {
     List<Completion> completions() {
         return jdbc.sql("""
             select category_id, cast(unix_timestamp(created_at) * 1000 as signed) as completed_at
-            from victorycup_diplomas where active and category_id <> :clubRankings
-            """).param("clubRankings", CLUB_RANKINGS).query(Completion.class).list();
+            from victorycup_diplomas where active and category_id not in (:rankingCategories)
+            """).param("rankingCategories", RANKING_CATEGORIES).query(Completion.class).list();
     }
 
     List<Entry> list(boolean history) {
@@ -185,7 +210,7 @@ class Diplomas {
     List<byte[]> previewDraft(UUID id, Edit edit) throws IOException {
         var saved = saved(id, false);
         checkEdit(saved, edit);
-        var draft = validate(edit.document(), CLUB_RANKINGS.equals(saved.categoryId()));
+        var draft = validate(edit.document(), saved.categoryId());
         return DiplomaPdf.renderPages(generateDraft(saved.categoryId(), draft), 110);
     }
 
@@ -200,9 +225,8 @@ class Diplomas {
         if (saved.status().equals("printing") || saved.status().equals("review")) {
             throw error(HttpStatus.CONFLICT, "Confirmă mai întâi imprimarea exemplarului existent, apoi redeschide editorul.");
         }
-        boolean clubRankings = CLUB_RANKINGS.equals(category);
-        var draft = validate(edit.document(), clubRankings);
-        String label = clubRankings || draft.categoryName().equals(DiplomaPdf.categoryTitle(saved.categoryName()))
+        var draft = validate(edit.document(), category);
+        String label = RANKING_CATEGORIES.contains(category) || draft.categoryName().equals(DiplomaPdf.categoryTitle(saved.categoryName()))
             ? saved.categoryName() : draft.categoryName();
         byte[] content = generateDraft(category, draft);
         jdbc.sql("""
@@ -260,19 +284,22 @@ class Diplomas {
     }
 
     static Draft validate(Draft draft) {
-        return validate(draft, false);
+        return validate(draft, "");
     }
 
-    private static Draft validate(Draft draft, boolean clubRankings) {
+    private static Draft validate(Draft draft, String categoryId) {
+        boolean clubRankings = CLUB_RANKINGS.equals(categoryId);
+        boolean athleteAward = AthleteAward.forDiploma(categoryId) != null;
         if (draft == null || draft.date() == null || draft.date().getYear() < 1900 || draft.date().getYear() > 2100
-            || draft.pages() == null || draft.pages().isEmpty() || (!clubRankings && draft.pages().size() > 40)) {
-            throw error(HttpStatus.BAD_REQUEST, clubRankings ? "Completează data și cel puțin o diplomă."
+            || draft.pages() == null || draft.pages().isEmpty() || (!clubRankings && !athleteAward && draft.pages().size() > 40)) {
+            throw error(HttpStatus.BAD_REQUEST, clubRankings || athleteAward ? "Completează data și cel puțin o diplomă."
                 : "Completează data și cel puțin o diplomă (maximum 40).");
         }
         String category = text(DiplomaPdf.categoryTitle(text(draft.categoryName(), "categoria")), "categoria");
-        int lastPlace = clubRankings ? draft.pages().size() : 3;
+        int lastPlace = athleteAward ? 1 : clubRankings ? draft.pages().size() : 3;
         var pages = draft.pages().stream().map(page -> {
             if (page == null || page.place() < 1 || page.place() > lastPlace) {
+                if (athleteAward) throw error(HttpStatus.BAD_REQUEST, "Distincția se acordă pentru primul loc.");
                 throw error(HttpStatus.BAD_REQUEST, clubRankings ? "Locul trebuie să fie între 1 și " + lastPlace + "."
                     : "Locul trebuie să fie 1, 2 sau 3.");
             }

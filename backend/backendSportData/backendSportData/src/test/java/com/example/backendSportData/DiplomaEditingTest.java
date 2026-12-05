@@ -151,7 +151,7 @@ class DiplomaEditingTest {
             new MedalRankings.Row(1, "Club Sibiu", List.of(), 1, 0, 0, 3),
             new MedalRankings.Row(3, "Club Iași", List.of(), 0, 0, 1, 1),
             new MedalRankings.Row(4, "Club Bacău", List.of(), 0, 0, 0, 0)
-        ), List.of(new MedalRankings.Row(1, "ANA ȚARĂ", List.of("Club Brașov"), 1, 0, 0, 3))));
+        ), List.of(new MedalRankings.Row(1, "ANA ȚARĂ", List.of("Club Brașov"), 1, 0, 0, 3)), Map.of()));
         var access = new Access("operator", "printer", "import", "1234");
         var api = new CompetitionApi(access, null, categories, db.service(), null);
         var request = new MockHttpServletRequest();
@@ -225,6 +225,39 @@ class DiplomaEditingTest {
         assertEquals("no-store", desk.preview(ID, request).getHeaders().getCacheControl());
         verify(service).preview(ID);
         verifyNoMoreInteractions(service);
+    }
+
+    @Test
+    void queuesAndPrintsAnAwardPageForEveryWinningAthlete() throws Exception {
+        var db = new Fixture();
+        var winners = Map.of(
+            AthleteAward.MALE, List.of(new MedalRankings.Row(1, "ION", List.of("A"), 2, 0, 0, 6)),
+            AthleteAward.FEMALE, List.of(new MedalRankings.Row(1, "ANA", List.of("B"), 1, 1, 0, 5),
+                new MedalRankings.Row(1, "MARA", List.of("C"), 1, 1, 0, 5)));
+        var report = new MedalRankings.Report(List.of(), List.of(), winners);
+        var categories = mock(Categories.class);
+        when(categories.medalRankings()).thenReturn(report);
+        var api = new CompetitionApi(new Access("operator", "printer", "import", "1234"), null, categories, db.service(), null);
+        var request = new MockHttpServletRequest();
+        assertThrows(ResponseStatusException.class, () -> api.queueBestAthletes(request));
+        verifyNoInteractions(categories);
+        request.getSession().setAttribute("victorycup.operator", true);
+        assertEquals(new Diplomas.RankingBatch(3, true), api.queueBestAthletes(request).getBody());
+        var inserts = db.writes.stream().filter(write -> write.sql().contains("insert into victorycup_diplomas")).toList();
+        assertEquals(2, inserts.size());
+        for (var insert : inserts) {
+            var award = AthleteAward.forDiploma((String) insert.params().get("category"));
+            try (var pdf = Loader.loadPDF((byte[]) insert.params().get("pdf"))) {
+                var athletes = winners.get(award);
+                assertEquals(athletes.size(), pdf.getNumberOfPages());
+                for (int i = 0; i < athletes.size(); i++) {
+                    var text = new PDFTextStripper();
+                    text.setStartPage(i + 1);
+                    text.setEndPage(i + 1);
+                    assertEquals(List.of(award.title, "VICTORY CUP", athletes.get(i).name()), text.getText(pdf).lines().toList());
+                }
+            }
+        }
     }
 
     private record Write(String sql, Map<String, Object> params) {}

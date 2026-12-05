@@ -64,7 +64,7 @@ class Categories {
     }
 
     Snapshot read(String id, boolean lock) {
-        if (Diplomas.CLUB_RANKINGS.equalsIgnoreCase(id)) {
+        if (Diplomas.RANKING_CATEGORIES.stream().anyMatch(id::equalsIgnoreCase)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Categoria nu există.");
         }
         return jdbc.sql("select revision, document, parent_category_id from victorycup_category_state where category_id = :id" + (lock ? " for share" : ""))
@@ -126,13 +126,13 @@ class Categories {
                 else 'started'
             end as status
             from victorycup_category_state s
-            left join victorycup_diplomas d on d.active_category = s.category_id and d.category_id <> :clubRankings
+            left join victorycup_diplomas d on d.active_category = s.category_id and d.category_id not in (:rankingCategories)
             where d.id is not null or s.document->>'$.resultReview' = 'pending'
                or json_length(s.document->'$.draw.results') > 0
                or json_length(s.document->'$.draw.openKata.quarters') > 0
                or json_length(s.document->'$.draw.openKata.semis') > 0
                or json_contains(json_extract(s.document, '$.course.runs.*.finished'), 'true')
-            """).param("clubRankings", Diplomas.CLUB_RANKINGS).query(TimetableProgress.class).list();
+            """).param("rankingCategories", Diplomas.RANKING_CATEGORIES).query(TimetableProgress.class).list();
     }
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
@@ -141,11 +141,11 @@ class Categories {
             select s.category_id, s.parent_category_id, s.document
             from victorycup_diplomas d
             join victorycup_category_state s on s.category_id = d.active_category
-            where s.category_id <> :clubRankings
+            where s.category_id not in (:rankingCategories)
             order by s.category_id
-            """).param("clubRankings", Diplomas.CLUB_RANKINGS).query((rs, row) ->
+            """).param("rankingCategories", Diplomas.RANKING_CATEGORIES).query((rs, row) ->
             new ExportDraw(rs.getString(1), rs.getString(2), json.readTree(rs.getString(3)))).list();
-        return MedalRankings.from(registrations.catalog().document(), completed);
+        return MedalRankings.from(registrations.catalog(true).document(), completed);
     }
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)

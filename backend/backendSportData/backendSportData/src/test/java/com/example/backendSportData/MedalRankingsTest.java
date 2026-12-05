@@ -42,6 +42,28 @@ class MedalRankingsTest {
             new MedalRankings.Row(3, "MARA", List.of("Club Brașov"), 0, 1, 1, 3),
             new MedalRankings.Row(4, "ANA ȚARĂ", List.of("Club Brașov"), 0, 1, 0, 2)
         ), report.athletes());
+        assertEquals(List.of("ANA ȚARĂ"), report.bestAthletes().get(AthleteAward.FEMALE).stream().map(MedalRankings.Row::name).toList());
+    }
+
+    @Test
+    void selectsByPointsThenMedalsAndKeepsEveryExactTieWithinEachDivision() {
+        var catalog = json.readTree("""
+            {"athletes":[{"id":"Ana","gender":"Feminin"}],"registrations":[]}
+            """);
+        var results = List.of(
+            race("MT1", "Ion", "Dan", "Paul"), race("MT2", "Dan", "Ion", "Paul"), race("MT3", "Paul", "Mihai"),
+            race("FT1", "Ana", "Ioana"), race("FT2", "Mara", "Ioana"), race("FT3", "Oana", "Ioana"),
+            race("MT4", "Ana", "Andrei"));
+        var report = MedalRankings.from(catalog, results);
+        assertEquals(List.of("DAN", "ION"), report.bestAthletes().get(AthleteAward.MALE).stream().map(MedalRankings.Row::name).toList());
+        assertEquals(List.of("ANA"), report.bestAthletes().get(AthleteAward.FEMALE).stream().map(MedalRankings.Row::name).toList());
+        assertTrue(MedalRankings.from(catalog, List.of()).bestAthletes().isEmpty());
+    }
+
+    private Categories.ExportDraw race(String category, String... names) {
+        var roster = json.createArrayNode();
+        for (String name : names) roster.addObject().put("id", name).put("name", name).put("club", "Club");
+        return course(category, json.writeValueAsString(roster), true);
     }
 
     @Test

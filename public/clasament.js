@@ -13,7 +13,8 @@ const search = document.querySelector('#rankings-search');
 const tabs = document.querySelectorAll('.rankings-views button');
 const queueDiplomas = document.querySelector('#queue-club-diplomas');
 const diplomaFeedback = document.querySelector('#club-diploma-feedback');
-const diplomaStatus = document.querySelector('#club-diploma-status');
+const queueAthleteDiplomas = document.querySelector('#queue-athlete-diplomas');
+const athleteFeedback = document.querySelector('#athlete-diploma-feedback');
 const numbers = new Intl.NumberFormat('ro-RO');
 let view = 'clubs';
 let report;
@@ -37,6 +38,7 @@ function render() {
   caption.textContent = athletes ? 'Clasamentul sportivilor' : 'Clasament pe cluburi';
   heading.textContent = athletes ? 'Sportiv' : 'Club';
   queueDiplomas.hidden = diplomaFeedback.hidden = athletes || !report?.clubs.length;
+  queueAthleteDiplomas.hidden = athleteFeedback.hidden = !athletes || !Object.keys(report?.bestAthletes ?? {}).length;
   if (!report) return;
   const terms = searchKey(search.value).split(/\s+/).filter(Boolean);
   const rows = report[view].filter(item => {
@@ -80,20 +82,25 @@ for (const tab of tabs) {
 }
 search.addEventListener('input', render);
 retry.addEventListener('click', load);
-queueDiplomas.addEventListener('click', async () => {
-  queueDiplomas.disabled = true;
-  diplomaStatus.textContent = 'Se pregătesc diplomele cluburilor…';
-  try {
-    const response = await operatorRequest('operator/rankings/club-diplomas', { method: 'POST' });
-    const { count, changed } = await response.json();
-    const label = count === 1 ? '1 diplomă' : `${numbers.format(count)} diplome`;
-    diplomaStatus.textContent = changed ? `${label} în lista de printare.` : 'Diplomele acestui clasament sunt deja în lista de printare.';
-  } catch (error) {
-    diplomaStatus.textContent = error.message;
-  } finally {
-    queueDiplomas.disabled = false;
-  }
-});
+function connectPrintButton(button, feedback, endpoint) {
+  const message = feedback.querySelector('[role=status]');
+  button.addEventListener('click', async () => {
+    button.disabled = true;
+    message.textContent = 'Se pregătesc diplomele…';
+    try {
+      const response = await operatorRequest('operator/rankings/' + endpoint, { method: 'POST' });
+      const { count, changed } = await response.json();
+      const label = count === 1 ? '1 diplomă' : `${numbers.format(count)} diplome`;
+      message.textContent = changed ? `${label} în lista de printare.` : 'Diplomele acestui clasament sunt deja în lista de printare.';
+    } catch (error) {
+      message.textContent = error.message;
+    } finally {
+      button.disabled = false;
+    }
+  });
+}
+connectPrintButton(queueDiplomas, diplomaFeedback, 'club-diplomas');
+connectPrintButton(queueAthleteDiplomas, athleteFeedback, 'best-athlete-diplomas');
 document.addEventListener('visibilitychange', load);
 setInterval(load, 12000);
 load();

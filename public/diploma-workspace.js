@@ -63,7 +63,7 @@ export function createDiplomaWorkspace({ request, onSave = () => {}, onEdit = ()
           <h3 id="diploma-editor-page-title">Datele sportivului</h3>
           <label><span id="diploma-edit-name-label">Nume sportiv</span><input id="diploma-edit-name" maxlength="240" required autocomplete="off"></label>
           <label id="diploma-edit-club-field">Club<input id="diploma-edit-club" maxlength="240" required autocomplete="off"></label>
-          <label>Locul obținut<select id="diploma-edit-place"></select></label>
+          <label id="diploma-edit-place-field">Locul obținut<select id="diploma-edit-place"></select></label>
         </fieldset>
         <p class="diploma-editor-help">Folosește selectorul de sus pentru a corecta fiecare diplomă. Categoria și data se aplică tuturor paginilor.</p>
         <p class="diploma-editor-help" id="diploma-athlete-help">Pe diploma pretipărită se imprimă doar locul, categoria și numele sportivului, pe A4 orizontal, pe o singură față. Clubul și data rămân în evidență. Poți salva și fără corecții pentru a aplica formatul nou unui PDF vechi.</p>
@@ -103,6 +103,7 @@ export function createDiplomaWorkspace({ request, onSave = () => {}, onEdit = ()
   const dirty = () => Boolean(editData && fingerprint() !== baseline);
   const call = (action, options = {}) => request(file, action, { ...options, signal: controller.signal });
   const isClubRanking = () => file.categoryId === 'clasament-cluburi';
+  const isAthleteAward = () => ['cel-mai-bun-sportiv', 'cea-mai-buna-sportiva'].includes(file.categoryId);
 
   function notice(text, error = false) {
     status.textContent = text;
@@ -215,7 +216,8 @@ export function createDiplomaWorkspace({ request, onSave = () => {}, onEdit = ()
     $('diploma-edit-name-label').textContent = clubRanking ? 'Nume club' : 'Nume sportiv';
     $('diploma-edit-club-field').hidden = clubRanking;
     $('diploma-edit-club').disabled = clubRanking;
-    $('diploma-athlete-help').hidden = clubRanking;
+    $('diploma-edit-place-field').hidden = isAthleteAward();
+    $('diploma-athlete-help').hidden = clubRanking || isAthleteAward();
     $('diploma-club-help').hidden = !clubRanking;
     downloadUrl = url;
     editData = undefined;
@@ -277,7 +279,7 @@ export function createDiplomaWorkspace({ request, onSave = () => {}, onEdit = ()
       if (save) {
         editData = result;
         baseline = previewed = fingerprint();
-        file = { ...file, categoryName: isClubRanking() ? file.categoryName : result.document.categoryName,
+        file = { ...file, categoryName: isClubRanking() || isAthleteAward() ? file.categoryName : result.document.categoryName,
           revision: result.revision, status: 'pending', printed: false };
         $('diploma-workspace-category').textContent = `${file.categoryId} · ${file.categoryName}`;
         editMode(false);

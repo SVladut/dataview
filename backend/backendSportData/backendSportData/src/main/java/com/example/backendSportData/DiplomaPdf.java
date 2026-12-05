@@ -61,11 +61,12 @@ class DiplomaPdf {
             preferences.setDuplex(PDViewerPreferences.DUPLEX.Simplex);
             document.getDocumentCatalog().setViewerPreferences(preferences);
             String category = categoryTitle(result.categoryName());
+            var award = AthleteAward.forDiploma(categoryId);
             for (var diploma : result.pages()) {
                 var page = new PDPage(new PDRectangle(WIDTH, HEIGHT));
                 document.addPage(page);
                 try (var stream = new PDPageContentStream(document, page)) {
-                    printPage(stream, font, diploma, category);
+                    printPage(stream, font, diploma, category, award == null ? "Locul " + diploma.place() : award.title);
                 }
             }
             document.save(output);
@@ -76,12 +77,12 @@ class DiplomaPdf {
     }
 
     private static void printPage(PDPageContentStream stream, PDFont font, Standings.DiplomaPage diploma,
-                                  String category) throws IOException {
+                                  String category, String distinction) throws IOException {
         // All three rows follow the rank's calibrated top edge.
         float rankBaseline = RANK_INK_TOP + RANK_SIZE * .708f;
         float categoryBaseline = rankBaseline + 27;
         stream.setNonStrokingColor(0f, 0f, 0f);
-        text(stream, font, "Locul " + diploma.place(), rankBaseline, RANK_SIZE);
+        text(stream, font, distinction, rankBaseline, RANK_SIZE);
         text(stream, font, category, categoryBaseline, 30);
         text(stream, font, diploma.name(), categoryBaseline + 34, 32);
     }

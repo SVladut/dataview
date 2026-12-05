@@ -57,8 +57,12 @@ class Registrations implements ApplicationRunner {
     }
 
     Catalog catalog() {
+        return catalog(false);
+    }
+
+    Catalog catalog(boolean forRankings) {
         if (source.isPresent()) {
-            var live = source.get().read();
+            var live = forRankings ? source.get().readForRankings() : source.get().read();
             return effectiveCatalog(live.version(), live.document(), null);
         }
         var imported = importedCatalog(false);
