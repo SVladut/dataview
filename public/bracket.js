@@ -4,8 +4,10 @@ import { bracketEntrants, bracketRounds, groupSuffix, roundLabel, splitEntrants 
 import { getCategoryFullName } from './category-names.js?v=10';
 import { newDraw, saveDraw, readDraw, scoreKey, bracketMatchScores, prepareMatch, channelName, notifyMatch } from './score-session.js?v=22';
 import { SIDES } from './score-model.js?v=15';
-import { cancelCategorySplit, categoryStorage, changeCategory, readCatalog, readCatalogWithVersion, redrawCategory, splitCategory, syncCategory } from './competition-api.js?v=7';
+import { cancelCategorySplit, categoryStorage, changeCategory, readCatalog, readCatalogWithVersion, redrawCategory, splitCategory, syncCategory } from './competition-api.js?v=10';
 import { matchSelection, openDisplayWindow, tatami, tatamiUrl } from './display.js?v=1';
+import { operatorCategoryUrl, operatorMode, operatorQueueUrl, workflowUrl } from './operator-context.js?v=1';
+import { setupOperatorReview } from './operator-review.js?v=1';
 
 const board = document.querySelector('#bracket-board');
 const status = document.querySelector('#bracket-status');
@@ -25,6 +27,9 @@ const startMatch = document.querySelector('#start-match');
 const params = new URLSearchParams(location.search);
 const id = params.get('category');
 const publicView = params.get('view') === 'public';
+const workflow = operatorMode();
+const reviewPage = workflow && params.get('review') === '1';
+const reviewLink = document.querySelector('#review-bracket');
 startMatch.hidden = reset.hidden = publicView;
 const channel = typeof BroadcastChannel === 'function' ? new BroadcastChannel(channelName) : null;
 let entrants = [];
@@ -46,6 +51,9 @@ function node(tag, className, text) {
 
 function render(focusId) {
   const rounds = bracketRounds(state);
+  if (workflow && !reviewPage && !selectedMatch) {
+    selectedMatch = rounds.flat().find(match => match.ready && !match.automatic && !match.winner)?.id;
+  }
   const style = getComputedStyle(board);
   const width = Math.max(1, board.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight));
   const totalHeight = Math.max(1, board.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom));
@@ -135,6 +143,8 @@ function render(focusId) {
   });
   board.replaceChildren(canvas);
   const champion = rounds.at(-1)[0].winner;
+  reviewLink.hidden = publicView || reviewPage || categoryStorage(category.id).resultReview !== 'pending';
+  if (!reviewLink.hidden) reviewLink.href = operatorCategoryUrl(category.id, tatami, true);
   const selected = rounds.flat().find(match => match.id === selectedMatch && match.ready && !match.automatic);
   if (!selected) selectedMatch = null;
   startMatch.disabled = redrawing || !selected;
@@ -162,13 +172,13 @@ async function load() {
     }
     if (/^[MF]T\d+[A-Z]*$/.test(id)) {
       if (publicView) showMessage('La Traseu, clasamentul se stabilește după timpi.');
-      else location.replace(tatamiUrl(`./traseu.html?category=${encodeURIComponent(id)}`));
+      else location.replace(workflowUrl(`./traseu.html?category=${encodeURIComponent(id)}`));
       return;
     }
     await syncCategory(id);
     renderedStorage = categoryStorage(id);
     if (renderedStorage.mergedInto || renderedStorage.withdrawn) {
-      location.replace(tatamiUrl(categoryLink(renderedStorage.mergedInto ?? renderedStorage.parentCategoryId)));
+      location.replace(workflowUrl(categoryLink(renderedStorage.mergedInto ?? renderedStorage.parentCategoryId)));
       return;
     }
     draw = readDraw(id, renderedStorage);
@@ -185,9 +195,10 @@ async function load() {
     document.querySelector('#bracket-category').textContent = `${category.name} · ${category.fullName}`;
     const back = document.querySelector('#back-category');
     const parent = renderedStorage.parentCategoryId;
-    back.href = tatamiUrl(publicView ? './brackets.html?view=public' : parent ? categoryLink(parent)
-      : `./?q=${encodeURIComponent(category.name)}&scope=category#categories`);
-    back.textContent = publicView ? 'Înapoi la trageri' : parent ? `Înapoi la ${parent}` : 'Înapoi la înscrieri';
+    back.href = workflow ? operatorQueueUrl(tatami) : tatamiUrl(publicView ? './brackets.html?view=public'
+      : parent ? categoryLink(parent) : `./?q=${encodeURIComponent(category.name)}&scope=category#categories`);
+    back.textContent = workflow ? 'Înapoi la program' : publicView ? 'Înapoi la trageri'
+      : parent ? `Înapoi la ${parent}` : 'Înapoi la înscrieri';
     if (renderedStorage.groups.length) {
       renderGroups(renderedStorage.groups);
       return;
@@ -207,6 +218,7 @@ async function load() {
       split.hidden = entrants.length < 2;
       showMessage('Tragerea la sorți este în așteptare.');
       status.textContent = 'Tragerea apare în Brackets imediat după salvare.';
+      if (workflow && !reviewPage) await publishDraw();
       return;
     }
     updateDrawDetails();
@@ -230,6 +242,7 @@ function categoryLink(code) {
 
 function renderGroups(groups) {
   draw = state = null;
+  reviewLink.hidden = true;
   selectedMatch = null;
   for (const control of [publish, split, redraw, reset, startMatch, document.querySelector('#show-teams')]) control.hidden = true;
   undoSplit.hidden = publicView;
@@ -243,7 +256,7 @@ function renderGroups(groups) {
   for (const group of groups) {
     const item = node('li');
     const link = node('a');
-    link.href = tatamiUrl(categoryLink(group.categoryId));
+    link.href = workflowUrl(categoryLink(group.categoryId));
     const count = group.participantCount;
     link.append(node('strong', '', group.categoryId),
       node('span', '', `${count} ${team ? (count === 1 ? 'echipă' : 'echipe') : (count === 1 ? 'sportiv' : 'sportivi')}`));
@@ -307,18 +320,20 @@ async function newCategoryDraw() {
   return newDraw(latest.category, latest.participants);
 }
 
-publish.addEventListener('click', async () => {
-  if (publicView || draw) return;
+async function publishDraw() {
+  if (publicView || draw || publish.disabled) return;
   publish.disabled = true;
   try {
     const proposed = await newCategoryDraw();
-    draw = await changeCategory(id, storage => readDraw(id, storage) ?? saveDraw(proposed, storage), { initialize: true });
+    draw = await changeCategory(id, storage => readDraw(id, storage) ?? saveDraw(proposed, storage),
+      { initialize: true, requireReview: workflow });
     updateDrawDetails();
     notifyMatch(channel);
     render();
   } catch (error) { status.textContent = error.message; }
   finally { publish.disabled = false; }
-});
+}
+publish.addEventListener('click', publishDraw);
 
 split.addEventListener('click', async () => {
   if (split.hidden || redrawing) return;
@@ -433,8 +448,8 @@ startMatch.addEventListener('click', async () => {
   try {
     const expected = draw;
     const score = await changeCategory(category.id, storage => prepareMatch(expected, chosen, storage),
-      { presentation: { tatami, selection: matchSelection } });
-    const url = tatamiUrl('./score.html');
+      { presentation: { tatami, selection: matchSelection }, requireReview: workflow });
+    const url = workflowUrl('./score.html');
     for (const [key, value] of Object.entries(matchSelection(score))) url.searchParams.set(key, value);
     if (!popup) url.searchParams.set('popup', 'blocked');
     notifyMatch(channel);
@@ -453,7 +468,7 @@ async function refreshDraw() {
     const storage = categoryStorage(category.id);
     if (storage === renderedStorage) return;
     if (storage.mergedInto || storage.withdrawn) {
-      location.replace(tatamiUrl(categoryLink(storage.mergedInto ?? storage.parentCategoryId)));
+      location.replace(workflowUrl(categoryLink(storage.mergedInto ?? storage.parentCategoryId)));
       return;
     }
     if (storage.groups.length) {
@@ -499,4 +514,5 @@ new ResizeObserver(() => {
     if (state) render(board.contains(document.activeElement) ? document.activeElement.id : undefined);
   });
 }).observe(board);
+setupOperatorReview(id);
 load();

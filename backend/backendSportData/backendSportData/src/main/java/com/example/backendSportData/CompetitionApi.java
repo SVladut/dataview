@@ -34,7 +34,8 @@ class CompetitionApi {
     record Login(String key) {}
     record Review(boolean printed) {}
     record DisplayUpdate(String tatami, Displays.Snapshot snapshot) {}
-    record CategoryUpdate(long revision, JsonNode document, DisplayUpdate display) {}
+    record CategoryUpdate(long revision, JsonNode document, DisplayUpdate display, Boolean requireReview) {}
+    record ResultConfirmation(long revision, String tatami) {}
     record DrawReplacement(long revision, JsonNode draw) {}
     record CategorySplit(long revision, String catalogTag, List<JsonNode> draws, List<JsonNode> courses) {}
     record CancelSplit(long revision) {}
@@ -171,9 +172,28 @@ class CompetitionApi {
             || !id.equals(display.snapshot().selection().category()))) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Ecranul public trebuie să urmărească meciul din această categorie.");
         }
-        var snapshot = categories.write(id, new Categories.Snapshot(body.revision(), body.document()));
+        var update = new Categories.Snapshot(body.revision(), body.document());
+        var snapshot = Boolean.TRUE.equals(body.requireReview()) ? categories.writeForReview(id, update) : categories.write(id, update);
         if (display != null) displays.publish(display.tatami(), display.snapshot());
         return noCache(snapshot);
+    }
+
+    @GetMapping("/operator/categories/{id}/results")
+    ResponseEntity<Categories.Review> reviewResults(@PathVariable String id, HttpServletRequest request) {
+        access.operator(request);
+        return noCache(categories.review(id));
+    }
+
+    @PostMapping(value = "/operator/categories/{id}/results", consumes = MediaType.APPLICATION_JSON_VALUE)
+    @Transactional
+    ResponseEntity<Void> confirmResults(@PathVariable String id, @RequestBody ResultConfirmation body, HttpServletRequest request) {
+        access.operator(request);
+        if (body.tatami() == null || !body.tatami().matches("[123]")) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Alege unul dintre cele trei tatamiuri.");
+        }
+        var confirmed = categories.confirmResults(id, body.revision());
+        if (confirmed != null) displays.presentResults(body.tatami(), id, confirmed);
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/displays/{tatami}")

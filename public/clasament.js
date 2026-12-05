@@ -1,4 +1,4 @@
-import './bottom-menu.js?v=6';
+import './bottom-menu.js?v=7';
 import { readCatalog } from './competition-api.js?v=8';
 import { searchKey } from './model.js?v=21';
 import { node } from './public-bracket-view.js?v=2';

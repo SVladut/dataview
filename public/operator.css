@@ -1,0 +1,101 @@
+.operator-main { max-width: 930px; padding-block: 42px; }
+.operator-main h2, #operator-review h2 { margin: 0 0 12px; color: var(--ink); font-size: 1.15rem; }
+.operator-main > section { margin-block-start: 28px; }
+.operator-mats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.operator-mats a {
+  display: grid;
+  place-items: center;
+  min-height: 76px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+.operator-mats a:hover, .operator-mats a[aria-current] { border-color: var(--male); color: var(--male); background: var(--male-badge); }
+.operator-queue-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.operator-queue-heading h2 { margin: 0; }
+.operator-categories { display: grid; gap: 6px; margin: 14px 0 0; padding: 0; list-style: none; }
+.operator-categories li {
+  display: grid;
+  grid-template-columns: minmax(4rem, auto) minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface);
+}
+.operator-categories li[aria-current] { border-color: var(--male); }
+.operator-categories time, .operator-categories span { color: var(--muted); font-size: .85rem; }
+.operator-categories time { font-variant-numeric: tabular-nums; }
+.operator-categories li[data-status="review-required"] span { color: #bc7829; font-weight: 700; }
+.operator-button:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid #4986d8;
+  border-radius: 7px;
+  color: #fff;
+  background: #245caa;
+  font-weight: 700;
+  text-decoration: none;
+}
+.operator-button:not([hidden]):hover { background: #2b69bc; }
+.operator-button:disabled { opacity: .65; }
+.score-next .operator-button { margin-inline-start: auto; }
+.operator-review-grid { display: contents; }
+.operator-review-grid.is-reviewing {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(230px, 320px);
+  gap: 12px;
+  min-height: 0;
+  align-items: start;
+}
+.operator-review-grid.is-reviewing #bracket-board { align-self: stretch; }
+.operator-review-page main { padding-bottom: 76px; }
+#operator-review {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+#operator-review table { width: 100%; border-collapse: collapse; }
+#operator-review :is(th, td) { padding: 8px 7px; border-bottom: 1px solid var(--line); text-align: left; }
+#operator-review th { color: var(--muted); font-size: .8rem; }
+#operator-review td { overflow-wrap: anywhere; }
+#operator-review tbody tr:last-child td { border-bottom: 0; }
+#operator-review small { display: block; color: var(--muted); margin-top: 3px; }
+.operator-medal { width: 2rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.operator-review-actions {
+  position: fixed;
+  z-index: 4;
+  inset: auto 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 8px max(16px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) 16px;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+.operator-review-actions p { margin: 0; font-size: .88rem; color: var(--muted); }
+.operator-review-actions p:empty, #operator-status:empty { display: none; }
+@media (max-width: 760px) {
+  .operator-review-grid.is-reviewing { grid-template-columns: minmax(0, 1fr); overflow-y: auto; }
+  .operator-review-grid.is-reviewing #operator-review { grid-row: 1; }
+  .operator-review-grid.is-reviewing #bracket-board { min-height: 245px; }
+  .operator-review-page main { padding-bottom: 96px; }
+}
+@media (max-width: 470px) {
+  .operator-main { padding-block-start: 28px; }
+  .operator-mats a { min-height: 56px; }
+  .operator-categories li { grid-template-columns: minmax(3rem, auto) minmax(0, 1fr); }
+  .operator-categories li span { grid-column: 2; }
+}

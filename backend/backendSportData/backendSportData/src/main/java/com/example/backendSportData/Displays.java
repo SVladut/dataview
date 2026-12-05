@@ -6,9 +6,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.sql.Types;
+import java.util.Comparator;
 
 @Service
 class Displays {
@@ -62,6 +64,25 @@ class Displays {
             """).param("parent", parent).update();
     }
 
+    void presentResults(String tatami, String category, JsonNode document) {
+        var current = read(tatami);
+        Selection podium;
+        if (Standings.isCourseCategory(category)) {
+            var course = document.path("course");
+            var runs = course.path("runs");
+            String athlete = course.path("athletes").valueStream().map(person -> person.path("id").asText())
+                .max(Comparator.comparingLong(id -> runs.path(id).path("finishedAt").asLong()))
+                .orElseThrow();
+            podium = new Selection(category, null, null, null, athlete, true);
+        } else {
+            var draw = document.path("draw");
+            String match = (Integer.numberOfTrailingZeros(draw.path("state").path("slots").size()) - 1) + "-0";
+            podium = new Selection(category, draw.path("drawId").asText(), match,
+                draw.path("epochs").path(match).asInt(0), null, true);
+        }
+        publish(tatami, new Snapshot(current.revision(), podium));
+    }
+
     @Transactional
     Snapshot publish(String tatami, Snapshot input) {
         validateTatami(tatami);
@@ -84,7 +105,8 @@ class Displays {
                 && selection.epoch() == document.path("draw").path("epochs").path(match).asInt(0)
                 && score.isObject() && score.path("epoch").asInt(-1) == selection.epoch();
         }
-        if (!valid || (selection.podium() && Standings.from(selection.category(), document) == null)) {
+        if (!valid || (selection.podium()
+            && (ResultReview.deferred(document) || Standings.from(selection.category(), document) == null))) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Meciul, sportivul sau podiumul nu mai este disponibil.");
         }
         String value = json.writeValueAsString(selection);

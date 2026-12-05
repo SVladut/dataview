@@ -3,11 +3,15 @@ import { courseRanking, courseRun, courseTime, formatCourseTime } from './course
 import { newCourse, readCourse, restoreCourse } from './course-session.js?v=3';
 import { bracketEntrants, groupSuffix, splitEntrants } from './bracket-model.js?v=21';
 import { channelName, notifyMatch } from './score-session.js?v=22';
-import { cancelCategorySplit, categoryStorage, changeCategory, readCatalogWithVersion, selectDisplay,
-  splitCourseCategory, syncCategory } from './competition-api.js?v=9';
+import { cancelCategorySplit, categoryStorage, changeCategory, readCatalogWithVersion,
+  splitCourseCategory, syncCategory } from './competition-api.js?v=10';
 import { courseSelection, openDisplayWindow, tatami, tatamiUrl } from './display.js?v=1';
+import { operatorCategoryUrl, operatorMode, operatorQueueUrl, workflowUrl } from './operator-context.js?v=1';
+import { setupOperatorReview } from './operator-review.js?v=1';
 
 const categoryId = new URLSearchParams(location.search).get('category');
+const workflow = operatorMode();
+const reviewPage = workflow && new URLSearchParams(location.search).get('review') === '1';
 const status = document.querySelector('#list-status');
 const wrapper = document.querySelector('#course-table-wrap');
 const continueButton = document.querySelector('#course-continue');
@@ -22,7 +26,7 @@ const splitStatus = document.querySelector('#course-split-status');
 const submit = form.querySelector('[type=submit]');
 const close = document.querySelector('#course-split-close');
 const channel = typeof BroadcastChannel === 'function' ? new BroadcastChannel(channelName) : null;
-const courseUrl = id => tatamiUrl(`./traseu.html?category=${encodeURIComponent(id)}`);
+const courseUrl = id => workflowUrl(`./traseu.html?category=${encodeURIComponent(id)}`);
 let course;
 let category;
 let draft;
@@ -40,12 +44,15 @@ async function openRun(id) {
   if (opening || !course) return;
   opening = true;
   const popup = openDisplayWindow();
-  const url = tatamiUrl('./score.html');
+  const url = workflowUrl('./score.html');
   url.searchParams.set('category', categoryId);
   url.searchParams.set('athlete', id);
   if (!popup) url.searchParams.set('popup', 'blocked');
   try {
-    await selectDisplay(tatami, courseSelection(categoryId, id));
+    await changeCategory(categoryId, () => id, {
+      presentation: { tatami, selection: athlete => courseSelection(categoryId, athlete) },
+      requireReview: workflow,
+    });
     location.assign(url);
   } catch (error) { status.textContent = error.message; }
   finally { opening = false; }
@@ -67,7 +74,9 @@ function render() {
   status.textContent = athletes.length ? `${results.length} din ${athletes.length} rezultate salvate${finished ? ' · Clasament final' : ''}`
     : 'Nu există sportivi înscriși în această categorie.';
   wrapper.hidden = continueButton.hidden = !athletes.length;
-  continueButton.textContent = finished ? 'Deschide arbitrajul' : 'Continuă cronometrarea';
+  const pending = categoryStorage(categoryId).resultReview === 'pending';
+  continueButton.hidden ||= reviewPage;
+  continueButton.textContent = pending ? 'Verifică rezultate' : finished ? 'Deschide arbitrajul' : 'Continuă cronometrarea';
   if (!athletes.length) return;
 
   const table = node('table');
@@ -148,7 +157,11 @@ async function refresh() {
   finally { refreshing = false; }
 }
 
-continueButton.addEventListener('click', () => { if (nextId) openRun(nextId); });
+continueButton.addEventListener('click', () => {
+  if (categoryStorage(categoryId).resultReview === 'pending') {
+    location.assign(operatorCategoryUrl(categoryId, tatami, true));
+  } else if (nextId) openRun(nextId);
+});
 window.addEventListener('pageshow', event => { if (event.persisted) refresh(); });
 
 async function load() {
@@ -168,7 +181,10 @@ async function load() {
   const saved = readCourse(categoryId, storage);
   document.querySelector('#list-category').textContent = saved?.categoryName ?? category.fullName;
   const back = document.querySelector('#course-back');
-  if (parentId) {
+  if (workflow) {
+    back.href = operatorQueueUrl(tatami);
+    back.textContent = 'Înapoi la program';
+  } else if (parentId) {
     back.href = courseUrl(parentId);
     back.textContent = `Înapoi la ${parentId}`;
   } else {
@@ -182,7 +198,7 @@ async function load() {
     await changeCategory(categoryId, latest => {
       const previous = readCourse(categoryId, latest);
       return previous?.athletes.length || latest.groups.length || latest.mergedInto ? previous : restoreCourse(category, latest);
-    }, { initialize: true });
+    }, { initialize: true, requireReview: workflow });
   }
   renderState(categoryStorage(categoryId));
   setInterval(refresh, 1400);
@@ -251,4 +267,5 @@ undo.addEventListener('click', async () => {
   finally { undo.disabled = false; }
 });
 
+setupOperatorReview(categoryId);
 load().catch(error => { status.textContent = error.message; });

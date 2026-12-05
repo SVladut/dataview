@@ -2,10 +2,12 @@ import { athleteDisplayName } from './model.js?v=16';
 import { withoutGroupSuffix } from './category-names.js?v=11';
 import { changeCourseRun, courseElapsed, courseRanking, courseRun, formatCourseTime, nextCourseAthlete, PENALTY_SECONDS } from './course-model.js?v=3';
 import { readCourse, updateCourse } from './course-session.js?v=2';
-import { categoryStorage, changeCategory, selectDisplay, serverNow, syncCategory } from './competition-api.js?v=5';
-import { courseSelection, openDisplayWindow, tatami, tatamiUrl } from './display.js?v=1';
+import { categoryStorage, changeCategory, selectDisplay, serverNow, syncCategory } from './competition-api.js?v=10';
+import { courseSelection, openDisplayWindow, tatami } from './display.js?v=1';
+import { operatorCategoryUrl, workflowUrl } from './operator-context.js?v=1';
+import { podiumReleased } from './operator-model.js?v=1';
 
-export function setupCourseScore(audience, podium) {
+export function setupCourseScore(audience, podium, workflow = false) {
   const byId = id => document.getElementById(id);
   const view = byId('course-view');
   const arena = byId('course-arena');
@@ -16,6 +18,7 @@ export function setupCourseScore(audience, podium) {
   const reset = byId('course-reset');
   const startNext = byId('course-start-next');
   const showPodium = byId('course-show-podium');
+  const reviewResults = byId('review-course-results');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   let course;
   let athlete;
@@ -23,6 +26,8 @@ export function setupCourseScore(audience, podium) {
   let next;
   let frame;
   let autoPodium;
+  let review;
+  let presentation;
   let saving = false;
   let finalizing = false;
   const pendingActions = [];
@@ -80,12 +85,15 @@ export function setupCourseScore(audience, podium) {
     reset.disabled = finalizing || (!running && !stopped);
     startNext.disabled = showPodium.disabled = finalizing;
     startNext.hidden = !run.finished || !next;
-    showPodium.hidden = !complete;
-    if (complete) {
+    reviewResults.hidden = audience || !complete || review !== 'pending';
+    if (!reviewResults.hidden) reviewResults.href = operatorCategoryUrl(course.categoryId, tatami, true);
+    const released = complete && podiumReleased(review, audience, presentation);
+    showPodium.hidden = !released;
+    if (released) {
       const places = ranking.filter(result => result.place <= 3)
         .map(result => ({ ...result, detail: formatCourseTime(result.time) }));
       const key = JSON.stringify(['traseu', course.categoryId, places.map(({ entrant, time }) => [entrant.id, time])]);
-      if (podium.render(places, { categoryName, key }) && audience) autoPodium = key;
+      if (podium.render(places, { categoryName, key }) && audience && !review) autoPodium = key;
     } else {
       autoPodium = null;
       podium.clear();
@@ -94,19 +102,22 @@ export function setupCourseScore(audience, podium) {
     paint();
   }
 
-  function load(categoryId, athleteId) {
+  function load(categoryId, athleteId, presentPodium = false) {
     // Polling must not replace local stopwatch actions awaiting confirmation.
     if (saving) return;
     view.hidden = false;
     try {
-      course = readCourse(categoryId, categoryStorage(categoryId));
+      const storage = categoryStorage(categoryId);
+      review = storage.resultReview;
+      presentation = presentPodium;
+      course = readCourse(categoryId, storage);
       const current = course?.athletes.find(person => person.id === athleteId);
       if (!current) throw new Error('Selectează un sportiv din lista de start.');
       if (athlete?.id !== athleteId || byId('back-course').dataset.category !== categoryId) mistakes.value = '0';
       athlete = current;
       const back = byId('back-course');
       back.dataset.category = categoryId;
-      back.href = tatamiUrl(`./traseu.html?category=${encodeURIComponent(categoryId)}`);
+      back.href = workflowUrl(`./traseu.html?category=${encodeURIComponent(categoryId)}`);
       document.title = `Traseu · ${athleteDisplayName(athlete.name)}`;
       arena.hidden = false;
       byId('course-open-public').disabled = false;
@@ -116,7 +127,7 @@ export function setupCourseScore(audience, podium) {
       athlete = null;
       arena.hidden = true;
       byId('course-open-public').disabled = true;
-      startNext.hidden = showPodium.hidden = byId('course-next-athlete').hidden = true;
+      startNext.hidden = showPodium.hidden = reviewResults.hidden = byId('course-next-athlete').hidden = true;
       text('course-next-message', '');
       podium.clear();
       text('course-message', error.message);
@@ -153,7 +164,7 @@ export function setupCourseScore(audience, podium) {
             throw new Error('Cronometrarea s-a schimbat. Verifică timpul și încearcă din nou.');
           }
           return updateCourse(categoryId, athleteId, action, storage, time);
-        });
+        }, { requireReview: workflow });
       }
     } catch (error) {
       pendingActions.length = 0;

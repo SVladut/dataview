@@ -127,6 +127,7 @@ function storageFrom(category, document, parentCategoryId) {
     mergePending: document.mergePending === true,
     withdrawn: document.withdrawn === true,
     groups: document.groups ?? [],
+    resultReview: document.resultReview,
     getItem(key) { return values.get(key) ?? null; },
     setItem(key, value) {
       this.changed ||= values.get(key) !== value;
@@ -214,7 +215,7 @@ async function publishCategoryChange(category, action, values, expectedStorage) 
   remember(category, await response.json());
 }
 
-export function changeCategory(category, action, { initialize = false, presentation } = {}) {
+export function changeCategory(category, action, { initialize = false, presentation, requireReview = false } = {}) {
   const job = (writes.get(category) ?? Promise.resolve()).catch(() => {}).then(async () => {
     if (!snapshots.has(category) || initialize) await syncCategory(category);
     for (let attempt = 0; ; attempt++) {
@@ -225,10 +226,11 @@ export function changeCategory(category, action, { initialize = false, presentat
       const selection = result && presentation?.selection(result);
       const update = selection ? { tatami: presentation.tatami, snapshot: { revision: display.revision, selection } } : undefined;
       try {
-        if (storage.changed) {
+        if (storage.changed || (requireReview && !previous.document.resultReview)) {
           const response = await operatorRequest(categoryPath(category), {
             method: 'PUT',
-            body: JSON.stringify({ revision: previous.revision, document: storage.document(), display: update }),
+            body: JSON.stringify({ revision: previous.revision, document: storage.document(), display: update,
+              requireReview: requireReview || undefined }),
           });
           remember(category, await response.json());
         } else if (update) await writeDisplay(update.tatami, update.snapshot);

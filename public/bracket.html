@@ -7,7 +7,8 @@
     <script>try{document.documentElement.dataset.theme=localStorage.getItem('victorycup-theme')==='light'?'light':'dark'}catch{}</script>
     <link rel="icon" href="./favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="./styles.css?v=11"><link rel="stylesheet" href="./bracket.css?v=19">
-    <script src="./bracket.js?v=31" type="module"></script>
+    <link rel="stylesheet" href="./operator.css?v=1">
+    <script src="./bracket.js?v=32" type="module"></script>
   </head>
   <body class="bracket-page">
     <a class="skip-link" href="#bracket-board">Mergi la bracket</a>
@@ -34,10 +35,14 @@
         <button id="reset-results" type="button" disabled>Resetează rezultatele</button>
         <button id="show-teams" type="button" hidden>Membrii echipelor</button>
         <button id="fullscreen" type="button">Ecran complet</button>
+        <a id="review-bracket" class="operator-button" hidden>Verifică rezultate</a>
       </div>
       <div class="bracket-info"><p id="bracket-count"></p><div class="bracket-legend"><span class="aka">AKA · Roșu</span><span class="ao">AO · Albastru</span></div></div>
       <p id="bracket-status" class="bracket-status" role="status" aria-live="polite"></p>
-      <div id="bracket-board" class="bracket-scroll" role="region" aria-label="Tablou eliminatoriu" tabindex="0" aria-busy="true"><p class="empty-message">Se încarcă sportivii…</p></div>
+      <div class="operator-review-grid">
+        <div id="bracket-board" class="bracket-scroll" role="region" aria-label="Tablou eliminatoriu" tabindex="0" aria-busy="true"><p class="empty-message">Se încarcă sportivii…</p></div>
+        <aside id="operator-review" aria-label="Clasament de verificat" hidden></aside>
+      </div>
       <dialog id="team-roster" class="bracket-roster" aria-labelledby="team-title"><div class="roster-heading"><h2 id="team-title">Membrii echipelor</h2><button id="close-teams" type="button">Închide</button></div><div id="team-members"></div></dialog>
       <dialog id="split-dialog" class="bracket-roster bracket-split" aria-labelledby="split-title">
         <form id="split-form">

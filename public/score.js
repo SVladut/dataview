@@ -3,14 +3,17 @@ import { athleteDisplayName } from './model.js?v=16';
 import { getCategoryFullName, withoutGroupSuffix } from './category-names.js?v=11';
 import { podiumPlaces } from './bracket-model.js?v=22';
 import { currentScore, updateMatch, channelName, notifyMatch, readDraw, upcomingMatch, prepareMatch } from './score-session.js?v=22';
-import { setupCourseScore } from './course-score.js?v=9';
+import { setupCourseScore } from './course-score.js?v=10';
 import { createPodium } from './podium.js?v=4';
 import { setupDiplomaControls } from './diploma-controls.js?v=5';
-import { categoryStorage, changeCategory, readDisplayView, selectDisplay, serverNow, syncCategory } from './competition-api.js?v=5';
-import { displayUrl, matchSelection, openDisplayWindow, tatami, tatamiUrl, trackDisplayWindow } from './display.js?v=1';
+import { categoryStorage, changeCategory, readDisplayView, selectDisplay, serverNow, syncCategory } from './competition-api.js?v=10';
+import { displayUrl, matchSelection, openDisplayWindow, tatami, trackDisplayWindow } from './display.js?v=1';
+import { operatorCategoryUrl, operatorMode, workflowUrl } from './operator-context.js?v=1';
+import { podiumReleased } from './operator-model.js?v=1';
 
 const params = new URL(location.href).searchParams;
 const audience = params.get('view') === 'public';
+const workflow = operatorMode();
 let categoryId = params.get('category');
 let drawId = params.get('draw');
 let matchId = params.get('match');
@@ -20,9 +23,10 @@ const message = document.querySelector('#score-message');
 const arena = document.querySelector('#score-arena');
 const clock = document.querySelector('#match-timer');
 const podium = createPodium();
-const courseScore = setupCourseScore(audience, podium);
+const courseScore = setupCourseScore(audience, podium, workflow);
 const matchView = document.querySelector('#match-view');
 const showPodium = document.querySelector('#show-podium');
+const reviewResults = document.querySelector('#review-match-results');
 if (!audience) setupDiplomaControls();
 let match;
 let available = false;
@@ -49,8 +53,12 @@ function text(id, value) {
 function refreshPodium(draw, categoryName) {
   const places = draw && match?.winner && match.roundName === 'Finală' ? podiumPlaces(draw.state, draw.bronzeLimit) : [];
   const complete = places.length > 0 && places[0].entrant.id === match[match.winner]?.id;
-  showPodium.hidden = !complete;
-  if (!complete) {
+  const review = categoryStorage(categoryId).resultReview;
+  reviewResults.hidden = audience || !complete || review !== 'pending';
+  if (!reviewResults.hidden) reviewResults.href = operatorCategoryUrl(categoryId, tatami, true);
+  const released = complete && podiumReleased(review, audience, display?.selection?.podium);
+  showPodium.hidden = !released;
+  if (!released) {
     podium.clear();
     return;
   }
@@ -129,7 +137,8 @@ function render() {
   document.querySelector('#next-pair').hidden = !next;
   document.querySelector('#next-message').hidden = Boolean(next);
   document.querySelector('#start-next').disabled = saving || !next || !match.winner;
-  document.querySelector('#start-next').hidden = !showPodium.hidden;
+  document.querySelector('#start-next').hidden = !showPodium.hidden || !reviewResults.hidden
+    || (workflow && match.roundName === 'Finală');
   if (next) {
     text('next-round', `${next.roundName} · Meciul ${next.index + 1}`);
     for (const side of SIDES) {
@@ -178,7 +187,7 @@ function refresh() {
       if (!matchView.hidden) podium.clear();
       matchView.hidden = true;
       available = false;
-      courseScore.load(active?.category ?? params.get('category'), athlete);
+      courseScore.load(active?.category ?? params.get('category'), athlete, active?.podium);
       return;
     }
     courseScore.hide();
@@ -278,7 +287,7 @@ async function saveActions() {
         for (const { command, time } of batch) {
           updateMatch(categoryId, drawId, matchId, command, storage, time);
         }
-      });
+      }, { requireReview: workflow });
       notifyMatch(channel);
     }
   } catch (error) {
@@ -296,7 +305,7 @@ async function saveActions() {
   }
 }
 
-document.querySelector('#back-bracket').href = tatamiUrl(`./bracket.html?category=${encodeURIComponent(categoryId ?? '')}`);
+document.querySelector('#back-bracket').href = workflowUrl(`./bracket.html?category=${encodeURIComponent(categoryId ?? '')}`);
 document.querySelector('#open-public').addEventListener('click', async () => {
   if (!match || !available) return;
   const popup = openDisplayWindow(true);
@@ -321,7 +330,7 @@ if (!audience) {
       }, { presentation: { tatami, selection: matchSelection } });
       if (!next) { refresh(); return; }
       notifyMatch(channel);
-      const url = tatamiUrl('./score.html');
+      const url = workflowUrl('./score.html');
       for (const [key, value] of Object.entries(matchSelection(next))) url.searchParams.set(key, value);
       if (!popup) url.searchParams.set('popup', 'blocked');
       location.assign(url.href);

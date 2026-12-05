@@ -61,10 +61,10 @@ function storage() {
   return { getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, value) };
 }
 
-async function upload(category, document, expected = document) {
+async function upload(category, document, expected = document, requireReview) {
   const path = `categories/${category}/state`;
   const state = await (await api(path)).json();
-  const body = { revision: state.revision, document };
+  const body = { revision: state.revision, document, requireReview };
   const saved = await (await expect(await api(path, { method: 'PUT', body, cookie }), 200)).json();
   assert.equal(saved.revision, state.revision + 1);
   assert.deepEqual((await (await api(path)).json()).document, expected);
@@ -259,7 +259,28 @@ try {
     }
   }
   const courseResult = { course: JSON.parse(courseStorage.getItem(courseKey(course.id))), scores: {}, draw: null };
-  await upload(course.id, courseResult, { ...courseResult, course: { ...courseResult.course, bronzeLimit: 3 } });
+  await upload(course.id, courseResult, { ...courseResult, course: { ...courseResult.course, bronzeLimit: 3 },
+    resultReview: 'pending' }, true);
+  assert.equal(await timetableStatus(course.id), 'review-required');
+  assert.deepEqual(await rankings(), teamRanks);
+  await expect(await api('print/claim', { method: 'POST', key: printer }), 204);
+  const reviewEndpoint = `operator/categories/${course.id}/results`;
+  await expect(await api(reviewEndpoint), 401);
+  const review = await (await expect(await api(reviewEndpoint, { cookie }), 200)).json();
+  assert.deepEqual(review.placements.map(placement => placement.place), [1, 2, 3, 3, 3]);
+  assert.equal(review.confirmed, false);
+  await expect(await api('displays/alt-tatami', { method: 'PUT', cookie, body: {
+    revision: 0, selection: { category: course.id, athlete: course.participants[4].id, podium: true },
+  } }), 409);
+  const confirmResults = revision => api(reviewEndpoint, { method: 'POST', cookie, body: { revision, tatami: '1' } });
+  await expect(await confirmResults(review.revision - 1), 409);
+  await expect(await confirmResults(review.revision), 204);
+  const shown = (await view('1')).display;
+  assert.equal(shown.selection.category, course.id);
+  assert.equal(shown.selection.podium, true);
+  await expect(await confirmResults(review.revision), 204);
+  assert.deepEqual((await view('1')).display, shown);
+  assert.equal(await timetableStatus(course.id), 'awaiting-print');
   await expect(await api('displays/alt-tatami', { method: 'PUT', cookie, body: {
     revision: 0, selection: { category: course.id, athlete: course.participants[4].id, podium: true },
   } }), 200);

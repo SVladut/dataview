@@ -112,7 +112,7 @@ test('course controls respond immediately while delayed saves preserve click tim
   }
   t.mock.method(Date, 'now', () => now);
   const { setupCourseScore } = await import('../public/course-score.js');
-  const { syncCategory } = await import('../public/competition-api.js?v=5');
+  const { syncCategory } = await import('../public/competition-api.js?v=10');
   const categoryId = 'course-controls-test';
   state = { revision: 1, document: { course: { version: 1, categoryId, categoryName: 'Traseu',
     athletes: [{ id: 'a', name: 'Ana', club: 'Club' }], runs: {} } } };

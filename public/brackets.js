@@ -1,9 +1,9 @@
-import './bottom-menu.js?v=6';
-import { categoryStorage, readBrackets, readCatalog, syncCategory } from './competition-api.js?v=8';
+import './bottom-menu.js?v=7';
+import { categoryStorage, readBrackets, readCatalog, syncCategory } from './competition-api.js?v=10';
 import { readDraw, channelName } from './score-session.js?v=22';
 import { readCourse } from './course-session.js?v=2';
 import { filterKey, filterOptions, filterPublicCategories, publicCategories } from './public-brackets-model.js?v=2';
-import { courseView, drawView, entrantsView, node } from './public-bracket-view.js?v=4';
+import { courseView, drawView, entrantsView, node } from './public-bracket-view.js?v=5';
 
 const form = document.querySelector('.brackets-filters');
 const list = document.querySelector('#brackets-list');
@@ -92,7 +92,7 @@ function updateDetail(target, storage) {
   if (storage?.mergedInto || storage?.withdrawn || storage?.groups.length) {
     content = node('p', 'public-notice', 'Categoria s-a actualizat. Lista tragerilor se va reîncărca.');
   } else if (category.course) {
-    content = courseView(storage && readCourse(category.id, storage), category, target.filters);
+    content = courseView(storage && readCourse(category.id, storage), category, target.filters, storage?.resultReview);
   } else if (draw) {
     content = drawView(draw, storage, target.filters);
   } else {

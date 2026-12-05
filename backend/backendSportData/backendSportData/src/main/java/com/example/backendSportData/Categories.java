@@ -34,6 +34,7 @@ class Categories {
     record ExportDraw(String id, String parentId, JsonNode document) {}
     record ExportSnapshot(Registrations.Catalog catalog, List<ExportDraw> states) {}
     record TimetableProgress(String categoryId, String status) {}
+    record Review(long revision, List<Standings.Placement> placements, boolean confirmed) {}
 
     record Snapshot(long revision, JsonNode document, long serverTime,
                     @JsonInclude(JsonInclude.Include.NON_NULL) String parentCategoryId) {
@@ -118,11 +119,12 @@ class Categories {
             select s.category_id, case
                 when d.printed then 'printed'
                 when d.id is not null then 'awaiting-print'
+                when s.document->>'$.resultReview' = 'pending' then 'review-required'
                 else 'started'
             end as status
             from victorycup_category_state s
             left join victorycup_diplomas d on d.active_category = s.category_id
-            where d.id is not null
+            where d.id is not null or s.document->>'$.resultReview' = 'pending'
                or json_length(s.document->'$.draw.results') > 0
                or json_contains(json_extract(s.document, '$.course.runs.*.finished'), 'true')
             """).query(TimetableProgress.class).list();
@@ -156,6 +158,35 @@ class Categories {
     @Transactional
     Snapshot write(String id, Snapshot input) {
         return write(id, input, false);
+    }
+
+    @Transactional
+    Snapshot writeForReview(String id, Snapshot input) {
+        return write(id, input, false, true);
+    }
+
+    Review review(String id) {
+        var saved = read(id);
+        boolean confirmed = ResultReview.confirmed(saved.document());
+        var podium = Standings.podium(id, saved.document());
+        if (podium == null || (!confirmed && !ResultReview.deferred(saved.document()))) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Categoria nu are rezultate gata de verificare.");
+        }
+        return new Review(saved.revision(), podium.placements(), confirmed);
+    }
+
+    @Transactional
+    JsonNode confirmResults(String id, long revision) {
+        var saved = lock(id);
+        if (ResultReview.confirmed(saved.document())) return null;
+        checkRevision(saved, revision);
+        var confirmed = ResultReview.confirm(saved.document());
+        var result = Standings.from(id, confirmed);
+        if (result == null) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Categoria nu are rezultate gata de verificare.");
+        }
+        store(id, saved, confirmed, result);
+        return confirmed;
     }
 
     @Transactional
@@ -750,8 +781,13 @@ class Categories {
     }
 
     private Snapshot write(String id, Snapshot input, boolean redraw) {
+        return write(id, input, redraw, false);
+    }
+
+    private Snapshot write(String id, Snapshot input, boolean redraw, boolean requireReview) {
         if (input.document() == null || !input.document().isObject() || input.document().has("groups")
-            || input.document().has("withdrawn") || input.document().has("mergedInto") || input.document().has("mergePending") || input.revision() < 0) {
+            || input.document().has("withdrawn") || input.document().has("mergedInto") || input.document().has("mergePending")
+            || input.document().has(ResultReview.FIELD) || input.revision() < 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Datele categoriei sunt invalide.");
         }
         var saved = lock(id);
@@ -783,7 +819,7 @@ class Categories {
                 throw new ResponseStatusException(HttpStatus.CONFLICT, "Categoria a fost comasată. Reîncarcă pagina pentru lista actualizată.");
             }
         }
-        return save(id, saved, input.document());
+        return save(id, saved, input.document(), requireReview);
     }
 
     private Snapshot lock(String id) {
@@ -807,14 +843,23 @@ class Categories {
     }
 
     private Snapshot save(String id, Snapshot saved, JsonNode document) {
+        return save(id, saved, document, false);
+    }
+
+    private Snapshot save(String id, Snapshot saved, JsonNode document, boolean requireReview) {
         var awarded = Standings.confirmAwards(id, saved.document(), document);
-        String serialized = serialize(awarded.document());
+        var reviewed = ResultReview.onSave(id, saved.document(), awarded, requireReview);
+        return store(id, saved, reviewed, ResultReview.deferred(reviewed) ? null : awarded.result());
+    }
+
+    private Snapshot store(String id, Snapshot saved, JsonNode document, Standings.Result result) {
+        String serialized = serialize(document);
         jdbc.sql("""
             update victorycup_category_state set revision = revision + 1, document = :data, updated_at = now(3)
             where category_id = :id
             """).param("id", id).param("data", serialized).update();
-        diplomas.synchronize(id, awarded.result());
-        return new Snapshot(saved.revision() + 1, awarded.document(), saved.parentCategoryId());
+        diplomas.synchronize(id, result);
+        return new Snapshot(saved.revision() + 1, document, saved.parentCategoryId());
     }
 
     private String serialize(JsonNode document) {

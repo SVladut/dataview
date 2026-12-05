@@ -84,14 +84,17 @@ export function drawView(draw, storage, filters) {
   return wrapper;
 }
 
-export function courseView(course, category, filters) {
+export function courseView(course, category, filters, review) {
   const athletes = course?.athletes ?? category.people;
   if (!athletes.length) return node('p', 'public-notice', 'Lista de start nu este disponibilă.');
   const results = course ? courseRanking(course) : [];
   const completed = new Map(results.map(result => [result.entrant.id, result]));
-  const order = [...results.map(result => result.entrant), ...athletes.filter(person => !completed.has(person.id))];
+  const pending = review === 'pending';
+  const official = results.length === athletes.length && !pending;
+  const order = pending ? athletes : [...results.map(result => result.entrant), ...athletes.filter(person => !completed.has(person.id))];
   const wrapper = node('div', 'public-course-view');
-  const caption = results.length === athletes.length ? 'Clasament final' : `Rezultate salvate · ${results.length} din ${athletes.length}`;
+  const caption = official ? 'Clasament final' : pending ? 'Rezultate în verificare'
+    : `Rezultate salvate · ${results.length} din ${athletes.length}`;
   const table = node('table', 'public-course-table');
   table.append(node('caption', '', caption));
   const heading = table.createTHead().insertRow();
@@ -105,7 +108,7 @@ export function courseView(course, category, filters) {
     const result = completed.get(person.id);
     const row = body.insertRow();
     row.classList.toggle('is-highlighted', isHighlighted(person, filters));
-    row.insertCell().textContent = results.length === athletes.length ? String(result.place) : '—';
+    row.insertCell().textContent = official ? String(result.place) : '—';
     const name = row.insertCell();
     name.append(node('strong', '', athleteDisplayName(person.name)));
     if (person.club) name.append(node('small', '', person.club));

@@ -7,8 +7,9 @@
     <link rel="icon" href="./favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="./styles.css?v=11">
     <link rel="stylesheet" href="./course.css?v=3">
+    <link rel="stylesheet" href="./operator.css?v=1">
     <script>try{document.documentElement.dataset.theme=localStorage.getItem('victorycup-theme')==='light'?'light':'dark'}catch{}</script>
-    <script src="./traseu.js?v=8" type="module"></script>
+    <script src="./traseu.js?v=9" type="module"></script>
   </head>
   <body>
     <header class="course-list-header container">
@@ -29,7 +30,10 @@
       </header>
       <p id="list-status" role="status" aria-live="polite">Se încarcă sportivii…</p>
       <ul id="course-groups" class="course-groups" aria-label="Grupe publicate" hidden></ul>
-      <div class="course-table-wrap" id="course-table-wrap" hidden></div>
+      <div class="operator-review-grid">
+        <div class="course-table-wrap" id="course-table-wrap" hidden></div>
+        <aside id="operator-review" aria-label="Clasament de verificat" hidden></aside>
+      </div>
       <dialog id="course-split-dialog" class="operator-login" aria-labelledby="course-split-title">
         <form>
           <h2 id="course-split-title">Împarte categoria în grupe</h2>

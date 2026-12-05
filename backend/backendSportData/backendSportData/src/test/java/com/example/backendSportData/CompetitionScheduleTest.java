@@ -156,9 +156,9 @@ class CompetitionScheduleTest {
     void showsTheLunchRowBeforeAfternoonCategoriesEvenOnAContinuationPage() throws Exception {
         var rows = new ArrayList<CompetitionSchedule.ScheduledCategory>();
         for (int i = 1; i <= 16; i++) {
-            rows.add(new CompetitionSchedule.ScheduledCategory("FT" + i, "Traseu", 'A', "11:00", "11:05", false));
+            rows.add(new CompetitionSchedule.ScheduledCategory("FT" + i, "Traseu", 'A', "11:00", "11:05", false, 5));
         }
-        rows.add(new CompetitionSchedule.ScheduledCategory("FT17", "Traseu", 'A', "13:00", "13:05", true));
+        rows.add(new CompetitionSchedule.ScheduledCategory("FT17", "Traseu", 'A', "13:00", "13:05", true, 5));
         var timetable = new CompetitionSchedule.Timetable(0, "09:30", "12:30", "13:00", rows, List.of());
         try (var pdf = Loader.loadPDF(TimetablePdf.generate(timetable))) {
             assertEquals(2, pdf.getNumberOfPages());

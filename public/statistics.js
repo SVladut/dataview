@@ -1,4 +1,4 @@
-import './bottom-menu.js?v=6';
+import './bottom-menu.js?v=7';
 import { athleteDisplayName, searchKey } from './model.js?v=16';
 import { formatClubStatistics, filterClubs } from './statistics-model.js?v=11';
 import { readCatalog } from './competition-api.js?v=2';

@@ -34,7 +34,8 @@ class CompetitionSchedule {
         String label() { return formatTime(seconds); }
     }
 
-    record ScheduledCategory(String categoryId, String categoryName, char tatami, String start, String end, boolean afterLunch) {}
+    record ScheduledCategory(String categoryId, String categoryName, char tatami, String start, String end,
+                             boolean afterLunch, int participantCount) {}
     record Recommendation(String categoryId, char tatami, String start, String afterCategoryId) {}
     record Overlap(String firstCategoryId, String secondCategoryId, String ageGroup, String grade, String start,
                    String end, Recommendation recommendation) {}
@@ -186,13 +187,14 @@ class CompetitionSchedule {
         }
         var entries = entries(snapshot.catalog(), snapshot.states());
         var times = plan(entries, layout.mats());
-        var lengths = new HashMap<String, Integer>();
-        entries.forEach(entry -> lengths.put(entry.id(), duration(entry)));
+        var scheduledEntries = new HashMap<String, Entry>();
+        entries.forEach(entry -> scheduledEntries.put(entry.id(), entry));
         var rows = times.entrySet().stream()
             .sorted(Map.Entry.comparingByValue(Comparator.comparingInt(Time::seconds).thenComparingInt(Time::tatami)))
             .map(entry -> new ScheduledCategory(entry.getKey(), names.getOrDefault(entry.getKey(), entry.getKey()),
-                entry.getValue().tatami(), entry.getValue().label(), formatTime(entry.getValue().seconds() + lengths.get(entry.getKey())),
-                entry.getValue().seconds() >= RESUME))
+                entry.getValue().tatami(), entry.getValue().label(),
+                formatTime(entry.getValue().seconds() + duration(scheduledEntries.get(entry.getKey()))),
+                entry.getValue().seconds() >= RESUME, scheduledEntries.get(entry.getKey()).participants()))
             .toList();
         return new Timetable(layout.revision(), formatTime(OPENING), formatTime(LUNCH), formatTime(RESUME),
             rows, overlaps(entries, times, recommend));

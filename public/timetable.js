@@ -17,6 +17,7 @@ const showingOverlaps = () => check.getAttribute('aria-expanded') === 'true';
 const recommendationQuery = '?recommend=true';
 const progressLabels = new Map([
   ['started', 'În desfășurare'],
+  ['review-required', 'Rezultate de verificat'],
   ['awaiting-print', 'Așteaptă tipărirea'],
   ['printed', 'Finalizată · Diplome tipărite'],
 ]);
