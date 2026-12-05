@@ -1,6 +1,7 @@
 import { createBracket, bracketRounds, selectWinner, roundLabel } from './bracket-model.js?v=21';
 import { SIDES, createScore, changeScore } from './score-model.js?v=16';
 import { nameTeams } from './team-names.js?v=1';
+import { isOpenKataCategory } from './open-kata-model.js?v=1';
 
 export const drawKey = categoryId => `victorycup-draw:${categoryId}`;
 export const scoreKey = (drawId, matchId) => `victorycup-score:${drawId}:${matchId}`;
@@ -13,6 +14,11 @@ export function readDraw(categoryId, storage) {
   const draw = read(drawKey(categoryId), storage);
   if (draw?.version !== 1 || draw.categoryId !== categoryId || typeof draw.drawId !== 'string'
     || !Array.isArray(draw.state?.slots) || !draw.state.winners || !draw.results) return null;
+  if (!draw.openKata && isOpenKataCategory(categoryId)) {
+    // Keep an elimination draw if judging has already started in its last eight.
+    const lastRounds = bracketRounds(draw.state).filter(round => round.length <= 4);
+    if (!lastRounds.flat().some(({ id }) => draw.results[id] || storage.getItem(scoreKey(draw.drawId, id)))) draw.openKata = {};
+  }
   if (storage.parentCategoryId) return draw;
   const teams = draw.state.slots.filter(entrant => entrant?.members?.length);
   if (!teams.some(team => team.name === `Echipa ${team.id}`)) return draw;
@@ -32,7 +38,8 @@ export function saveDraw(draw, storage) {
 
 export function newDraw(category, entrants) {
   return { version: 1, categoryId: category.id, categoryName: category.fullName,
-    drawId: crypto.randomUUID(), fingerprint: fingerprint(entrants), state: createBracket(entrants), results: {}, epochs: {} };
+    drawId: crypto.randomUUID(), fingerprint: fingerprint(entrants), state: createBracket(entrants), results: {}, epochs: {},
+    ...(isOpenKataCategory(category.id) ? { openKata: {} } : {}) };
 }
 
 function fingerprint(entrants) {
@@ -59,6 +66,7 @@ export function restoreDraw(category, entrants, storage) {
 export function matchContext(draw, matchId) {
   if (!/^\d+-\d+$/.test(matchId)) throw new Error('Meci inexistent.');
   const [round, index] = matchId.split('-').map(Number);
+  if (draw.openKata && draw.state.slots.length / 2 ** round <= 8) throw new Error('Această etapă se arbitrează prin note.');
   const match = bracketRounds(draw.state)[round]?.[index];
   if (!match || match.id !== matchId || !match.ready || match.automatic || match.sides.some(side => !side.entrant)) {
     throw new Error('Meciul nu este pregătit. Completează întâi meciurile anterioare.');
@@ -69,8 +77,13 @@ export function matchContext(draw, matchId) {
 }
 
 export function upcomingMatch(draw, currentMatchId) {
-  const next = bracketRounds(draw.state).flat().find(match => match.id !== currentMatchId && match.ready && !match.automatic && !match.winner);
+  const next = eliminationRounds(draw).flat().find(match => match.id !== currentMatchId && match.ready && !match.automatic && !match.winner);
   return next ? matchContext(draw, next.id) : null;
+}
+
+export function eliminationRounds(draw) {
+  const rounds = bracketRounds(draw.state);
+  return draw.openKata ? rounds.filter(round => round.length > 4) : rounds;
 }
 
 function scoreMatches(score, draw, matchId, red, blue) {
@@ -126,6 +139,7 @@ function keepValidResults(draw) {
 }
 
 function invalidateAncestors(draw, round, index) {
+  if (draw.openKata) draw.openKata = {};
   draw.epochs ??= {};
   for (let next = round + 1, parent = Math.floor(index / 2); 2 ** next < draw.state.slots.length; next++, parent = Math.floor(parent / 2)) {
     const id = `${next}-${parent}`;

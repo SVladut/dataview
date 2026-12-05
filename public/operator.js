@@ -2,7 +2,7 @@ import './bottom-menu.js?v=7';
 import { readCatalog } from './competition-api.js?v=10';
 import { displayUrl } from './display.js?v=1';
 import { operatorCategoryUrl, operatorQueueUrl } from './operator-context.js?v=1';
-import { operatorQueue } from './operator-model.js?v=1';
+import { operatorQueue } from './operator-model.js?v=2';
 
 const params = new URLSearchParams(location.search);
 const mats = ['1', '2', '3'];

@@ -126,6 +126,8 @@ class Categories {
             left join victorycup_diplomas d on d.active_category = s.category_id
             where d.id is not null or s.document->>'$.resultReview' = 'pending'
                or json_length(s.document->'$.draw.results') > 0
+               or json_length(s.document->'$.draw.openKata.quarters') > 0
+               or json_length(s.document->'$.draw.openKata.semis') > 0
                or json_contains(json_extract(s.document, '$.course.runs.*.finished'), 'true')
             """).query(TimetableProgress.class).list();
     }
@@ -710,7 +712,7 @@ class Categories {
         var document = snapshot.document();
         var draw = document.path("draw");
         if (!document.path("scores").isEmpty() || !draw.path("state").path("winners").isEmpty()
-            || !draw.path("results").isEmpty() || !document.path("course").path("runs").isEmpty()) {
+            || !draw.path("results").isEmpty() || !draw.path("openKata").isEmpty() || !document.path("course").path("runs").isEmpty()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, id + " are deja meciuri sau probe deschise.");
         }
     }
@@ -806,6 +808,9 @@ class Categories {
         }
         if (!redraw && official.isObject() && !sameDraw(official, proposed)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Tragerea oficială este deja publicată.");
+        }
+        if (!redraw && official.has("openKata") && !proposed.has("openKata")) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Reîncarcă pagina pentru arbitrajul Kata Open cu note.");
         }
         if (saved.parentCategoryId() != null && !sameGroupRoster(id, saved.document(), input.document())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Componența și denumirea unei subgrupe publicate sunt fixe.");
@@ -936,7 +941,7 @@ class Categories {
             || !draw.path("drawId").isString() || draw.path("drawId").asText().isBlank()
             || !draw.path("categoryName").isString() || draw.path("categoryName").asText().isBlank()
             || !draw.path("state").path("winners").isObject() || !draw.path("state").path("winners").isEmpty()
-            || !draw.path("results").isObject() || !draw.path("results").isEmpty()
+            || !draw.path("results").isObject() || !draw.path("results").isEmpty() || !draw.path("openKata").isEmpty()
             || !draw.path("epochs").isObject() || !draw.path("epochs").isEmpty()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Este necesară o tragere nouă, fără rezultate.");
         }

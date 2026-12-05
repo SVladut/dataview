@@ -11,7 +11,8 @@
     <link rel="stylesheet" href="./diploma-workspace.css?v=1">
     <script>document.documentElement.dataset.view=new URLSearchParams(location.search).get('view')==='public'?'public':'operator'</script>
     <link rel="stylesheet" href="./operator.css?v=1">
-    <script src="./score.js?v=35" type="module"></script>
+    <link rel="stylesheet" href="./open-kata.css?v=1">
+    <script src="./score.js?v=36" type="module"></script>
   </head>
   <body class="score-page">
     <div id="match-view" class="score-view">
@@ -87,6 +88,30 @@
       <button id="show-podium" type="button" hidden>Vezi podiumul</button>
       <a id="review-match-results" class="operator-button" data-operator hidden>Verifică rezultate</a>
     </section>
+    </div>
+    <div id="kata-view" class="score-view" hidden>
+      <header class="score-header">
+        <a id="kata-back" data-operator>Înapoi la bracket</a>
+        <div class="score-heading"><strong id="kata-category"></strong><span id="kata-stage"></span></div>
+        <button id="kata-public" type="button" data-operator>Deschide ecranul public</button>
+        <a data-display-link data-operator target="_blank" rel="noopener">Link public</a>
+        <button id="kata-fullscreen" type="button">Ecran complet</button>
+      </header>
+      <main class="kata-arena">
+        <p id="kata-current"></p><h1 id="kata-athlete"></h1>
+        <form data-operator>
+          <label>Nota 1<input type="text" inputmode="numeric" pattern="[0-9]+" required autocomplete="off"></label>
+          <label>Nota 2<input type="text" inputmode="numeric" pattern="[0-9]+" required autocomplete="off"></label>
+          <label>Nota 3<input type="text" inputmode="numeric" pattern="[0-9]+" required autocomplete="off"></label>
+          <button type="submit">Salvează notele</button>
+        </form>
+        <p id="kata-message" role="status"></p><div id="kata-ranking"></div>
+        <div class="operator-review-actions">
+          <button id="kata-next" type="button" data-operator hidden>Începe semifinala</button>
+          <a id="kata-review" class="operator-button" data-operator hidden>Verifică rezultate</a>
+          <button id="kata-podium" type="button" hidden>Vezi podiumul</button>
+        </div>
+      </main>
     </div>
     <div id="course-view" class="score-view" hidden>
       <header class="score-header">

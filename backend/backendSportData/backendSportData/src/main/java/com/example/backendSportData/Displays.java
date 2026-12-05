@@ -76,9 +76,10 @@ class Displays {
             podium = new Selection(category, null, null, null, athlete, true);
         } else {
             var draw = document.path("draw");
-            String match = (Integer.numberOfTrailingZeros(draw.path("state").path("slots").size()) - 1) + "-0";
+            String match = draw.has("openKata") ? "semis"
+                : (Integer.numberOfTrailingZeros(draw.path("state").path("slots").size()) - 1) + "-0";
             podium = new Selection(category, draw.path("drawId").asText(), match,
-                draw.path("epochs").path(match).asInt(0), null, true);
+                draw.has("openKata") ? null : Integer.valueOf(draw.path("epochs").path(match).asInt(0)), null, true);
         }
         publish(tatami, new Snapshot(current.revision(), podium));
     }
@@ -96,6 +97,10 @@ class Displays {
         if (selection.athlete() != null && selection.draw() == null && selection.match() == null && selection.epoch() == null) {
             valid = document.path("course").path("athletes").valueStream()
                 .anyMatch(athlete -> selection.athlete().equals(athlete.path("id").asText()));
+        } else if (("quarters".equals(selection.match()) || "semis".equals(selection.match()))
+                && document.path("draw").path("openKata").isObject()) {
+            valid = selection.athlete() == null && selection.epoch() == null && selection.draw() != null
+                && selection.draw().equals(document.path("draw").path("drawId").asText());
         } else {
             var match = selection.match() == null ? "" : selection.match();
             var score = document.path("scores").path(match);

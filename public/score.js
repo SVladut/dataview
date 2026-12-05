@@ -2,7 +2,9 @@ import { SIDES, changeScore, remainingTime, formatTime, isKataCategory, kataFlag
 import { athleteDisplayName } from './model.js?v=16';
 import { getCategoryFullName, withoutGroupSuffix } from './category-names.js?v=11';
 import { podiumPlaces } from './bracket-model.js?v=22';
-import { currentScore, updateMatch, channelName, notifyMatch, readDraw, upcomingMatch, prepareMatch } from './score-session.js?v=23';
+import { currentScore, updateMatch, channelName, notifyMatch, readDraw, upcomingMatch, prepareMatch } from './score-session.js?v=24';
+import { setupKataScore, startKataStage } from './open-kata-score.js?v=1';
+import { kataStage, openKataLabels } from './open-kata-model.js?v=1';
 import { setupCourseScore } from './course-score.js?v=10';
 import { createPodium } from './podium.js?v=4';
 import { setupDiplomaControls } from './diploma-controls.js?v=5';
@@ -24,6 +26,7 @@ const arena = document.querySelector('#score-arena');
 const clock = document.querySelector('#match-timer');
 const podium = createPodium();
 const courseScore = setupCourseScore(audience, podium, workflow);
+const kataScore = setupKataScore(audience, podium, channel, syncAndRefresh);
 const matchView = document.querySelector('#match-view');
 matchView.dataset.scoring = isKataCategory(categoryId) ? 'kata' : 'points';
 const showPodium = document.querySelector('#show-podium');
@@ -134,10 +137,12 @@ function render() {
   renderControls();
   const draw = readDraw(categoryId, categoryStorage(categoryId));
   const next = upcomingMatch(draw, matchId);
+  const grades = draw.openKata && !next && kataStage(draw, 'quarters');
   refreshPodium(draw, categoryName);
   document.querySelector('#next-pair').hidden = !next;
   document.querySelector('#next-message').hidden = Boolean(next);
-  document.querySelector('#start-next').disabled = saving || !next || !match.winner;
+  document.querySelector('#start-next').disabled = saving || (!next && !grades) || !match.winner;
+  text('start-next', grades ? 'Deschide sferturile' : 'Start meciul următor');
   document.querySelector('#start-next').hidden = !showPodium.hidden || !reviewResults.hidden
     || (workflow && match.roundName === 'Finală');
   if (next) {
@@ -147,9 +152,9 @@ function render() {
       text(`next-${side}-club`, next[side].members.length ? next[side].members.map(athleteDisplayName).join(' · ') : next[side].club);
     }
   } else {
-    text('next-round', 'În aceeași categorie');
+    text('next-round', grades ? openKataLabels.quarters : 'În aceeași categorie');
     const final = match.roundName === 'Finală';
-    text('next-message', final ? (match.winner ? 'Categoria este încheiată.' : 'Ultimul meci al categoriei.') : 'Se stabilesc participanții următorului meci.');
+    text('next-message', grades ? 'Cei opt calificați vor primi câte trei note.' : final ? (match.winner ? 'Categoria este încheiată.' : 'Ultimul meci al categoriei.') : 'Se stabilesc participanții următorului meci.');
   }
 }
 
@@ -199,6 +204,15 @@ function renderControls() {
 function refresh() {
   try {
     const active = audience ? display?.selection : null;
+    const selected = audience ? active : { category: categoryId, draw: drawId, match: matchId };
+    if (selected && Object.hasOwn(openKataLabels, selected.match)) {
+      courseScore.hide();
+      matchView.hidden = true;
+      available = false;
+      kataScore.load(selected);
+      return;
+    }
+    kataScore.hide();
     const athlete = audience ? active?.athlete : params.get('athlete');
     if (athlete) {
       if (!matchView.hidden) podium.clear();
@@ -266,7 +280,7 @@ async function syncAndRefresh(force = false) {
     } catch (error) {
       if (saving) return;
       renderedStorage = undefined;
-      const status = matchView.hidden ? document.querySelector('#course-message') : message;
+      const status = visibleMessage();
       status.textContent = error.message;
     }
   })().finally(() => { syncing = null; });
@@ -336,6 +350,11 @@ document.querySelector('#open-public').addEventListener('click', async () => {
 if (!audience) {
   document.querySelector('#start-next').addEventListener('click', async () => {
     if (!available || saving || !match?.winner) return;
+    const draw = readDraw(categoryId, categoryStorage(categoryId));
+    if (draw?.openKata && !upcomingMatch(draw, matchId) && kataStage(draw, 'quarters')) {
+      try { await startKataStage(draw, 'quarters'); } catch (error) { message.textContent = error.message; }
+      return;
+    }
     const popup = openDisplayWindow();
     try {
       const next = await changeCategory(categoryId, storage => {
@@ -381,7 +400,12 @@ if (!audience) {
   });
 }
 
-const fullscreen = document.querySelectorAll('#score-fullscreen, #course-fullscreen');
+function visibleMessage() {
+  if (!document.querySelector('#kata-view').hidden) return document.querySelector('#kata-message');
+  return matchView.hidden ? document.querySelector('#course-message') : message;
+}
+
+const fullscreen = document.querySelectorAll('#score-fullscreen, #course-fullscreen, #kata-fullscreen');
 for (const button of fullscreen) {
   button.hidden = !document.fullscreenEnabled;
   button.addEventListener('click', async () => {
@@ -389,7 +413,7 @@ for (const button of fullscreen) {
       if (document.fullscreenElement) await document.exitFullscreen();
       else await document.documentElement.requestFullscreen();
     } catch {
-      const notice = matchView.hidden ? document.querySelector('#course-message') : message;
+      const notice = visibleMessage();
       notice.textContent = 'Ecranul complet nu este disponibil în această fereastră.';
     }
   });
@@ -409,6 +433,6 @@ for (const link of document.querySelectorAll('[data-display-link]')) link.href =
 window.addEventListener('pageshow', event => { if (event.persisted) syncAndRefresh(true); });
 await syncAndRefresh(true);
 if (params.get('popup') === 'blocked') {
-  const status = matchView.hidden ? document.querySelector('#course-message') : message;
+  const status = visibleMessage();
   status.textContent = 'Permite ferestrele pop-up sau deschide linkul public pe ecranul spectatorilor.';
 }

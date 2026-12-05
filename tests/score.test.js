@@ -5,6 +5,34 @@ import { newDraw, saveDraw, restoreDraw, readDraw, drawKey, scoreKey, bracketMat
 import { bracketRounds, podiumPlaces } from '../public/bracket-model.js';
 import { diplomaPages } from '../public/diploma-pdf.js';
 import { withoutGroupSuffix } from '../public/category-names.js';
+import { formatKataMark, kataPodium, kataStage, openKataField, openKataRanking, openKataScore, recordKataMarks } from '../public/open-kata-model.js';
+
+test('Kata Open keeps three whole marks per performance and shows the sum in tenths', () => {
+  const { marks, sum } = openKataScore([61, 63, 73]);
+  assert.deepEqual(marks.map(formatKataMark), ['6.1', '6.3', '7.3']);
+  assert.equal(formatKataMark(sum), '19.7');
+  assert.equal(formatKataMark(60), '6.0');
+  for (const invalid of [[61, 63], [61, 63, 73, 71], [61, null, 73], [61, 6.3, 73], [61, -1, 73], Array(3)]) {
+    assert.throws(() => openKataScore(invalid));
+  }
+});
+
+test('Kata Open orders by total, then strongest minimum, then strongest maximum, keeping exact ties', () => {
+  const marks = { andrei: [61, 62, 65], mihai: [60, 63, 65], ioana: [66, 60, 62],
+    dan: [62, 66, 60], ana: [58, 60, 71] };
+  const entrants = ['mihai', 'ioana', 'andrei', 'dan', 'ana', 'pending'].map(id => ({ id }));
+  assert.deepEqual(openKataRanking(entrants, marks).map(row => [row.entrant.id, row.place]), [
+    ['ana', 1], ['andrei', 2], ['ioana', 3], ['dan', 3], ['mihai', 5],
+  ]);
+  assert.deepEqual(openKataRanking(entrants, { dan: [60, 60, 60] }).map(row => row.entrant.id), ['dan']);
+});
+
+test('Kata Open waits for flag matches and takes eight qualifiers in bracket order including byes', () => {
+  const slots = Array.from({ length: 16 }, (_, index) => index % 2 === 0 || index === 1 ? { id: index + 1 } : null);
+  assert.equal(openKataField({ slots, winners: {} }), null);
+  assert.deepEqual(openKataField({ slots, winners: { '0-0': 2 } }).map(person => person.id), [2, 3, 5, 7, 9, 11, 13, 15]);
+  assert.deepEqual(openKataField({ slots: slots.slice(0, 8), winners: {} }), slots.slice(0, 8).filter(Boolean));
+});
 
 test('public category labels omit the group suffix and leave other suffixes unchanged', () => {
   assert.equal(withoutGroupSuffix('Kata Feminin 11–12 ani 8–7 KYU · Grupa A'),
@@ -133,7 +161,7 @@ function fixture() {
 }
 
 test('the complemented Kata vote survives navigation and sends its winner through the bracket', () => {
-  const { entrants } = fixture();
+  const entrants = Array.from({ length: 16 }, (_, i) => ({ id: 'a' + i, name: 'Sportiv ' + i, club: '', members: [] }));
   const store = storage();
   const category = { id: 'FKATOPEN1A', fullName: 'Kata Open' };
   const draw = saveDraw(newDraw(category, entrants), store);
@@ -145,6 +173,67 @@ test('the complemented Kata vote survives navigation and sends its winner throug
   const latest = readDraw(category.id, store);
   assert.equal(latest.state.winners['0-0'], match.blue.id);
   assert.deepEqual(latest.results['0-0'].scores, { red: 1, blue: 2 });
+  assert.equal(kataStage(latest, 'quarters'), null);
+  for (let i = 1; i < 8; i++) {
+    const id = '0-' + i;
+    prepareMatch(latest, id, store);
+    updateMatch(category.id, draw.drawId, id, { type: 'flags', side: 'red', amount: 2 }, store);
+    updateMatch(category.id, draw.drawId, id, { type: 'finish', side: 'red' }, store);
+  }
+  const qualified = readDraw(category.id, store);
+  assert.equal(kataStage(qualified, 'quarters').entrants.length, 8);
+  assert.equal(upcomingMatch(qualified, '0-7'), null);
+  assert.throws(() => prepareMatch(qualified, '1-0', store), /note/);
+  const first = kataStage(qualified, 'quarters').next.id;
+  saveDraw(recordKataMarks(qualified, 'quarters', 0, first, [60, 63, 74], 1000), store);
+  updateMatch(category.id, draw.drawId, '0-0', { type: 'reset' }, store);
+  assert.deepEqual(readDraw(category.id, store).openKata, {});
+});
+
+test('Kata Open resolves repeated multi-way ties within the group before advancing, then starts the podium scores from zero', () => {
+  const slots = ['a', 'b', 'c', 'd', 'e', 'f', null, null].map(id => id && ({ id }));
+  let draw = { state: { slots, winners: {} }, openKata: {} };
+  function perform(stage, pass, id, mark) {
+    draw = recordKataMarks(draw, stage, pass, id, [mark, mark, mark], 1000);
+  }
+  for (const [id, mark] of Object.entries({ a: 88, b: 79, c: 72, d: 60, e: 60, f: 60 })) perform('quarters', 0, id, mark);
+  assert.equal(kataStage(draw, 'semis'), null);
+  assert.throws(() => perform('quarters', 1, 'a', 99));
+  perform('quarters', 1, 'd', 52);
+  perform('quarters', 1, 'e', 70);
+  perform('quarters', 1, 'f', 70);
+  perform('quarters', 2, 'e', 82);
+  perform('quarters', 2, 'f', 90);
+  assert.deepEqual(kataStage(draw, 'semis').entrants.map(person => person.id), ['a', 'b', 'c', 'f']);
+  for (const [id, mark] of Object.entries({ a: 60, b: 61, c: 70, f: 71 })) perform('semis', 0, id, mark);
+  assert.deepEqual(kataPodium(draw).map(({ entrant, place }) => [entrant.id, place]), [['f', 1], ['c', 2], ['b', 3], ['a', 3]]);
+  assert.throws(() => perform('semis', 0, 'f', 72));
+});
+
+test('one to four Kata Open athletes start directly at podium scoring, including a single entrant', () => {
+  for (let count = 1; count <= 4; count++) {
+    const entrants = Array.from({ length: count }, (_, n) => ({ id: String(n), name: 'Sportiv ' + n }));
+    let draw = newDraw({ id: 'MKATOPEN1', fullName: 'Kata Open' }, entrants);
+    assert.equal(kataStage(draw, 'quarters'), null);
+    for (const person of kataStage(draw, 'semis').entrants) {
+      draw = recordKataMarks(draw, 'semis', 0, person.id, [60, 61, 62 + Number(person.id)], 1000);
+    }
+    assert.deepEqual(kataPodium(draw).map(row => row.place), [1, 2, 3, 3].slice(0, count));
+  }
+});
+
+test('published Open draws adopt grades until an elimination match in the last eight has been opened', () => {
+  const { entrants } = fixture();
+  const category = { id: 'MKATOPEN3A', fullName: 'Kata Open' };
+  const store = storage();
+  const legacy = newDraw(category, entrants);
+  delete legacy.openKata;
+  saveDraw(legacy, store);
+  assert.deepEqual(readDraw(category.id, store).openKata, {});
+  const oldScore = createScore(matchContext(legacy, '0-0'));
+  store.setItem(scoreKey(legacy.drawId, '0-0'), JSON.stringify(oldScore));
+  assert.equal(readDraw(category.id, store).openKata, undefined);
+  assert.deepEqual(currentScore(category.id, legacy.drawId, '0-0', store).scores, { red: 0, blue: 0 });
 });
 
 test('draw, scores and confirmed winners survive navigation and advance the correct red/blue entrant', () => {

@@ -2,7 +2,10 @@ import './theme.js?v=8';
 import { athleteDisplayName, buildCompetition } from './model.js?v=16';
 import { bracketEntrants, bracketRounds, groupSuffix, roundLabel, splitEntrants } from './bracket-model.js?v=21';
 import { getCategoryFullName } from './category-names.js?v=10';
-import { newDraw, saveDraw, readDraw, scoreKey, bracketMatchScores, prepareMatch, channelName, notifyMatch } from './score-session.js?v=23';
+import { newDraw, saveDraw, readDraw, scoreKey, bracketMatchScores, prepareMatch, channelName, notifyMatch, eliminationRounds } from './score-session.js?v=24';
+import { kataStage, openKataLabels } from './open-kata-model.js?v=1';
+import { kataTables } from './open-kata-view.js?v=1';
+import { startKataStage } from './open-kata-score.js?v=1';
 import { SIDES } from './score-model.js?v=16';
 import { cancelCategorySplit, categoryStorage, changeCategory, readCatalog, readCatalogWithVersion, redrawCategory, splitCategory, syncCategory } from './competition-api.js?v=10';
 import { matchSelection, openDisplayWindow, tatami, tatamiUrl } from './display.js?v=1';
@@ -50,7 +53,23 @@ function node(tag, className, text) {
 }
 
 function render(focusId) {
-  const rounds = bracketRounds(state);
+  const rounds = eliminationRounds(draw);
+  const gradeStage = draw.openKata && (kataStage(draw, 'semis') ? 'semis' : kataStage(draw, 'quarters') ? 'quarters' : null);
+  board.classList.toggle('kata-grades', Boolean(gradeStage));
+  document.querySelector('.bracket-legend').hidden = !rounds.length;
+  startMatch.dataset.stage = gradeStage || '';
+  if (!rounds.length) {
+    selectedMatch = null;
+    board.replaceChildren(kataTables(draw));
+    startMatch.disabled = redrawing || !gradeStage;
+    startMatch.textContent = openKataLabels[gradeStage] ?? 'În așteptare';
+    status.textContent = 'Sportivii evoluează pe rând și primesc câte trei note.';
+    reset.disabled = redrawing || !draw.openKata.updatedAt;
+    reviewLink.hidden = publicView || reviewPage || categoryStorage(category.id).resultReview !== 'pending';
+    if (!reviewLink.hidden) reviewLink.href = operatorCategoryUrl(category.id, tatami, true);
+    redraw.disabled = redrawing;
+    return;
+  }
   if (workflow && !reviewPage && !selectedMatch) {
     selectedMatch = rounds.flat().find(match => match.ready && !match.automatic && !match.winner)?.id;
   }
@@ -142,16 +161,17 @@ function render(focusId) {
     canvas.append(column);
   });
   board.replaceChildren(canvas);
-  const champion = rounds.at(-1)[0].winner;
+  if (gradeStage) board.prepend(kataTables(draw));
+  const champion = !draw.openKata && rounds.at(-1)[0].winner;
   reviewLink.hidden = publicView || reviewPage || categoryStorage(category.id).resultReview !== 'pending';
   if (!reviewLink.hidden) reviewLink.href = operatorCategoryUrl(category.id, tatami, true);
   const selected = rounds.flat().find(match => match.id === selectedMatch && match.ready && !match.automatic);
   if (!selected) selectedMatch = null;
-  startMatch.disabled = redrawing || !selected;
-  startMatch.textContent = selected?.winner ? 'Deschide meciul' : 'Start meci';
+  startMatch.disabled = redrawing || (!selected && !gradeStage);
+  startMatch.textContent = !selected && gradeStage ? openKataLabels[gradeStage] : selected?.winner ? 'Deschide meciul' : 'Start meci';
   status.textContent = selected ? `Meci selectat: ${athleteDisplayName(selected.sides[0].entrant.name)} / ${athleteDisplayName(selected.sides[1].entrant.name)}` : champion
     ? `${state.slots.filter(Boolean).length === 1 ? 'Un singur participant' : 'Câștigătorul categoriei'}: ${athleteDisplayName(champion.name)}${champion.club && !champion.members.length ? ` · ${champion.club}` : ''}`
-    : publicView ? 'Tragere oficială' : 'Selectează un meci, apoi apasă „Start meci”. Tururile libere se completează automat.';
+    : gradeStage ? 'Clasamentul etapelor cu note' : publicView ? 'Tragere oficială' : 'Selectează un meci, apoi apasă „Start meci”. Tururile libere se completează automat.';
   status.classList.toggle('has-champion', Boolean(champion));
   reset.disabled = redrawing || !Object.keys(state.winners).length;
   redraw.disabled = redrawing;
@@ -438,10 +458,16 @@ reset.addEventListener('click', () => persist((latest, storage) => {
     epochs[match.id] = (epochs[match.id] ?? 0) + 1;
     storage.removeItem(scoreKey(latest.drawId, match.id));
   }
-  return { ...latest, state: { ...latest.state, winners: {} }, results: {}, epochs };
+  return { ...latest, state: { ...latest.state, winners: {} }, results: {}, epochs, ...(latest.openKata ? { openKata: {} } : {}) };
 }));
 startMatch.addEventListener('click', async () => {
   const chosen = selectedMatch;
+  if (!chosen && startMatch.dataset.stage) {
+    startMatch.disabled = true;
+    try { await startKataStage(draw, startMatch.dataset.stage); }
+    catch (error) { startMatch.disabled = false; status.textContent = error.message; }
+    return;
+  }
   if (!chosen) return;
   startMatch.disabled = true;
   const popup = openDisplayWindow();

@@ -1,9 +1,9 @@
 import './bottom-menu.js?v=7';
 import { categoryStorage, readBrackets, readCatalog, syncCategory } from './competition-api.js?v=10';
-import { readDraw, channelName } from './score-session.js?v=22';
+import { readDraw, channelName } from './score-session.js?v=24';
 import { readCourse } from './course-session.js?v=2';
 import { filterKey, filterOptions, filterPublicCategories, publicCategories } from './public-brackets-model.js?v=2';
-import { courseView, drawView, entrantsView, node } from './public-bracket-view.js?v=5';
+import { courseView, drawView, entrantsView, node } from './public-bracket-view.js?v=6';
 
 const form = document.querySelector('.brackets-filters');
 const list = document.querySelector('#brackets-list');

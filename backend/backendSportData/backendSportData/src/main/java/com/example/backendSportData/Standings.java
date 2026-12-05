@@ -49,7 +49,7 @@ final class Standings {
         int limit = before.path("bronzeLimit").asInt() == 3 || !before.path(results).equals(after.path(results))
             ? CategoryRules.bronzeLimit(categoryId) : 2;
         var podium = podium(categoryId, proposed, limit);
-        boolean expanded = limit == 3 && podium != null && (timed ? after.path("athletes").size()
+        boolean expanded = !after.has("openKata") && limit == 3 && podium != null && (timed ? after.path("athletes").size()
             : after.path("state").path("slots").valueStream().filter(JsonNode::isObject).count()) >= 5;
         if (after.isObject() && (expanded || after.has("bronzeLimit"))) {
             var updated = (ObjectNode) proposed.deepCopy();
@@ -111,7 +111,8 @@ final class Standings {
         Instant date = null;
         var validWinners = new HashSet<String>();
         var validScores = new HashSet<String>();
-        for (int round = 0; sides.size() > 1; round++) {
+        boolean graded = draw.has("openKata");
+        for (int round = 0; sides.size() > (graded ? 8 : 1); round++) {
             List<Duel> duels = new ArrayList<>();
             List<Slot> next = new ArrayList<>();
             for (int index = 0; index < sides.size(); index += 2) {
@@ -155,6 +156,13 @@ final class Standings {
             sides = next;
         }
         require(validWinners.size() == winners.size() && validWinners.size() == results.size(), "Există rezultate pentru meciuri indisponibile.");
+        if (graded) {
+            require(scores.propertyNames().stream().allMatch(id -> id.matches("[0-9]{1,3}-[0-9]{1,3}")
+                && Integer.parseInt(id.substring(0, id.indexOf('-'))) < Integer.numberOfTrailingZeros(size) - 3),
+                "La Kata Open, ultimele opt poziții se arbitrează prin note.");
+            return OpenKata.podium(draw, sides.stream().allMatch(Slot::resolved)
+                ? sides.stream().map(Slot::entrant).filter(java.util.Objects::nonNull).toList() : null);
+        }
         if (finale == null || finale.loser() == null) return null;
         List<Placement> placements = new ArrayList<>();
         placements.add(new Placement(finale.winner(), 1));

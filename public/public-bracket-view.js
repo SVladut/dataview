@@ -1,5 +1,6 @@
-import { bracketRounds, roundLabel } from './bracket-model.js?v=21';
-import { bracketMatchScores } from './score-session.js?v=22';
+import { roundLabel } from './bracket-model.js?v=21';
+import { bracketMatchScores, eliminationRounds } from './score-session.js?v=24';
+import { kataTables } from './open-kata-view.js?v=1';
 import { athleteDisplayName } from './model.js?v=20';
 import { courseRanking, courseRun, formatCourseTime } from './course-model.js?v=3';
 import { entrantPeople, matchesPerson } from './public-brackets-model.js?v=2';
@@ -37,11 +38,13 @@ function slot(side, sideIndex, match, scores, filters) {
 }
 
 export function drawView(draw, storage, filters) {
-  const rounds = bracketRounds(draw.state);
+  const rounds = eliminationRounds(draw);
+  const grades = draw.openKata && kataTables(draw, entrant => isHighlighted(entrant, filters));
+  if (!rounds.length && grades) return grades;
   if (!rounds.length) return node('p', 'public-notice', 'Tragerea nu are meciuri afișabile.');
   const header = node('div', 'public-board-head');
   const finished = rounds.flat().filter(match => match.winner && !match.automatic).length;
-  const final = rounds.at(-1)[0].winner;
+  const final = !draw.openKata && rounds.at(-1)[0].winner;
   header.append(node('p', '', final && finished ? `Câștigător · ${athleteDisplayName(final.name)}`
     : `${finished} ${finished === 1 ? 'meci încheiat' : 'meciuri încheiate'}`));
   const scroller = node('div', 'public-board-scroll');
@@ -81,6 +84,7 @@ export function drawView(draw, storage, filters) {
   scroller.append(board);
   const wrapper = node('div', 'public-draw-view');
   wrapper.append(header, scroller);
+  if (grades) wrapper.append(grades);
   return wrapper;
 }
 

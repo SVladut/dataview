@@ -10,6 +10,7 @@ test('operator queue preserves timetable order and resumes categories waiting fo
     { categoryId: 'FKAT1', tatami: 'B', participantCount: 1 },
     { categoryId: 'MT3', tatami: 'B', participantCount: 1 },
     { categoryId: 'FKAT3', tatami: 'B', participantCount: 8 },
+    { categoryId: 'FKATOPEN2A', tatami: 'B', participantCount: 1 },
   ];
   const progress = [
     { categoryId: 'FKAT2A', status: 'awaiting-print' },
@@ -18,7 +19,7 @@ test('operator queue preserves timetable order and resumes categories waiting fo
   const queue = operatorQueue(categories, progress, '2');
   assert.deepEqual(queue.map(row => [row.categoryId, row.status]), [
     ['FKAT2A', 'awaiting-print'], ['FKAT2B', 'review-required'], ['FKAT1', 'no-matches'],
-    ['MT3', 'scheduled'], ['FKAT3', 'scheduled'],
+    ['MT3', 'scheduled'], ['FKAT3', 'scheduled'], ['FKATOPEN2A', 'scheduled'],
   ]);
   assert.equal(queue.find(row => row.actionable).categoryId, 'FKAT2B');
   progress[1].status = 'printed';

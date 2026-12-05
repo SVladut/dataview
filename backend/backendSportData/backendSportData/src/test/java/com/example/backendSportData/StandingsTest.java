@@ -16,6 +16,51 @@ class StandingsTest {
     private final JsonMapper json = new JsonMapper();
 
     @Test
+    void gradedOpenKataReplaysOnlyTiesAndPrintsBothBronzesFromFreshSemifinalMarks() throws Exception {
+        String category = "FKATOPEN1A";
+        var document = json.createObjectNode();
+        document.putObject("scores");
+        var draw = document.putObject("draw").put("categoryId", category).put("categoryName", "Kata Open · Grupa A")
+            .put("version", 1).put("drawId", "draw");
+        draw.putObject("results");
+        var state = draw.putObject("state");
+        state.putObject("winners");
+        var slots = state.putArray("slots");
+        for (String id : List.of("a", "b", "c", "d", "e", "f")) slots.addObject().put("id", id).put("name", id);
+        slots.addNull().addNull();
+        var grades = draw.putObject("openKata").put("updatedAt", 1200);
+        var quarters = grades.putArray("quarters");
+        quarters.add(json.readTree("""
+            {"a":[78,78,78],"b":[61,62,65],"c":[60,62,66],"d":[60,63,65],"e":[63,60,65],"f":[65,63,60]}
+            """));
+        assertNull(Standings.from(category, document));
+        var tie = quarters.addObject();
+        tie.set("a", json.readTree("[60,60,60]"));
+        assertThrows(ResponseStatusException.class, () -> Standings.from(category, document));
+        tie.remove("a");
+        tie.set("d", json.readTree("[65,65,65]"));
+        tie.set("e", json.readTree("[68,68,68]"));
+        tie.set("f", json.readTree("[68,68,68]"));
+        var semis = grades.putArray("semis");
+        semis.add(json.readTree("""
+            {"a":[60,63,65],"b":[61,62,65],"c":[60,62,66],"f":[71,71,71]}
+            """));
+        assertThrows(ResponseStatusException.class, () -> Standings.from(category, document));
+        quarters.add(json.readTree("""
+            {"e":[65,65,65],"f":[70,70,70]}
+            """));
+        var result = Standings.confirmAwards(category, json.createObjectNode(), document).result();
+        assertEquals(List.of("F", "B", "C", "A"), result.pages().stream().map(Standings.DiplomaPage::name).toList());
+        assertEquals(List.of(1, 2, 3, 3), result.pages().stream().map(Standings.DiplomaPage::place).toList());
+        try (var pdf = Loader.loadPDF(new DiplomaPdf().generate(category, result, Instant.ofEpochMilli(1200)))) {
+            assertEquals(4, pdf.getNumberOfPages());
+            assertEquals(2, new PDFTextStripper().getText(pdf).lines().filter(line -> line.strip().equals("LOCUL 3")).count());
+        }
+        ((ObjectNode) semis.get(0)).set("f", json.readTree("[7.1,71,71]"));
+        assertThrows(ResponseStatusException.class, () -> Standings.from(category, document));
+    }
+
+    @Test
     void courseRanksPenalizedTimesWithTwoBronzes() {
         var document = json.readTree("""
             {"scores":{},"course":{"version":1,"categoryId":"FT1","categoryName":"Traseu feminin",
