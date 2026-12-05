@@ -61,12 +61,13 @@ export function createDiplomaWorkspace({ request, onSave = () => {}, onEdit = ()
           <label>Data diplomei<input id="diploma-edit-date" type="date" min="1900-01-01" max="2100-12-31" required></label>
           <div class="diploma-editor-divider"></div>
           <h3 id="diploma-editor-page-title">Datele sportivului</h3>
-          <label>Nume sportiv<input id="diploma-edit-name" maxlength="240" required autocomplete="off"></label>
-          <label>Club<input id="diploma-edit-club" maxlength="240" required autocomplete="off"></label>
-          <label>Locul obținut<select id="diploma-edit-place"><option value="1">Locul 1</option><option value="2">Locul 2</option><option value="3">Locul 3</option></select></label>
+          <label><span id="diploma-edit-name-label">Nume sportiv</span><input id="diploma-edit-name" maxlength="240" required autocomplete="off"></label>
+          <label id="diploma-edit-club-field">Club<input id="diploma-edit-club" maxlength="240" required autocomplete="off"></label>
+          <label>Locul obținut<select id="diploma-edit-place"></select></label>
         </fieldset>
         <p class="diploma-editor-help">Folosește selectorul de sus pentru a corecta fiecare diplomă. Categoria și data se aplică tuturor paginilor.</p>
-        <p class="diploma-editor-help">Pe diploma pretipărită se imprimă doar locul, categoria și numele sportivului, pe A4 orizontal, pe o singură față. Clubul și data rămân în evidență. Poți salva și fără corecții pentru a aplica formatul nou unui PDF vechi.</p>
+        <p class="diploma-editor-help" id="diploma-athlete-help">Pe diploma pretipărită se imprimă doar locul, categoria și numele sportivului, pe A4 orizontal, pe o singură față. Clubul și data rămân în evidență. Poți salva și fără corecții pentru a aplica formatul nou unui PDF vechi.</p>
+        <p class="diploma-editor-help" id="diploma-club-help" hidden>Pe diploma pretipărită se imprimă locul, titlul și numele clubului, pe A4 orizontal, pe o singură față.</p>
         <p class="diploma-editor-help">La salvare, PDF-ul este refăcut și pus în coada de imprimare. Scorurile și clasamentul competiției rămân neschimbate.</p>
       </form>
       <section class="diploma-viewer" aria-label="Previzualizarea documentului">
@@ -101,6 +102,7 @@ export function createDiplomaWorkspace({ request, onSave = () => {}, onEdit = ()
   const fingerprint = () => editData ? JSON.stringify(editData.document) : '';
   const dirty = () => Boolean(editData && fingerprint() !== baseline);
   const call = (action, options = {}) => request(file, action, { ...options, signal: controller.signal });
+  const isClubRanking = () => file.categoryId === 'clasament-cluburi';
 
   function notice(text, error = false) {
     status.textContent = text;
@@ -137,7 +139,7 @@ export function createDiplomaWorkspace({ request, onSave = () => {}, onEdit = ()
     const draft = editData.document;
     $('diploma-edit-category').value = draft.categoryName;
     $('diploma-edit-date').value = draft.date;
-    $('diploma-editor-page-title').textContent = `Sportiv · diploma ${page + 1} din ${draft.pages.length}`;
+    $('diploma-editor-page-title').textContent = `${isClubRanking() ? 'Club' : 'Sportiv'} · diploma ${page + 1} din ${draft.pages.length}`;
     for (const key of ['name', 'club', 'place']) $('diploma-edit-' + key).value = draft.pages[page][key];
   }
 
@@ -189,6 +191,11 @@ export function createDiplomaWorkspace({ request, onSave = () => {}, onEdit = ()
       if (opened !== version || !dialog.open) return;
       editData = data;
       baseline = previewed = fingerprint();
+      const lastPlace = isClubRanking() ? data.document.pages.length : 3;
+      $('diploma-edit-place').replaceChildren(...Array.from({ length: lastPlace }, (_, index) => {
+        const place = index + 1;
+        return new Option(`Locul ${place}`, String(place));
+      }));
       editMode(true);
       fields();
       pageOptions();
@@ -204,6 +211,12 @@ export function createDiplomaWorkspace({ request, onSave = () => {}, onEdit = ()
     const opened = ++version;
     ++imageVersion;
     file = selected;
+    const clubRanking = isClubRanking();
+    $('diploma-edit-name-label').textContent = clubRanking ? 'Nume club' : 'Nume sportiv';
+    $('diploma-edit-club-field').hidden = clubRanking;
+    $('diploma-edit-club').disabled = clubRanking;
+    $('diploma-athlete-help').hidden = clubRanking;
+    $('diploma-club-help').hidden = !clubRanking;
     downloadUrl = url;
     editData = undefined;
     pages = [];
@@ -264,7 +277,8 @@ export function createDiplomaWorkspace({ request, onSave = () => {}, onEdit = ()
       if (save) {
         editData = result;
         baseline = previewed = fingerprint();
-        file = { ...file, categoryName: result.document.categoryName, revision: result.revision, status: 'pending', printed: false };
+        file = { ...file, categoryName: isClubRanking() ? file.categoryName : result.document.categoryName,
+          revision: result.revision, status: 'pending', printed: false };
         $('diploma-workspace-category').textContent = `${file.categoryId} · ${file.categoryName}`;
         editMode(false);
         await onSave();
@@ -328,6 +342,7 @@ export function createDiplomaWorkspace({ request, onSave = () => {}, onEdit = ()
       const value = event.target.value;
       if (key === 'category' || key === 'date') editData.document[key === 'category' ? 'categoryName' : key] = value;
       else editData.document.pages[page][key] = key === 'place' ? Number(value) : value;
+      if (key === 'name' && isClubRanking()) editData.document.pages[page].club = value;
       updateControls();
       notice('Modificări nesalvate. Actualizează previzualizarea pentru a le verifica.');
     });

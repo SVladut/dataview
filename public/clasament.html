@@ -10,8 +10,8 @@
     <link rel="icon" href="./favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="./styles.css?v=20">
     <link rel="stylesheet" href="./bottom-menu.css?v=2">
-    <link rel="stylesheet" href="./clasament.css?v=1">
-    <script src="./clasament.js?v=3" type="module"></script>
+    <link rel="stylesheet" href="./clasament.css?v=2">
+    <script src="./clasament.js?v=4" type="module"></script>
   </head>
   <body>
     <main class="container rankings-main">
@@ -28,7 +28,9 @@
           <span class="sr-only">Caută în clasament</span>
           <input type="search" id="rankings-search" placeholder="Caută în clasament…" autocomplete="off">
         </label>
+        <button type="button" id="queue-club-diplomas" class="theme-toggle" hidden>Pune diplomele cluburilor în coada de printare</button>
       </div>
+      <div class="rankings-feedback" id="club-diploma-feedback" hidden><p role="status" id="club-diploma-status"></p></div>
       <div class="rankings-feedback">
         <p id="rankings-status" role="status">Se încarcă clasamentul…</p>
         <button type="button" id="rankings-retry" class="quiet-button" hidden>Reîncearcă</button>

@@ -217,6 +217,12 @@ class CompetitionApi {
         return noCache(categories.medalRankings());
     }
 
+    @PostMapping("/operator/rankings/club-diplomas")
+    ResponseEntity<Diplomas.RankingBatch> queueClubDiplomas(HttpServletRequest request) {
+        access.operator(request);
+        return noCache(diplomas.enqueueClubRankings(categories::medalRankings));
+    }
+
     @GetMapping("/live/results")
     ResponseEntity<LiveResults> liveResults() {
         return noCache(new LiveResults(diplomas.completions(), System.currentTimeMillis()));

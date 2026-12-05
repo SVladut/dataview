@@ -1,4 +1,4 @@
-import { createDiplomaWorkspace, diplomaActions } from './diploma-workspace.js?v=2';
+import { createDiplomaWorkspace, diplomaActions } from './diploma-workspace.js?v=3';
 import { diplomaCanvas } from './diploma-pdf.js?v=6';
 
 const $ = id => document.getElementById(id);

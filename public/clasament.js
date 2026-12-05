@@ -1,5 +1,5 @@
 import './bottom-menu.js?v=7';
-import { readCatalog } from './competition-api.js?v=8';
+import { operatorRequest, readCatalog } from './competition-api.js?v=8';
 import { searchKey } from './model.js?v=21';
 import { node } from './public-bracket-view.js?v=2';
 
@@ -11,6 +11,9 @@ const status = document.querySelector('#rankings-status');
 const retry = document.querySelector('#rankings-retry');
 const search = document.querySelector('#rankings-search');
 const tabs = document.querySelectorAll('.rankings-views button');
+const queueDiplomas = document.querySelector('#queue-club-diplomas');
+const diplomaFeedback = document.querySelector('#club-diploma-feedback');
+const diplomaStatus = document.querySelector('#club-diploma-status');
 const numbers = new Intl.NumberFormat('ro-RO');
 let view = 'clubs';
 let report;
@@ -33,6 +36,7 @@ function render() {
   const athletes = view === 'athletes';
   caption.textContent = athletes ? 'Clasamentul sportivilor' : 'Clasament pe cluburi';
   heading.textContent = athletes ? 'Sportiv' : 'Club';
+  queueDiplomas.hidden = diplomaFeedback.hidden = athletes || !report?.clubs.length;
   if (!report) return;
   const terms = searchKey(search.value).split(/\s+/).filter(Boolean);
   const rows = report[view].filter(item => {
@@ -76,6 +80,20 @@ for (const tab of tabs) {
 }
 search.addEventListener('input', render);
 retry.addEventListener('click', load);
+queueDiplomas.addEventListener('click', async () => {
+  queueDiplomas.disabled = true;
+  diplomaStatus.textContent = 'Se pregătesc diplomele cluburilor…';
+  try {
+    const response = await operatorRequest('operator/rankings/club-diplomas', { method: 'POST' });
+    const { count, changed } = await response.json();
+    const label = count === 1 ? '1 diplomă' : `${numbers.format(count)} diplome`;
+    diplomaStatus.textContent = changed ? `${label} în lista de printare.` : 'Diplomele acestui clasament sunt deja în lista de printare.';
+  } catch (error) {
+    diplomaStatus.textContent = error.message;
+  } finally {
+    queueDiplomas.disabled = false;
+  }
+});
 document.addEventListener('visibilitychange', load);
 setInterval(load, 12000);
 load();

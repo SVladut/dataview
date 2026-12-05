@@ -18,6 +18,7 @@
 .rankings-views button[aria-pressed=true] { border-color: var(--male); color: var(--male); background: var(--male-badge); }
 .rankings-search input { width: min(230px, 100%); min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); font-size: .875rem; }
 .rankings-search input::placeholder { color: var(--muted); opacity: 1; }
+#queue-club-diplomas:disabled { opacity: .55; cursor: default; }
 .rankings-feedback { display: flex; gap: 10px; align-items: baseline; color: var(--muted); font-size: .875rem; }
 .rankings-feedback p { margin: 0 0 12px; }
 .rankings-feedback p:empty { display: none; }

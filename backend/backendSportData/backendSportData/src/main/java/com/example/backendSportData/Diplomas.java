@@ -3,6 +3,7 @@ package com.example.backendSportData;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import tools.jackson.databind.json.JsonMapper;
@@ -23,11 +24,16 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.Locale;
+import java.util.function.Supplier;
 import java.io.IOException;
 
 @Service
 class Diplomas {
+    static final String CLUB_RANKINGS = "clasament-cluburi";
+    private static final String CLUB_RANKINGS_LABEL = "Clasament pe cluburi";
+
     record Claim(UUID id, UUID token, String categoryId) {}
+    record RankingBatch(int count, boolean changed) {}
     record Completion(String categoryId, long completedAt) {}
     record File(String categoryId, byte[] content) {}
     record Entry(UUID id, String categoryId, String categoryName, LocalDateTime resultAt, boolean active,
@@ -53,30 +59,49 @@ class Diplomas {
         this.json = json;
     }
 
+    @Transactional(isolation = Isolation.REPEATABLE_READ)
+    RankingBatch enqueueClubRankings(Supplier<MedalRankings.Report> rankings) {
+        // The print queue requires a category row. Lock this reserved row before reading the standings.
+        jdbc.sql("""
+            insert into victorycup_category_state (category_id, document) values (:category, json_object())
+            on duplicate key update category_id = :category
+            """).param("category", CLUB_RANKINGS).update();
+        var pages = rankings.get().clubs().stream()
+            .map(club -> new Standings.DiplomaPage(club.name(), club.name(), club.rank())).toList();
+        if (pages.isEmpty()) throw error(HttpStatus.CONFLICT, "Nu sunt cluburi în clasament.");
+        boolean changed = queue(CLUB_RANKINGS, CLUB_RANKINGS_LABEL, new Standings.Result("VICTORY CUP", null, pages));
+        return new RankingBatch(pages.size(), changed);
+    }
+
     void synchronize(String category, Standings.Result result) {
         if (result == null) {
             supersede(category);
             return;
         }
+        queue(category, result.categoryName(), result);
+    }
+
+    private boolean queue(String category, String label, Standings.Result result) {
         String key = signature(category, result);
         var previous = jdbc.sql("select podium_key from victorycup_diplomas where category_id = :category and active")
             .param("category", category).query(String.class).optional();
-        if (previous.filter(key::equals).isPresent()) return;
+        if (previous.filter(key::equals).isPresent()) return false;
         supersede(category);
         int reactivated = jdbc.sql("""
             update victorycup_diplomas set active = true,
               status = case when status = 'superseded' then 'pending' else status end
             where category_id = :category and podium_key = :key
             """).param("category", category).param("key", key).update();
-        if (reactivated != 0) return;
+        if (reactivated != 0) return true;
         Instant date = result.date() == null ? Instant.now() : result.date();
         jdbc.sql("""
             insert into victorycup_diplomas (id, category_id, category_name, podium_key, result_at, pdf, editable_document)
             values (:id, :category, :name, :key, :date, :pdf, :document)
-            """).params(Map.of("id", UUID.randomUUID().toString(), "category", category, "name", result.categoryName(),
+            """).params(Map.of("id", UUID.randomUUID().toString(), "category", category, "name", label,
                 "key", key, "date", LocalDateTime.ofInstant(date, ZoneOffset.UTC), "pdf", pdf.generate(category, result, date),
                 "document", json.writeValueAsString(new Draft(DiplomaPdf.categoryTitle(result.categoryName()),
                     LocalDate.ofInstant(date, BUCHAREST), result.pages())))).update();
+        return true;
     }
 
     private void supersede(String category) {
@@ -107,8 +132,8 @@ class Diplomas {
     List<Completion> completions() {
         return jdbc.sql("""
             select category_id, cast(unix_timestamp(created_at) * 1000 as signed) as completed_at
-            from victorycup_diplomas where active
-            """).query(Completion.class).list();
+            from victorycup_diplomas where active and category_id <> :clubRankings
+            """).param("clubRankings", CLUB_RANKINGS).query(Completion.class).list();
     }
 
     List<Entry> list(boolean history) {
@@ -160,7 +185,7 @@ class Diplomas {
     List<byte[]> previewDraft(UUID id, Edit edit) throws IOException {
         var saved = saved(id, false);
         checkEdit(saved, edit);
-        var draft = validate(edit.document());
+        var draft = validate(edit.document(), CLUB_RANKINGS.equals(saved.categoryId()));
         return DiplomaPdf.renderPages(generateDraft(saved.categoryId(), draft), 110);
     }
 
@@ -175,8 +200,9 @@ class Diplomas {
         if (saved.status().equals("printing") || saved.status().equals("review")) {
             throw error(HttpStatus.CONFLICT, "Confirmă mai întâi imprimarea exemplarului existent, apoi redeschide editorul.");
         }
-        var draft = validate(edit.document());
-        String label = draft.categoryName().equals(DiplomaPdf.categoryTitle(saved.categoryName()))
+        boolean clubRankings = CLUB_RANKINGS.equals(category);
+        var draft = validate(edit.document(), clubRankings);
+        String label = clubRankings || draft.categoryName().equals(DiplomaPdf.categoryTitle(saved.categoryName()))
             ? saved.categoryName() : draft.categoryName();
         byte[] content = generateDraft(category, draft);
         jdbc.sql("""
@@ -234,16 +260,24 @@ class Diplomas {
     }
 
     static Draft validate(Draft draft) {
+        return validate(draft, false);
+    }
+
+    private static Draft validate(Draft draft, boolean clubRankings) {
         if (draft == null || draft.date() == null || draft.date().getYear() < 1900 || draft.date().getYear() > 2100
-            || draft.pages() == null || draft.pages().isEmpty() || draft.pages().size() > 40) {
-            throw error(HttpStatus.BAD_REQUEST, "Completează data și cel puțin o diplomă (maximum 40).");
+            || draft.pages() == null || draft.pages().isEmpty() || (!clubRankings && draft.pages().size() > 40)) {
+            throw error(HttpStatus.BAD_REQUEST, clubRankings ? "Completează data și cel puțin o diplomă."
+                : "Completează data și cel puțin o diplomă (maximum 40).");
         }
         String category = text(DiplomaPdf.categoryTitle(text(draft.categoryName(), "categoria")), "categoria");
+        int lastPlace = clubRankings ? draft.pages().size() : 3;
         var pages = draft.pages().stream().map(page -> {
-            if (page == null || page.place() < 1 || page.place() > 3) {
-                throw error(HttpStatus.BAD_REQUEST, "Locul trebuie să fie 1, 2 sau 3.");
+            if (page == null || page.place() < 1 || page.place() > lastPlace) {
+                throw error(HttpStatus.BAD_REQUEST, clubRankings ? "Locul trebuie să fie între 1 și " + lastPlace + "."
+                    : "Locul trebuie să fie 1, 2 sau 3.");
             }
-            return new Standings.DiplomaPage(text(page.name(), "numele sportivului").toUpperCase(Locale.forLanguageTag("ro-RO")),
+            String name = text(page.name(), clubRankings ? "numele clubului" : "numele sportivului");
+            return new Standings.DiplomaPage(name.toUpperCase(Locale.forLanguageTag("ro-RO")),
                 text(page.club(), "clubul"), page.place());
         }).toList();
         return new Draft(category, draft.date(), pages);

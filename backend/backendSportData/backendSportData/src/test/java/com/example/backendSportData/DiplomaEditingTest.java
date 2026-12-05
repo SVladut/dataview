@@ -142,6 +142,52 @@ class DiplomaEditingTest {
     }
 
     @Test
+    void queuesOneDiplomaPerClubWithOfficialPlacesAndDeduplicatesRetries() throws Exception {
+        var db = new Fixture();
+        db.row.put("podium_key", null);
+        var categories = mock(Categories.class);
+        when(categories.medalRankings()).thenReturn(new MedalRankings.Report(List.of(
+            new MedalRankings.Row(1, "Club Brașov", List.of(), 1, 0, 0, 3),
+            new MedalRankings.Row(1, "Club Sibiu", List.of(), 1, 0, 0, 3),
+            new MedalRankings.Row(3, "Club Iași", List.of(), 0, 0, 1, 1),
+            new MedalRankings.Row(4, "Club Bacău", List.of(), 0, 0, 0, 0)
+        ), List.of(new MedalRankings.Row(1, "ANA ȚARĂ", List.of("Club Brașov"), 1, 0, 0, 3))));
+        var access = new Access("operator", "printer", "import", "1234");
+        var api = new CompetitionApi(access, null, categories, db.service(), null);
+        var request = new MockHttpServletRequest();
+        assertThrows(ResponseStatusException.class, () -> api.queueClubDiplomas(request));
+        verifyNoInteractions(categories);
+        assertTrue(db.writes.isEmpty());
+
+        request.getSession().setAttribute("victorycup.operator", true);
+        assertEquals(new Diplomas.RankingBatch(4, true), api.queueClubDiplomas(request).getBody());
+        var insert = db.writes.stream().filter(write -> write.sql().contains("insert into victorycup_diplomas"))
+            .findFirst().orElseThrow();
+        assertEquals(Diplomas.CLUB_RANKINGS, insert.params().get("category"));
+        assertEquals("Clasament pe cluburi", insert.params().get("name"));
+        var draft = JSON.readValue((String) insert.params().get("document"), Diplomas.Draft.class);
+        assertEquals("VICTORY CUP", draft.categoryName());
+        assertEquals(List.of(1, 1, 3, 4), draft.pages().stream().map(Standings.DiplomaPage::place).toList());
+        try (var pdf = Loader.loadPDF((byte[]) insert.params().get("pdf"))) {
+            assertEquals(4, pdf.getNumberOfPages());
+            for (int i = 0; i < draft.pages().size(); i++) {
+                var stripper = new PDFTextStripper();
+                stripper.setStartPage(i + 1);
+                stripper.setEndPage(i + 1);
+                var page = draft.pages().get(i);
+                assertEquals(List.of("LOCUL " + page.place(), "VICTORY CUP", page.name().toUpperCase(Locale.ROOT)),
+                    stripper.getText(pdf).lines().toList());
+            }
+        }
+
+        db.writes.clear();
+        assertEquals(new Diplomas.RankingBatch(4, false), api.queueClubDiplomas(request).getBody());
+        assertEquals(1, db.writes.size());
+        assertTrue(db.writes.get(0).sql().contains("insert into victorycup_category_state"));
+        assertEquals(4, db.service().rebuild(ID, new Diplomas.Edit(0, draft)).document().pages().get(3).place());
+    }
+
+    @Test
     void loadsLegacyDiplomasFromTheirMatchingOfficialResultWithoutChangingTheirDate() throws Exception {
         var db = new Fixture();
         db.state = """
@@ -207,6 +253,13 @@ class DiplomaEditingTest {
                     if (method.equals("params")) { params.putAll(call.getArgument(0)); return call.getMock(); }
                     if (method.equals("update")) {
                         writes.add(new Write(sql, new HashMap<>(params)));
+                        if (sql.contains("insert into victorycup_diplomas")) {
+                            row.put("podium_key", params.get("key"));
+                            row.put("category_id", params.get("category"));
+                            row.put("category_name", params.get("name"));
+                            row.put("editable_document", params.get("document"));
+                        }
+                        if (sql.contains("set active = true")) return 0;
                         if (sql.contains("set revision = revision + 1")) {
                             row.put("revision", (long) row.get("revision") + 1);
                             row.put("editable_document", params.get("document")); row.put("status", "pending");
