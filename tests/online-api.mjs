@@ -61,13 +61,13 @@ function storage() {
   return { getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, value) };
 }
 
-async function upload(category, document) {
+async function upload(category, document, expected = document) {
   const path = `categories/${category}/state`;
   const state = await (await api(path)).json();
   const body = { revision: state.revision, document };
   const saved = await (await expect(await api(path, { method: 'PUT', body, cookie }), 200)).json();
   assert.equal(saved.revision, state.revision + 1);
-  assert.deepEqual((await (await api(path)).json()).document, document);
+  assert.deepEqual((await (await api(path)).json()).document, expected);
   await expect(await api(path, { method: 'PUT', body, cookie }), 409);
 }
 
@@ -107,6 +107,9 @@ try {
   assert.equal((await fetch(new URL('/data/registrations.json', url))).status, 404);
 
   const [teams, course] = buildCompetition(sample).categories.sort((a, b) => b.id.localeCompare(a.id));
+  const rankings = async () => (await (await expect(await api('rankings'), 200)).json());
+  const initialRanks = await rankings();
+  assert.deepEqual(initialRanks.clubs.filter(row => /^Club [0-3]$/.test(row.name)).map(row => row.points), [0, 0, 0, 0]);
   const teamsStorage = storage();
   const timetableStatus = async categoryId => {
     const rows = await (await expect(await api('brackets/timetable/progress'), 200)).json();
@@ -173,7 +176,6 @@ try {
     assert.equal(await timetableStatus(teams.id), id === '1-0' ? 'awaiting-print' : 'started');
   }
   const finalSelection = { category: teams.id, draw: draw.drawId, match: '1-0', epoch: scores['1-0'].epoch, podium: true };
-  const rankings = async () => (await (await expect(await api('rankings'), 200)).json());
   const teamRanks = await rankings();
   assert.deepEqual(teamRanks.athletes.filter(row => row.name.startsWith('ȘTEFAN TEST ')).map(row => row.points), [3, 3, 2, 2, 1, 1, 1, 1]);
   assert.equal(teamRanks.clubs.filter(row => /^Club [0-3]$/.test(row.name)).reduce((sum, row) => sum + row.points, 0), 14);
@@ -256,7 +258,8 @@ try {
       assert.equal(await timetableStatus(course.id), 'started');
     }
   }
-  await upload(course.id, { course: JSON.parse(courseStorage.getItem(courseKey(course.id))), scores: {}, draw: null });
+  const courseResult = { course: JSON.parse(courseStorage.getItem(courseKey(course.id))), scores: {}, draw: null };
+  await upload(course.id, courseResult, { ...courseResult, course: { ...courseResult.course, bronzeLimit: 3 } });
   await expect(await api('displays/alt-tatami', { method: 'PUT', cookie, body: {
     revision: 0, selection: { category: course.id, athlete: course.participants[4].id, podium: true },
   } }), 200);
@@ -277,7 +280,7 @@ try {
   const options = { cookie: deskCookie, token: job.token };
   await expect(await api(route + '/pages', { ...options, token: reserved.token }), 409);
   const pages = await (await expect(await api(route + '/pages', options), 200)).json();
-  assert.equal(pages.length, 4);
+  assert.equal(pages.length, 5);
   for (const png of pages) assert.equal(Buffer.from(png, 'base64').subarray(1, 4).toString(), 'PNG');
   await expect(await api(route + '/begin', { ...options, method: 'POST' }), 204);
   await expect(await api(route + '/submitted', { ...options, method: 'POST' }), 204);
@@ -293,8 +296,9 @@ try {
   const editorRoute = `print-desk/files/${job.id}`;
   await expect(await api(editorRoute + '/editor'), 401);
   const originalDiploma = await (await expect(await api(editorRoute + '/editor', { cookie: deskCookie }), 200)).json();
+  assert.deepEqual(originalDiploma.document.pages.map(page => page.place), [1, 2, 3, 3, 3]);
   const preview = await (await expect(await api(editorRoute + '/preview', { cookie: deskCookie }), 200)).json();
-  assert.equal(preview.length, 4);
+  assert.equal(preview.length, 5);
   assert.equal((await deskFile()).printed, true);
   const editedDiploma = structuredClone(originalDiploma);
   editedDiploma.document.pages[0].name = 'Nume corectat';
@@ -302,7 +306,7 @@ try {
   const unsaved = await (await expect(await api(editorRoute + '/preview', {
     method: 'POST', cookie: deskCookie, body: editedDiploma,
   }), 200)).json();
-  assert.equal(unsaved.length, 4);
+  assert.equal(unsaved.length, 5);
   assert.equal((await deskFile()).revision, originalDiploma.revision);
   assert.equal((await deskFile()).printed, true);
   const officialCourse = await (await api(`categories/${course.id}/state`)).json();

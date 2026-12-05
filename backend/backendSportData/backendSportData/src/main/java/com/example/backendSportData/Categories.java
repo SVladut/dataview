@@ -137,8 +137,7 @@ class Categories {
             order by s.category_id
             """).query((rs, row) ->
             new ExportDraw(rs.getString(1), rs.getString(2), json.readTree(rs.getString(3)))).list();
-        return completed.isEmpty() ? new MedalRankings.Report(List.of(), List.of())
-            : MedalRankings.from(registrations.catalog().document(), completed);
+        return MedalRankings.from(registrations.catalog().document(), completed);
     }
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
@@ -808,14 +807,14 @@ class Categories {
     }
 
     private Snapshot save(String id, Snapshot saved, JsonNode document) {
-        String serialized = serialize(document);
-        var result = Standings.from(id, document);
+        var awarded = Standings.confirmAwards(id, saved.document(), document);
+        String serialized = serialize(awarded.document());
         jdbc.sql("""
             update victorycup_category_state set revision = revision + 1, document = :data, updated_at = now(3)
             where category_id = :id
             """).param("id", id).param("data", serialized).update();
-        diplomas.synchronize(id, result);
-        return new Snapshot(saved.revision() + 1, document, saved.parentCategoryId());
+        diplomas.synchronize(id, awarded.result());
+        return new Snapshot(saved.revision() + 1, awarded.document(), saved.parentCategoryId());
     }
 
     private String serialize(JsonNode document) {

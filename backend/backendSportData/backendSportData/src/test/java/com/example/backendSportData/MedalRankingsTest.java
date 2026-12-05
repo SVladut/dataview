@@ -45,6 +45,42 @@ class MedalRankingsTest {
     }
 
     @Test
+    void includesRegisteredClubsAtZeroBeforeAndAfterTheFirstPodium() {
+        var catalog = json.readTree("""
+            {"athletes":[
+                {"id":"a","name":"Ana","club":"Club Vechi"},
+                {"id":"b","name":"Bea","club":"Club Brașov"},
+                {"id":"c","name":"Cora","club":"club brasov"},
+                {"id":"d","name":"Dora","club":"Club Arad"},
+                {"id":"e","name":"Eva","club":"Club Fără Înscrieri"}
+            ],"registrations":[
+                {"athleteId":"a","categoryId":"FT1","club":"Club Sibiu"},
+                {"athleteId":"b","categoryId":"FT1"},
+                {"athleteId":"c","categoryId":"FKAT1"},
+                {"athleteId":"d","categoryId":"FKAT2"}
+            ]}
+            """);
+        var initial = MedalRankings.from(catalog, List.of());
+        assertEquals(List.of(
+            new MedalRankings.Row(1, "Club Arad", List.of(), 0, 0, 0, 0),
+            new MedalRankings.Row(1, "Club Brașov", List.of(), 0, 0, 0, 0),
+            new MedalRankings.Row(1, "Club Sibiu", List.of(), 0, 0, 0, 0)
+        ), initial.clubs());
+        assertTrue(initial.athletes().isEmpty());
+
+        var completed = course("FT1", """
+            [{"id":"a","name":"Ana","club":"Club Sibiu"},{"id":"b","name":"Bea","club":"Club Brașov"}]
+            """, true);
+        var report = MedalRankings.from(catalog, List.of(completed));
+        assertEquals(List.of(
+            new MedalRankings.Row(1, "Club Sibiu", List.of(), 1, 0, 0, 3),
+            new MedalRankings.Row(2, "Club Brașov", List.of(), 0, 1, 0, 2),
+            new MedalRankings.Row(3, "Club Arad", List.of(), 0, 0, 0, 0)
+        ), report.clubs());
+        assertEquals(List.of("ANA", "BEA"), report.athletes().stream().map(MedalRankings.Row::name).toList());
+    }
+
+    @Test
     void confirmedPodiumsUseSharedRanksAndPartialRunsAwardNothing() {
         var catalog = json.readTree("{\"athletes\":[],\"registrations\":[]}");
         var completed = course("FT1", """

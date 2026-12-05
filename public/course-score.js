@@ -1,6 +1,6 @@
 import { athleteDisplayName } from './model.js?v=16';
 import { withoutGroupSuffix } from './category-names.js?v=11';
-import { changeCourseRun, courseElapsed, courseRanking, courseRun, formatCourseTime, nextCourseAthlete, PENALTY_SECONDS } from './course-model.js?v=2';
+import { changeCourseRun, courseElapsed, courseRanking, courseRun, formatCourseTime, nextCourseAthlete, PENALTY_SECONDS } from './course-model.js?v=3';
 import { readCourse, updateCourse } from './course-session.js?v=2';
 import { categoryStorage, changeCategory, selectDisplay, serverNow, syncCategory } from './competition-api.js?v=5';
 import { courseSelection, openDisplayWindow, tatami, tatamiUrl } from './display.js?v=1';

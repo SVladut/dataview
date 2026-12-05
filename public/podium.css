@@ -215,6 +215,8 @@
   to { transform: perspective(360px) rotateY(0) scale(1); }
 }
 @media (min-width: 701px), (orientation: landscape) {
+  .podium-places:has(> :nth-child(5)) { grid-template-columns: 1fr 1.16fr 1.36fr 1fr 1fr; }
+  .podium-places:has(> :nth-child(5)) > .podium-place:nth-child(3) { order: -2; }
   .podium-places:has(> :nth-child(4)) [data-place="3"] .podium-name {
     min-height: 2lh;
     align-content: center;

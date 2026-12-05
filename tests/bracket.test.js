@@ -27,6 +27,10 @@ test('podium ranks the finalists and gives both defeated semifinalists equal thi
     { place: 1, entrant: e }, { place: 2, entrant: c },
     { place: 3, entrant: b }, { place: 3, entrant: h },
   ]);
+  assert.deepEqual(podiumPlaces(complete, 3), [
+    { place: 1, entrant: e }, { place: 2, entrant: c },
+    { place: 3, entrant: b }, { place: 3, entrant: h }, { place: 3, entrant: f },
+  ]);
   assert.deepEqual(podiumPlaces(selectWinner(complete, 1, 1, h.id)), []);
 });
 
@@ -34,6 +38,17 @@ test('podium omits places without a defeated opponent, including automatic byes'
   for (const [count, places] of [[0, []], [1, []], [2, [1, 2]], [3, [1, 2, 3]]]) {
     assert.deepEqual(podiumPlaces(recordRemainingMatches(createBracket(entrants(count)))).map(result => result.place), places);
   }
+});
+
+test('a third bronze requires a played quarterfinal, even when the champion had a bye', () => {
+  const [a, b, c, d, e] = entrants(5);
+  const complete = recordRemainingMatches({ slots: [a, null, b, null, c, d, e, null], winners: {} });
+  assert.deepEqual(podiumPlaces(complete, 3), [
+    { place: 1, entrant: a }, { place: 2, entrant: c },
+    { place: 3, entrant: b }, { place: 3, entrant: e }, { place: 3, entrant: d },
+  ]);
+  const four = recordRemainingMatches({ slots: [a, null, b, null, c, null, e, null], winners: {} });
+  assert.deepEqual(podiumPlaces(four, 3).map(result => result.place), [1, 2, 3, 3]);
 });
 
 function seededRandom(seed) {

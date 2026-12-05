@@ -30,7 +30,8 @@ final class MedalRankings {
         AthleteKey(String id) { this(id, null, null, -1); }
     }
 
-    private record RegistrationIndex(Map<NameClub, Set<String>> people, Map<TeamMember, Set<String>> teams) {
+    private record RegistrationIndex(Map<NameClub, Set<String>> people, Map<TeamMember, Set<String>> teams,
+                                     Map<String, String> clubs) {
         String find(String category, String team, String name, String club) {
             var person = NameClub.of(name, club);
             String id = unique(teams.get(new TeamMember(category, team, person)));
@@ -76,6 +77,7 @@ final class MedalRankings {
                 }
             }
         }
+        index.clubs().forEach((key, name) -> clubs.computeIfAbsent(key, ignored -> new Tally(name)));
         return new Report(rank(clubs), rank(athletes));
     }
 
@@ -83,6 +85,7 @@ final class MedalRankings {
         var athletes = new HashMap<String, JsonNode>();
         var people = new HashMap<NameClub, Set<String>>();
         var teams = new HashMap<TeamMember, Set<String>>();
+        var clubs = new LinkedHashMap<String, String>();
         for (var athlete : catalog.path("athletes")) {
             String id = athlete.path("id").asText();
             athletes.put(id, athlete);
@@ -90,16 +93,18 @@ final class MedalRankings {
             people.computeIfAbsent(person, ignored -> new HashSet<>()).add(id);
         }
         for (var registration : catalog.path("registrations")) {
-            String team = registration.path("team").asText("");
             String id = registration.path("athleteId").asText();
             var athlete = athletes.get(id);
-            if (team.isBlank() || athlete == null) continue;
-            String club = registration.path("club").asText(athlete.path("club").asText(""));
-            var person = NameClub.of(registration.path("name").asText(athlete.path("name").asText()), clubName(club));
+            if (athlete == null) continue;
+            String club = clubName(registration.path("club").asText(athlete.path("club").asText("")));
+            clubs.putIfAbsent(ClubStatistics.key(club), club);
+            String team = registration.path("team").asText("");
+            if (team.isBlank()) continue;
+            var person = NameClub.of(registration.path("name").asText(athlete.path("name").asText()), club);
             var member = new TeamMember(registration.path("categoryId").asText(), team, person);
             teams.computeIfAbsent(member, ignored -> new HashSet<>()).add(id);
         }
-        return new RegistrationIndex(people, teams);
+        return new RegistrationIndex(people, teams, clubs);
     }
 
     private static String unique(Set<String> ids) {

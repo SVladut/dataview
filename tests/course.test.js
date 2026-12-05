@@ -49,6 +49,17 @@ test('saved results rank by penalized time and award two bronze places when four
   assert.equal(courseRanking(reset).length, 3);
 });
 
+test('the fifth fastest athlete earns the last bronze when three bronzes are confirmed', () => {
+  const athletes = ['a', 'b', 'c', 'd', 'e', 'f'].map(id => ({ id }));
+  const runs = Object.fromEntries(athletes.map(({ id }, index) => [id, {
+    ...emptyRun, finished: true, elapsedMs: 1000 * (index + 1),
+  }]));
+  const course = { athletes: [...athletes].reverse(), runs };
+  assert.deepEqual(courseRanking(course).map(row => row.place), [1, 2, 3, 3, 5, 6]);
+  assert.deepEqual(courseRanking({ ...course, bronzeLimit: 3 }).map(row => [row.entrant.id, row.place]),
+    [['a', 1], ['b', 2], ['c', 3], ['d', 3], ['e', 3], ['f', 6]]);
+});
+
 test('course controls respond immediately while delayed saves preserve click times and recover from failures', async t => {
   const elements = new Map();
   const frames = new Map();

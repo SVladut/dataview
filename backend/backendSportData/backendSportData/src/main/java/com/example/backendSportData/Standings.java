@@ -3,6 +3,7 @@ package com.example.backendSportData;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ObjectNode;
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -17,6 +18,7 @@ final class Standings {
 
     record DiplomaPage(String name, String club, int place) {}
     record Result(String categoryName, Instant date, List<DiplomaPage> pages) {}
+    record AwardedCategory(JsonNode document, Result result) {}
     record Placement(JsonNode entrant, int place) {}
     record Podium(String categoryName, Instant date, List<Placement> placements) {}
     private record Slot(JsonNode entrant, boolean resolved) {}
@@ -34,7 +36,32 @@ final class Standings {
     }
 
     static Result from(String categoryId, JsonNode document) {
-        var podium = podium(categoryId, document);
+        return diplomas(podium(categoryId, document));
+    }
+
+    static AwardedCategory confirmAwards(String categoryId, JsonNode previous, JsonNode proposed) {
+        boolean timed = isCourseCategory(categoryId);
+        String event = timed ? "course" : "draw";
+        String results = timed ? "runs" : "results";
+        var before = previous.path(event);
+        var after = proposed.path(event);
+        // Keep previously confirmed awards stable when saving the same results again.
+        int limit = before.path("bronzeLimit").asInt() == 3 || !before.path(results).equals(after.path(results))
+            ? CategoryRules.bronzeLimit(categoryId) : 2;
+        var podium = podium(categoryId, proposed, limit);
+        boolean expanded = limit == 3 && podium != null && (timed ? after.path("athletes").size()
+            : after.path("state").path("slots").valueStream().filter(JsonNode::isObject).count()) >= 5;
+        if (after.isObject() && (expanded || after.has("bronzeLimit"))) {
+            var updated = (ObjectNode) proposed.deepCopy();
+            var competition = (ObjectNode) updated.path(event);
+            if (expanded) competition.put("bronzeLimit", 3);
+            else competition.remove("bronzeLimit");
+            proposed = updated;
+        }
+        return new AwardedCategory(proposed, diplomas(podium));
+    }
+
+    private static Result diplomas(Podium podium) {
         if (podium == null) return null;
         List<DiplomaPage> pages = new ArrayList<>();
         for (var placement : podium.placements()) addPages(pages, placement.entrant(), placement.place());
@@ -42,18 +69,23 @@ final class Standings {
     }
 
     static Podium podium(String categoryId, JsonNode document) {
+        var event = document.path(isCourseCategory(categoryId) ? "course" : "draw");
+        return podium(categoryId, document, event.path("bronzeLimit").asInt() == 3 ? 3 : 2);
+    }
+
+    private static Podium podium(String categoryId, JsonNode document, int bronzeLimit) {
         var draw = document.path("draw");
         var course = document.path("course");
         require(document.isObject() && document.path("scores").isObject(), "Datele categoriei sunt invalide.");
         if (isCourseCategory(categoryId)) {
             require(!draw.isObject() && document.path("scores").isEmpty(), "Categoria se desfășoară pe timp.");
-            return course.isObject() ? course(categoryId, course) : null;
+            return course.isObject() ? course(categoryId, course, bronzeLimit) : null;
         }
         require(!course.isObject(), "Categoria se desfășoară în bracket.");
-        return draw.isObject() ? bracket(categoryId, draw, document.path("scores")) : null;
+        return draw.isObject() ? bracket(categoryId, draw, document.path("scores"), bronzeLimit) : null;
     }
 
-    private static Podium bracket(String categoryId, JsonNode draw, JsonNode scores) {
+    private static Podium bracket(String categoryId, JsonNode draw, JsonNode scores, int bronzeLimit) {
         validateCategory(categoryId, draw);
         var state = draw.path("state");
         var slots = state.path("slots");
@@ -73,6 +105,7 @@ final class Standings {
                 sides.add(new Slot(entrant, true));
             }
         }
+        List<Duel> quarterfinals = List.of();
         List<Duel> semifinals = List.of();
         Duel finale = null;
         Instant date = null;
@@ -116,6 +149,7 @@ final class Standings {
                 duels.add(new Duel(winner, loser, resolved));
                 next.add(new Slot(winner, resolved));
             }
+            if (duels.size() == 4) quarterfinals = duels;
             if (duels.size() == 2) semifinals = duels;
             if (duels.size() == 1) finale = duels.get(0);
             sides = next;
@@ -126,10 +160,22 @@ final class Standings {
         placements.add(new Placement(finale.winner(), 1));
         placements.add(new Placement(finale.loser(), 2));
         for (Duel semi : semifinals) if (semi.loser() != null) placements.add(new Placement(semi.loser(), 3));
+        if (bronzeLimit == 3 && entrants.size() >= 5) {
+            // Prefer a quarterfinal opponent of the highest placed medalist.
+            for (var medalist : List.copyOf(placements)) {
+                if (placements.size() == 2 + bronzeLimit) break;
+                for (var quarter : quarterfinals) {
+                    if (quarter.loser() != null && medalist.entrant().equals(quarter.winner())) {
+                        placements.add(new Placement(quarter.loser(), 3));
+                        break;
+                    }
+                }
+            }
+        }
         return new Podium(draw.path("categoryName").asText(), date, placements);
     }
 
-    private static Podium course(String categoryId, JsonNode course) {
+    private static Podium course(String categoryId, JsonNode course, int bronzeLimit) {
         validateCategory(categoryId, course);
         var athletes = course.path("athletes");
         var runs = course.path("runs");
@@ -158,7 +204,7 @@ final class Standings {
         if (ranking.isEmpty() || ranking.size() != athletes.size()) return null;
         ranking.sort(Comparator.comparingLong(Timed::time).thenComparingInt(Timed::errors));
         List<Placement> placements = new ArrayList<>();
-        for (int i = 0; i < Math.min(4, ranking.size()); i++) {
+        for (int i = 0; i < Math.min(2 + bronzeLimit, ranking.size()); i++) {
             placements.add(new Placement(ranking.get(i).athlete(), Math.min(i + 1, 3)));
         }
         return new Podium(course.path("categoryName").asText(), latest, placements);

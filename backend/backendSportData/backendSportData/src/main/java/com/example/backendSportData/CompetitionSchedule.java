@@ -1,14 +1,10 @@
 package com.example.backendSportData;
 
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
-import java.io.BufferedReader;
 import java.io.IOException;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -71,13 +67,8 @@ class CompetitionSchedule {
 
     CompetitionSchedule(JsonMapper json) throws IOException {
         this.json = json;
-        var resource = new ClassPathResource("static/category-rules.js");
-        try (var file = new BufferedReader(new InputStreamReader(resource.getInputStream(), StandardCharsets.UTF_8))) {
-            // The browser module has an export line followed by a JSON array.
-            if (!"export default".equals(file.readLine())) throw new IOException("Format invalid pentru regulile categoriilor.");
-            for (var row : json.readTree(file)) {
-                rules.put(row.get(0).asText(), new Rule(row.get(1).asText(), row.path(2).asText("")));
-            }
+        for (var row : CategoryRules.read(json)) {
+            rules.put(row.get(0).asText(), new Rule(row.get(1).asText(), row.path(2).asText("")));
         }
     }
 

@@ -44,7 +44,7 @@ function render() {
   status.textContent = stale ? 'Clasamentul nu s-a putut actualiza.'
     : rows.length ? ''
       : report[view].length ? 'Niciun rezultat pentru această căutare.'
-        : 'Clasamentul apare după confirmarea primului podium.';
+        : athletes ? 'Clasamentul apare după confirmarea primului podium.' : 'Nu sunt cluburi înscrise.';
 }
 
 async function load() {

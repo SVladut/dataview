@@ -1,5 +1,5 @@
 import { athleteDisplayName, buildCompetition } from './model.js?v=16';
-import { courseRanking, courseRun, courseTime, formatCourseTime } from './course-model.js?v=2';
+import { courseRanking, courseRun, courseTime, formatCourseTime } from './course-model.js?v=3';
 import { newCourse, readCourse, restoreCourse } from './course-session.js?v=3';
 import { bracketEntrants, groupSuffix, splitEntrants } from './bracket-model.js?v=21';
 import { channelName, notifyMatch } from './score-session.js?v=22';

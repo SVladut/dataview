@@ -121,7 +121,7 @@ export function selectWinner(state, round, index, entrantId) {
   return { ...state, winners };
 }
 
-export function podiumPlaces(state) {
+export function podiumPlaces(state, bronzeLimit = 2) {
   const rounds = bracketRounds(state);
   const final = rounds.at(-1)?.[0];
   if (!final?.winner || final.automatic) return [];
@@ -138,6 +138,15 @@ export function podiumPlaces(state) {
   for (const semifinal of rounds.at(-2) ?? []) {
     const entrant = defeated(semifinal);
     if (entrant) places.push({ place: 3, entrant });
+  }
+  if (bronzeLimit === 3 && state.slots.filter(Boolean).length >= 5) {
+    const quarters = rounds.at(-3) ?? [];
+    for (const { entrant } of [...places]) {
+      if (places.length === 2 + bronzeLimit) break;
+      const quarter = quarters.find(match => match.winner?.id === entrant.id);
+      const opponent = quarter && defeated(quarter);
+      if (opponent) places.push({ place: 3, entrant: opponent });
+    }
   }
   return places;
 }

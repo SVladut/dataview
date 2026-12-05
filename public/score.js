@@ -1,9 +1,9 @@
 import { SIDES, changeScore, remainingTime, formatTime } from './score-model.js?v=15';
 import { athleteDisplayName } from './model.js?v=16';
 import { getCategoryFullName, withoutGroupSuffix } from './category-names.js?v=11';
-import { podiumPlaces } from './bracket-model.js?v=20';
+import { podiumPlaces } from './bracket-model.js?v=22';
 import { currentScore, updateMatch, channelName, notifyMatch, readDraw, upcomingMatch, prepareMatch } from './score-session.js?v=22';
-import { setupCourseScore } from './course-score.js?v=8';
+import { setupCourseScore } from './course-score.js?v=9';
 import { createPodium } from './podium.js?v=4';
 import { setupDiplomaControls } from './diploma-controls.js?v=5';
 import { categoryStorage, changeCategory, readDisplayView, selectDisplay, serverNow, syncCategory } from './competition-api.js?v=5';
@@ -47,7 +47,7 @@ function text(id, value) {
 }
 
 function refreshPodium(draw, categoryName) {
-  const places = draw && match?.winner && match.roundName === 'Finală' ? podiumPlaces(draw.state) : [];
+  const places = draw && match?.winner && match.roundName === 'Finală' ? podiumPlaces(draw.state, draw.bronzeLimit) : [];
   const complete = places.length > 0 && places[0].entrant.id === match[match.winner]?.id;
   showPodium.hidden = !complete;
   if (!complete) {

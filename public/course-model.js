@@ -45,11 +45,12 @@ export function nextCourseAthlete(course, athleteId) {
 }
 
 export function courseRanking(course) {
+  const bronzeLimit = course.bronzeLimit === 3 ? 3 : 2;
   const results = course.athletes.flatMap(entrant => {
     const run = courseRun(course, entrant.id);
     return run.finished ? [{ entrant, time: courseTime(run), mistakes: run.mistakes }] : [];
   }).sort((a, b) => a.time - b.time || a.mistakes - b.mistakes);
   return results.map(({ entrant, time }, index) => ({
-    entrant, time, place: index === 3 ? 3 : index + 1,
+    entrant, time, place: index >= 2 && index < 2 + bronzeLimit ? 3 : index + 1,
   }));
 }
