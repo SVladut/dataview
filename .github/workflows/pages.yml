@@ -42,16 +42,17 @@ jobs:
         run: |
           node --input-type=module <<'NODE'
           import { mkdirSync, writeFileSync } from 'node:fs';
+          import { dirname } from 'node:path';
           const base = new URL(process.env.VICTORYCUP_RENDER_URL);
           if (base.protocol !== 'https:' || base.username || base.password || base.search || base.hash) {
             throw new Error('Setează VICTORYCUP_RENDER_URL la adresa HTTPS a aplicației.');
           }
           base.pathname = base.pathname.replace(/\/?$/, '/');
-          mkdirSync('pages-dist/feedabck', { recursive: true });
-          for (const page of ['index.html', 'statistici.html', 'bracket.html', 'traseu.html', 'score.html', 'printare.html', 'live.html', 'brackets.html', 'necesar.html', 'clasament.html', 'feedabck/index.html']) {
-            const route = page === 'index.html' ? './' : page === 'feedabck/index.html' ? 'feedabck' : page;
+          for (const page of ['index.html', 'statistici.html', 'bracket.html', 'traseu.html', 'score.html', 'printare.html', 'live.html', 'brackets.html', 'necesar.html', 'clasament.html', 'feedabck/index.html', 'viewfeedback/index.html']) {
+            const route = page === 'index.html' ? './' : page.replace(/\/index\.html$/, '');
             const target = new URL(route, base).href;
             const escaped = target.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+            mkdirSync(dirname(`pages-dist/${page}`), { recursive: true });
             writeFileSync(`pages-dist/${page}`, `<!doctype html>
           <html lang="ro">
           <meta charset="utf-8">

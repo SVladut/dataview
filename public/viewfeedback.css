@@ -1,0 +1,72 @@
+.view-feedback {
+  max-width: 880px;
+  padding-inline: clamp(14px, 4vw, 38px);
+  padding-block: clamp(26px, 6vw, 64px);
+}
+.view-feedback-header { margin-bottom: clamp(20px, 4vw, 32px); }
+.view-feedback-card {
+  padding: clamp(14px, 3vw, 23px);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.view-feedback-login { display: grid; gap: 10px; max-width: 440px; }
+.view-feedback-login label { font-weight: 700; }
+.view-feedback-login input {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--ink);
+}
+.view-feedback-login .primary-link { justify-content: center; margin: 4px 0 0; }
+.view-feedback-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.view-feedback-button {
+  min-height: 44px;
+  padding: 8px 13px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: .875rem;
+  font-weight: 650;
+}
+.view-feedback-button:hover { background: var(--surface-hover); }
+.view-feedback button:disabled { opacity: .6; cursor: default; }
+.view-feedback-list { display: grid; gap: 12px; margin: 0 0 16px; padding: 0; list-style: none; }
+.view-feedback-response-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.view-feedback-response-header h2 { margin: 0; font: 700 1.65rem/1.05 'Barlow Condensed', sans-serif; }
+.view-feedback-response-header p { margin: 6px 0 0; color: var(--muted); font-size: .8125rem; }
+.view-feedback-response-header .view-feedback-rating {
+  flex: none;
+  margin: 0;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--male-badge);
+  color: var(--male);
+  font-size: .875rem;
+  font-weight: 700;
+}
+.view-feedback-details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 12px;
+  margin: 14px 0 0;
+}
+.view-feedback-comments { display: grid; gap: 12px; margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--line); }
+.view-feedback-details dt, .view-feedback-comments dt { color: var(--muted); font-size: .8125rem; font-weight: 650; }
+.view-feedback-details dd, .view-feedback-comments dd {
+  margin: 2px 0 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.view-feedback-status { margin: 12px 0; color: var(--muted); font-size: .875rem; }
+.view-feedback-status:empty { display: none; }
+.view-feedback-status[data-error] { color: var(--female); }

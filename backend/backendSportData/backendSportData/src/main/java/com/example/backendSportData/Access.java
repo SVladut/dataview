@@ -70,7 +70,7 @@ class Access {
         return expected.length() >= 24 && matches(expected, supplied);
     }
 
-    private static boolean matches(String expected, String supplied) {
+    static boolean matches(String expected, String supplied) {
         return !expected.isBlank() && supplied != null
             && MessageDigest.isEqual(expected.getBytes(StandardCharsets.UTF_8), supplied.getBytes(StandardCharsets.UTF_8));
     }

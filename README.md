@@ -12,6 +12,10 @@ Proiectul Spring Boot este în `backend/backendSportData/backendSportData`. Apli
 - La confirmarea finalei sau după salvarea ultimului timp de Traseu, serverul generează în aceeași tranzacție un PDF A4 orizontal (297 × 210 mm) pe categorie, pentru diplomele pretipărite Victory Cup Winter Edition 2026. Pe fiecare pagină albă apar numai trei rânduri negre centrate în chenar: **LOCUL X**, categoria și numele sportivului, toate cu majuscule. Clubul și data rămân în evidență. Fiecare membru al unei echipe medaliate are propria pagină cu locul echipei. PDF-ul este salvat în MySQL și apare în panoul **Diplome PDF**, alături de starea imprimării.
 - Setează variabila GitHub Actions `VICTORYCUP_RENDER_URL` la adresa HTTPS a serviciului. Adresele GitHub Pages redirecționează către aceeași aplicație.
 
+### Răspunsurile de feedback
+
+Formularul public este la `/feedabck`. Pagina `/viewfeedback` afișează răspunsurile din `v_iarna.feedback`, începând cu cele mai recente. Accesul cere parola configurată în variabila `FEEDBACK_VIEW_PASSWORD` din serviciul Render sau din fișierul local `.env.properties`.
+
 ### Gestionarea înscrierilor din interfață
 
 În lista sportivilor, **Șterge sportivul din categorie** elimină doar înscrierea selectată. **Adaugă sportiv** apare în fiecare categorie și în fiecare grupă și permite alegerea unui sportiv existent sau introducerea unui nume și club nou. La categoriile pe echipe se alege și echipa. Adăugarea și ștergerea cer codul operatorului la fiecare operație, chiar dacă există o sesiune autentificată. Plățile se gestionează separat.

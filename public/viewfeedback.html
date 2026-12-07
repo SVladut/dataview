@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ro" data-theme="dark">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Răspunsuri feedback · GameStats</title>
+    <script>try{document.documentElement.dataset.theme=localStorage.getItem('victorycup-theme')==='light'?'light':'dark'}catch{}</script>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="./styles.css?v=20">
+    <link rel="stylesheet" href="./viewfeedback.css?v=1">
+    <script src="./viewfeedback.js?v=1" type="module"></script>
+  </head>
+  <body>
+    <main class="container view-feedback">
+      <header class="view-feedback-header">
+        <p class="section-kicker">GAME STATS</p>
+        <h1 class="statistics-title">Răspunsuri feedback<span>.</span></h1>
+      </header>
+      <form class="view-feedback-card view-feedback-login" id="feedback-login" method="post" action="./api/feedback/login" hidden>
+        <label for="feedback-password">Parola de acces</label>
+        <input id="feedback-password" name="password" type="password" autocomplete="current-password" required>
+        <button class="primary-link" type="submit">Intră</button>
+      </form>
+      <section id="feedback-responses" aria-label="Răspunsuri primite" hidden>
+        <div class="view-feedback-actions">
+          <button type="button" class="view-feedback-button" id="feedback-refresh">Actualizează</button>
+          <button type="button" class="view-feedback-button" id="feedback-logout">Deconectează-te</button>
+        </div>
+        <ul class="view-feedback-list" id="feedback-list" aria-label="Răspunsuri" hidden></ul>
+        <button type="button" class="view-feedback-button" id="feedback-more" hidden>Încarcă mai multe</button>
+      </section>
+      <p class="view-feedback-status" id="feedback-view-status" role="status">Se verifică accesul…</p>
+      <button type="button" class="view-feedback-button" id="feedback-view-retry" hidden>Reîncearcă</button>
+      <noscript>Activează JavaScript pentru a accesa răspunsurile.</noscript>
+      <template id="feedback-response">
+        <li class="view-feedback-card">
+          <article>
+            <header class="view-feedback-response-header">
+              <div>
+                <h2 data-answer="role"></h2>
+                <p><span data-answer="event"></span> · <time data-answer="createdAt"></time></p>
+              </div>
+              <p class="view-feedback-rating"><span aria-hidden="true">★</span> <span data-answer="rating"></span><span class="sr-only"> stele</span></p>
+            </header>
+            <dl class="view-feedback-details">
+              <div><dt>Ușurință în utilizare</dt><dd data-answer="ease"></dd></div>
+              <div><dt>Ar recomanda GameStats</dt><dd data-answer="recommend"></dd></div>
+            </dl>
+            <dl class="view-feedback-comments">
+              <div><dt>Ce i-a plăcut</dt><dd data-answer="liked"></dd></div>
+              <div><dt>Probleme întâmpinate</dt><dd data-answer="disliked"></dd></div>
+              <div><dt>Recomandări</dt><dd data-answer="recommendations"></dd></div>
+            </dl>
+          </article>
+        </li>
+      </template>
+    </main>
+  </body>
+</html>
