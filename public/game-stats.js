@@ -80,5 +80,5 @@ dialog.addEventListener('close', () => {
   for (const animation of dialog.getAnimations({ subtree: true })) animation.cancel();
 });
 
-if (!location.search && !location.hash) openGameStats(true);
+if (dialog.hasAttribute('data-always-intro') || (!location.search && !location.hash)) openGameStats(true);
 document.documentElement.classList.remove('game-stats-loading');

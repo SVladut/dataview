@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ro" data-theme="dark">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0b0e14">
+    <title>Feedback · GameStats</title>
+    <script>
+      try {
+        if (localStorage.getItem('victorycup-theme') === 'light') {
+          document.documentElement.dataset.theme = 'light';
+          document.querySelector('meta[name=theme-color]').content = '#f6f7f9';
+        }
+      } catch {}
+      document.documentElement.classList.add('game-stats-loading');
+      setTimeout(() => document.documentElement.classList.remove('game-stats-loading'), 1500);
+    </script>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="./styles.css?v=20">
+    <link rel="stylesheet" href="./game-stats.css?v=10">
+    <link rel="stylesheet" href="./feedback.css?v=4">
+    <script src="./game-stats.js?v=6" type="module"></script>
+    <script src="./feedback.js?v=2" type="module"></script>
+  </head>
+  <body>
+    <div class="container feedback-page">
+      <main class="feedback-layout" aria-labelledby="feedback-title">
+        <header class="feedback-intro">
+          <div class="feedback-brand">
+            <span class="art-grid" aria-hidden="true"></span>
+            <button type="button" id="open-game-stats" aria-label="Deschide prezentarea GameStats" aria-haspopup="dialog" aria-controls="game-stats">
+              <svg class="tatami-art" viewBox="40 0 520 380" aria-hidden="true" focusable="false">
+                <text class="game-stats-preview-title" x="300" y="39" text-anchor="middle">GAME <tspan>STATS</tspan></text>
+                <path d="m70 210 230 115 230-115" class="arena-ground" fill="none"/>
+                <g class="game-stats-preview-tatami">
+                  <use href="./tatami.svg#mat"/>
+                  <use href="./tatami.svg#orbit-ao" class="game-stats-edge game-stats-edge-orbit game-stats-edge-ao"/>
+                  <use href="./tatami.svg#orbit-aka" class="game-stats-edge game-stats-edge-orbit game-stats-edge-aka"/>
+                </g>
+              </svg>
+            </button>
+          </div>
+          <div>
+            <h1 class="statistics-title" id="feedback-title">Părerea ta contează<span>.</span></h1>
+            <p>Ai folosit GameStats la Victory Cup? Spune-ne cum a fost și ajută-ne să îmbunătățim platforma.</p>
+            <p class="feedback-meta">Formular anonim · 1–2 minute</p>
+          </div>
+        </header>
+        <div class="feedback-content">
+          <form id="feedback" class="feedback-card" method="post" action="./api/feedback">
+            <div class="feedback-selects">
+              <label class="feedback-field">
+                <span>În ce calitate ai utilizat GameStats?</span>
+                <select name="rol" required>
+                  <option value="" disabled selected>Alege o variantă</option>
+                  <option>Sportiv</option>
+                  <option>Antrenor</option>
+                  <option>Părinte</option>
+                  <option>Arbitru</option>
+                  <option>Spectator</option>
+                  <option>Organizator</option>
+                  <option>Altă calitate</option>
+                </select>
+              </label>
+              <label class="feedback-field">
+                <span>Cât de ușor ți-a fost să utilizezi GameStats?</span>
+                <select name="ease" required>
+                  <option value="" disabled selected>Alege o variantă</option>
+                  <option>Foarte ușor</option>
+                  <option>Ușor</option>
+                  <option>Acceptabil</option>
+                  <option>Dificil</option>
+                  <option>Foarte dificil</option>
+                </select>
+              </label>
+            </div>
+            <fieldset aria-describedby="rating-hint">
+              <legend>Cum ai evalua experiența generală cu GameStats?</legend>
+              <div class="feedback-choices feedback-stars">
+                <label><input type="radio" name="rating" value="1" aria-label="1 din 5 stele" required><span aria-hidden="true">★</span></label>
+                <label><input type="radio" name="rating" value="2" aria-label="2 din 5 stele"><span aria-hidden="true">★</span></label>
+                <label><input type="radio" name="rating" value="3" aria-label="3 din 5 stele"><span aria-hidden="true">★</span></label>
+                <label><input type="radio" name="rating" value="4" aria-label="4 din 5 stele"><span aria-hidden="true">★</span></label>
+                <label><input type="radio" name="rating" value="5" aria-label="5 din 5 stele"><span aria-hidden="true">★</span></label>
+              </div>
+              <p class="feedback-meta" id="rating-hint">1 – Nemulțumit · 5 – Foarte mulțumit</p>
+            </fieldset>
+            <label class="feedback-field">
+              <span>Ce ți-a plăcut cel mai mult la GameStats? <small>Opțional</small></span>
+              <textarea name="liked" rows="2" maxlength="4000" placeholder="Funcționalități, rezultate live, design…"></textarea>
+            </label>
+            <label class="feedback-field">
+              <span>Ce nu ți-a plăcut sau ce probleme ai întâmpinat? <small>Opțional</small></span>
+              <textarea name="disliked" rows="2" maxlength="4000" placeholder="Erori, navigare dificilă, informații lipsă…"></textarea>
+            </label>
+            <label class="feedback-field">
+              <span>Ce recomandări ai pentru îmbunătățirea GameStats? <small>Opțional</small></span>
+              <textarea name="recommendations" rows="2" maxlength="4000" placeholder="Funcționalități noi, idei sau sugestii…"></textarea>
+            </label>
+            <fieldset>
+              <legend>Ai recomanda GameStats pentru alte competiții sportive?</legend>
+              <div class="feedback-choices">
+                <label><input type="radio" name="recommend" value="Da" required><span>Da</span></label>
+                <label><input type="radio" name="recommend" value="Poate"><span>Poate</span></label>
+                <label><input type="radio" name="recommend" value="Nu"><span>Nu</span></label>
+              </div>
+            </fieldset>
+            <div class="feedback-submit">
+              <p class="feedback-meta">Evită să incluzi date personale în răspunsuri.</p>
+              <button class="primary-link" id="feedback-submit" type="submit" disabled>Trimite feedbackul</button>
+              <p id="feedback-status" class="feedback-meta" role="status"></p>
+              <noscript>Activează JavaScript pentru a trimite feedbackul.</noscript>
+            </div>
+          </form>
+          <section class="feedback-card feedback-thanks" id="feedback-thanks" aria-labelledby="thanks-title" hidden>
+            <h2 id="thanks-title" tabindex="-1">Îți mulțumim pentru feedback!</h2>
+            <p>Am primit răspunsul tău.</p>
+            <button type="button" class="primary-link" id="feedback-again">Completează un alt răspuns</button>
+          </section>
+        </div>
+      </main>
+    </div>
+    <dialog id="game-stats" class="game-stats" aria-labelledby="game-stats-title" data-always-intro>
+      <div class="game-stats-stage">
+        <div class="game-stats-background" aria-hidden="true"></div>
+        <div class="game-stats-actions">
+          <button type="button" aria-label="Închide prezentarea GameStats">×</button>
+        </div>
+        <h2 id="game-stats-title" tabindex="-1" autofocus><span>GAME</span> <span>STATS</span></h2>
+        <button type="button" class="game-stats-continue">Atinge ecranul sau apasă o tastă</button>
+      </div>
+    </dialog>
+  </body>
+</html>

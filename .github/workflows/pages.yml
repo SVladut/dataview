@@ -47,9 +47,10 @@ jobs:
             throw new Error('Setează VICTORYCUP_RENDER_URL la adresa HTTPS a aplicației.');
           }
           base.pathname = base.pathname.replace(/\/?$/, '/');
-          mkdirSync('pages-dist', { recursive: true });
-          for (const page of ['index.html', 'statistici.html', 'bracket.html', 'traseu.html', 'score.html', 'printare.html', 'live.html', 'brackets.html', 'necesar.html', 'clasament.html']) {
-            const target = new URL(page === 'index.html' ? './' : page, base).href;
+          mkdirSync('pages-dist/feedabck', { recursive: true });
+          for (const page of ['index.html', 'statistici.html', 'bracket.html', 'traseu.html', 'score.html', 'printare.html', 'live.html', 'brackets.html', 'necesar.html', 'clasament.html', 'feedabck/index.html']) {
+            const route = page === 'index.html' ? './' : page === 'feedabck/index.html' ? 'feedabck' : page;
+            const target = new URL(route, base).href;
             const escaped = target.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
             writeFileSync(`pages-dist/${page}`, `<!doctype html>
           <html lang="ro">
